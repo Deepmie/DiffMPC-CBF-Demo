@@ -41,6 +41,7 @@ class MetaDriveCost(Cost):
         vref: Tensor = params.get('vref') # float
         pref: Tensor = params.get('pref') # (T+1, 2)
         psiref: Tensor = params.get('psiref') # (T+1, 1)
+        frozen: Optional[bool] = params.get('frozen')
 
         # caculate error
         c, s = torch.cos(psiref), torch.sin(psiref)
@@ -49,13 +50,17 @@ class MetaDriveCost(Cost):
         en = -s * p_delta[:, 0: 1] + c * p_delta[:, 1: 2]
         epsi = torch.atan2(torch.sin(psi - psiref), torch.cos(psi - psiref))
 
-        ctx: Tensor = torch.concat([
-            es, # (T+1, 1)
-            en, # (T+1, 1)
-            epsi, # (T+1, 1)
-            t.unsqueeze(-1), # (T+1, 1)
-        ], dim=-1).detach() # (T+1, 4)
-        hid: Tensor = self.ctx_net(ctx) # (T+1, 4)
+        if frozen:
+            hid: Tensor = self.hid_prev
+        else:
+            ctx: Tensor = torch.concat([
+                es, # (T+1, 1)
+                en, # (T+1, 1)
+                epsi, # (T+1, 1)
+                t.unsqueeze(-1), # (T+1, 1)
+            ], dim=-1).detach() # (T+1, 4)
+            hid: Tensor = self.ctx_net(ctx) # (T+1, 4)
+            self.hid_prev = hid.detach().clone() # save last hid
 
         x = torch.concat([
             es.square(),
@@ -66,11 +71,14 @@ class MetaDriveCost(Cost):
         return 0.5 * (self.w * hid * x).sum(dim=-1, keepdim=True) + 0.5 * hid[:, 0: 1] * (v - vref).square()
 
     def _buffer_matrix(self):
+        self.w: Tensor
+        self.hid_prev: Tensor
+
         _w: Tensor = torch.ones(self._T+1, 4, device=self._device, dtype=self._dtype)
         _w[self._T, :3] = 10.00
         _w[self._T, 3:] = 0.00
-        self.w: Tensor
         self.register_buffer('w', _w.clone())
+        self.register_buffer('hid_prev', torch.zeros(self._T+1, 4, requires_grad=False))
 
 
 class MetaDriveDynamic(Dynamic):
@@ -152,15 +160,15 @@ class MetaDriveBarrier(Barrier):
         '''
         p, psi, v = x[:, 0:2], x[:, 2:3], x[:, 3:4]
         t: Tensor      = params.get('t')
-        pvc: Tensor    = params.get('vehicle_position') # (T+1, nh, 2)
-        psivc: Tensor  = params.get('vehicle_heading') # (T+1, nh, 1)
-        lenvc: Tensor  = params.get('vehicle_length') # (nh, )
-        widvc: Tensor  = params.get('vehicle_width') # (nh, )
-        maskvc: Tensor = params.get('vehicle_mask') # (nh, ) or None
-        pref: Tensor   = params.get('pref') # (T+1, 2)
+        pvc: Tensor    = params.get('pvc')    # (T+1, nh, 2)
+        psivc: Tensor  = params.get('psivc')  # (T+1, nh, 1)
+        lenvc: Tensor  = params.get('lenvc')  # (nh, )
+        widvc: Tensor  = params.get('widvc')  # (nh, )
+        maskvc: Tensor = params.get('maskvc') # (nh, ) or None
+        pref: Tensor   = params.get('pref')   # (T+1, 2)
         psiref: Tensor = params.get('psiref') # (T+1, 1)
-        nleft: Tensor = params.get('n_left') # (T+1, 1)
-        nright: Tensor = params.get('n_right') # (T+1, 1)
+        nleft: Tensor  = params.get('nleft')  # (T+1, 1)
+        nright: Tensor = params.get('nright') # (T+1, 1)
         
         t_batch = t.unsqueeze(1).expand(-1, self._nh).unsqueeze(-1) # (T+1, nh, 1)
 

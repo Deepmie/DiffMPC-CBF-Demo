@@ -25,13 +25,13 @@ class DiffMPCBF(nn.Module):
         metric_weight: List[float] = [10.0, 5.0],
         slack_weight: List[float] = [10, 10],
         min_iter_nums: int = 2,
-        max_iter_nums: int = 50,
+        max_iter_nums: int = 80,
+        max_reg_nums: int = 5,
+        qp_reg_init: float = 0.1,
+        qp_reg_max: float = 1e3,
+        reg_factor: float = 10.0,
         # qp_config: List[Tuple] = [(1e-5, 20), (1e-7, 30), (1e-8, 50)],
         qp_config: List[Tuple] = [(1e-5, 25)],
-        max_reg_nums: int = 5,
-        reg_init: float = 1e-6,
-        reg_factor: float = 10.0,
-        reg_max: float = 1e6,
         ls_alpha_init: float =1.0,
         ls_max_num: int = 10,
         ls_decay_rate: float = 0.5,
@@ -52,6 +52,11 @@ class DiffMPCBF(nn.Module):
         self._slack_weight = slack_weight
         self._min_iter_nums = min_iter_nums
         self._max_iter_nums = max_iter_nums
+        self._max_reg_nums = max_reg_nums
+        self._qp_reg_init = qp_reg_init
+        self._qp_reg = self._qp_reg_init
+        self._qp_reg_max = qp_reg_max
+        self._reg_factor = reg_factor
         self._ls_alpha_init = ls_alpha_init
         self._ls_max_num = ls_max_num
         self._ls_decay_rate = ls_decay_rate
@@ -59,10 +64,6 @@ class DiffMPCBF(nn.Module):
         self._device = device
         self._dtype = dtype
         self._qp_config = [{'eps': qc[0], 'maxIter': qc[1]} for qc in qp_config]
-        self._max_reg_nums = max_reg_nums
-        self._reg_init = reg_init
-        self._reg_factor = reg_factor
-        self._reg_max = reg_max
 
         self._ntau = nx + nu
         self._ng = 2 * (nb + nu)
@@ -80,51 +81,29 @@ class DiffMPCBF(nn.Module):
         if x0.ndimension() == 1: x0 = x0.unsqueeze(-1)
         params = self._preprocess_params(params)
         status: SQPStatus = SQPStatus.INIT
-        zeta_delta_apt = None
+        self._qp_reg = self._qp_reg_init
+        self._zdn_prev: Optional[Tensor] = None
+        self._slow_count: int = 0
 
         with torch.no_grad():
             self._reconstruct(x0, params)
 
-            for i in range(self._max_iter_nums):
-                zeta_delta, dveq_qp, dvneq_qp = self._solve_qp_subproblem(self._zeta, x0, params)
-                zeta_deltaw = F.pad(zeta_delta, (0, self._nb), mode="constant", value=0).view(self._T+1, self._nv)
-                
-                # is convergence
-                pf_ok = self._check_primal_feasibility()
-                kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp)
-                step_ok = zeta_delta.norm(float('inf')) < 5e-2
-                if pf_ok & kkt_ok & step_ok:
-                    status = SQPStatus.CONVERGED
-                    break
-                
-                # direction maybe error
-                # model = 0.5 * (zeta_delta @ self._Qv @ zeta_delta) + self._pv @ zeta_delta
-                metric_dir = self._metricfunc_direct(zeta_delta, dveq_qp, dvneq_qp)
-                if metric_dir >= 0.0:
-                    if not pf_ok:
-                        status = SQPStatus.NEED_RESTORE
+            # MAIN LOOP
+            i: int = 0
+            while i < self._max_iter_nums:
+                for retry in range(self._max_reg_nums):
+                    status, dveq_qp, dvneq_qp = self._forward(retry, x0, params)
+                    if status != SQPStatus.RETRY_REG:
                         break
-                    status = SQPStatus.NON_DESCENT
-                    break
-                
-                accept, alpha = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, x0, params)
-                if not accept:
-                    if pf_ok & stat_ok & step_ok:
-                        status = SQPStatus.CONVERGED
-                        break
-                    
+                else:
                     status = SQPStatus.LINE_SEARCH_FAILED
+                if status != SQPStatus.NEXT_SQP:
                     break
-                
-                # accept update
-                zeta_delta_apt = alpha * zeta_delta
-                self._zetav += zeta_delta_apt
-                self._dveqv.copy_(dveq_qp)
-                self._dvneqv.copy_(dvneq_qp)
-
-            if i == self._max_iter_nums-1 and status == SQPStatus.INIT:
-                status = SQPStatus.MAX_ITERATIONS
-                kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp)
+                i += 1
+            else:
+                if status == SQPStatus.NEXT_SQP:
+                    status = SQPStatus.MAX_ITERATIONS
+                    kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp)
 
         if status == SQPStatus.CONVERGED:
             zeta_star = self._zeta.detach().clone(); zeta_starv = zeta_star.view(-1)[:self._vardim]
@@ -138,7 +117,6 @@ class DiffMPCBF(nn.Module):
                 status = SQPStatus.FAILED
         else:
             zeta_final = None
-            self._check_nlp_kkt(dveq_qp, dvneq_qp)
             raise RuntimeError(f'SQP could not converged. Reason: {status.name}')
         
         self._Q = self._Q.detach().clone()
@@ -150,6 +128,69 @@ class DiffMPCBF(nn.Module):
         self._get2Dview()
         self._first_forward = False
         return zeta_final, status
+
+    def _forward(self, retry: int, x0: Tensor, params: Optional[Dict]=None) -> Tuple[SQPStatus, Tensor, Tensor]:
+        # Step1: Solve the Sub QP problem
+        zeta_delta, dveq_qp, dvneq_qp = self._solve_qp_subproblem(self._zeta, x0, params)
+        zeta_deltaw = F.pad(zeta_delta, (0, self._nb), mode='constant', value=0).view(self._T+1, self._nv)
+        
+        # Detect1: Converged
+        pf_ok = self._check_primal_feasibility()
+        kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp, zeta_delta)
+        step_ok = zeta_delta.norm(float('inf')) < 1e-3
+        if pf_ok & kkt_ok & step_ok:
+            return SQPStatus.CONVERGED, dveq_qp, dvneq_qp
+        
+        # Detect2: Metric Direction
+        metric_dir = self._metricfunc_direct(zeta_delta, dveq_qp, dvneq_qp)
+        # Case2.1: No Desent Direction
+        if metric_dir >= 0.0:
+            if retry < self._max_reg_nums-1 and self._qp_reg < self._qp_reg_max:
+                self._qp_reg = min(self._qp_reg * self._reg_factor, self._qp_reg_max)
+                return SQPStatus.RETRY_REG, dveq_qp, dvneq_qp
+            return SQPStatus.NEED_RESTORE if not pf_ok else SQPStatus.NON_DESCENT, dveq_qp, dvneq_qp
+        # Case2.2: Have..., continue to line search
+
+        # Detect3: Line Search
+        accept, alpha = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, x0, params)
+        unit: bool = accept and alpha >= 1.0 - 1e-8
+        # Case3.1: Line Search Excellent
+        if unit:
+            self._zetav += alpha * zeta_delta
+            self._dveqv.copy_(dveq_qp)
+            self._dvneqv.copy_(dvneq_qp)
+            zdn = zeta_delta.norm(float('inf'))
+            if zdn > 1e-1:
+                self._qp_reg = max(self._qp_reg / self._reg_factor, self._qp_reg_init)
+                self._slow_count = 0
+            elif (pf_ok and (self._zdn_prev is not None) and (zdn >= 1e-3) and \
+                  zdn > 0.9 * self._zdn_prev and self._qp_reg < 1e2):
+                self._slow_count += 1
+                if self._slow_count >= 3:
+                    self._qp_reg = min(self._qp_reg * self._reg_factor, 1e2)
+                    self._slow_count = 0
+            else:
+                self._slow_count = 0
+            self._zdn_prev = zdn
+            return SQPStatus.NEXT_SQP, dveq_qp, dvneq_qp
+
+        # Case3.2: Line Search no Excellent
+        if retry < self._max_reg_nums-1 and self._qp_reg < self._qp_reg_max:
+            self._qp_reg = min(self._qp_reg * self._reg_factor, self._qp_reg_max)
+            return SQPStatus.RETRY_REG, dveq_qp, dvneq_qp
+
+        # Case3.3: Reg Max but Line Search Good
+        if accept:
+            self._zetav += alpha * zeta_delta
+            self._dveqv.copy_(dveq_qp)
+            self._dvneqv.copy_(dvneq_qp)
+            return SQPStatus.NEXT_SQP, dveq_qp, dvneq_qp
+        # Case3.4: Reg Max, Line Search Failed, Conditions almost satisfy
+        elif pf_ok & stat_ok & step_ok:
+            return SQPStatus.CONVERGED, dveq_qp, dvneq_qp
+        # Case3.5: Reg Max, Line Search Failed, Conditions not satisfy
+        else:
+            return SQPStatus.FAILED, dveq_qp, dvneq_qp
         
     def reset(self):
         self._first_forward: bool = True
@@ -165,6 +206,7 @@ class DiffMPCBF(nn.Module):
         self._update_zero_order_term(zeta, x0, params)
         self._update_one_order_term(zeta, params)
         self._update_two_order_term(zeta, self._dveq, self._dvneq, params)
+        self._get2Dview()
         
         _Qv = self._Qv.clone()
         _pv = self._pv.clone()
@@ -174,7 +216,8 @@ class DiffMPCBF(nn.Module):
         _bv = self._bv.clone()
         # reg Q
         # self._regularize_hessian(_Qv)
-        _Qv = _Qv + 0.1 * self._cQI[:self._vardim, :self._vardim]
+        # _Qv = _Qv + 0.1 * self._cQI[:self._vardim, :self._vardim]
+        _Qv = _Qv + self._qp_reg * self._cQI[:self._vardim, :self._vardim]
         # normalization
         scale_g = torch.sqrt(_Gv.square().sum(1) + _qv.square()).clamp_min(1e-8).detach() # (vd,)
         scale_a = torch.sqrt(_Av.square().sum(1) + _bv.square()).clamp_min(1e-8).detach() # (vd,)
@@ -202,7 +245,7 @@ class DiffMPCBF(nn.Module):
                     (torch.isfinite(dvneq_qp).all()) & \
                     (r_eq < 1e-4) & \
                     (r_neq < 1e-4) & \
-                    (stat < 5e-2) & \
+                    (stat < 1e-3 * (self._qp_reg + 1)) & \
                     (r_dv < 1e-3) & \
                     (r_cp < 1e-3)
             if qp_ok:
@@ -226,12 +269,17 @@ class DiffMPCBF(nn.Module):
                 (r_neq < 1e-3)
         return pf_ok
 
-    def _check_nlp_kkt(self, dveqv: Tensor, dvneqv: Tensor) -> Tuple[Tensor, Tensor]:
+    def _check_nlp_kkt(self, dveqv: Tensor, dvneqv: Tensor, zeta_delta: Optional[Tensor]=None) -> Tuple[Tensor, Tensor]:
         stat = (self._pv + self._Av.T @ dveqv + self._Gv.T @ dvneqv).norm(float('inf'))
         r_dv = (-dvneqv).clamp_min(0.0).norm(float('inf'))
         r_cp = (dvneqv * self._qv).norm(float('inf'))
 
-        stat_ok = stat < 5e-2
+        if zeta_delta is None:
+            stat_ok = stat < 1e-3 * (1 + self._qp_reg)
+        else:
+            damp = (self._Qv @ zeta_delta + self._qp_reg * zeta_delta).norm(float('inf'))
+            stat_ok = stat <= damp + 1e-3
+
         kkt_ok  = stat_ok & \
                   (r_dv < 1e-3) & \
                   (r_cp < 1e-3)
@@ -243,14 +291,14 @@ class DiffMPCBF(nn.Module):
         _metric_curr = self._metricfunc(self._zeta, dveq, dvneq, x0, params)
         for j in range(self._ls_max_num):
             _zeta_tmp = self._zeta + _alpha * zeta_delta
-            _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp')
+            _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp', frozen=True)
             if _metric_tmp - _metric_curr <= 1e-6:
                 accept = True
                 break
             _alpha *= self._ls_decay_rate
         return accept, _alpha
 
-    def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: Optional[Dict], mode: str='main') -> Tensor:
+    def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: Optional[Dict], mode: str='main', frozen: bool=False) -> Tensor:
         if mode == 'main':
             _bv, _qv = self._bv, self._qv
         elif mode == 'temp':
@@ -260,7 +308,9 @@ class DiffMPCBF(nn.Module):
             raise NameError('mode must include two options: [main, temp.]')
         
         metric: float = 0.0
+        # is frozen context
         ctpm = params.get('cost')
+        if frozen: ctpm = {'frozen': True, **ctpm}
         rho1, rho2 = self._slack_weight
         weq, wneq = self._metric_weight
 
@@ -282,7 +332,7 @@ class DiffMPCBF(nn.Module):
         _weq * 2 * ((-self._bv >= 0).to(self._dtype) - 0.5) @ (self._Av @ zeta_delta) + \
         _wneq * (-self._qv > 0).to(self._dtype) @ (self._Gv @ zeta_delta)
         return metric_dir
-
+    
     def _reconstruct(self, x0: Tensor, params: Optional[Dict]):
         dypm: Dict = params.get('dynamic')
         brpm: Dict = params.get('barrier')
@@ -423,8 +473,8 @@ class DiffMPCBF(nn.Module):
             if (info == 0).all():
                 break
             reg = self._reg_init if reg == 0.0 else reg * self._reg_factor
-            if reg > self._reg_max:
-                raise RuntimeError(f'No right reg find. now reg_max={self._reg_max:e}')
+            if reg > self._qp_reg_max:
+                raise RuntimeError(f'No right reg find. now reg_max={self._qp_reg_max:e}')
         H.copy_(Q)
         return reg
 

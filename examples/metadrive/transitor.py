@@ -6,7 +6,7 @@ from metadrive.component.lane.pg_lane import PGLane
 from shapely.geometry import Point
 from shapely.ops import unary_union
 from shapely.geometry.base import BaseGeometry
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, Optional
 import numpy as np
 from numpy import ndarray
 
@@ -18,8 +18,6 @@ class Transitor:
             delta_t: float,
         ):
         self._env = env
-        self._ego: DefaultVehicle = env.agent
-        self._traffic: List[BaseVehicle] = list(env.engine.traffic_manager.traffic_vehicles)
         self._T = T
         self._delta_t = delta_t
 
@@ -72,9 +70,9 @@ class Transitor:
             prev = chosen
         return lanes
 
-    def _path_planning(self, vref: float) -> Tuple[ndarray, ndarray]:
-        lanes = self._route_lanes(self._ego)
-        s, _    = lanes[0].local_coordinates(self._ego.position)
+    def _path_planning(self, ego: DefaultVehicle, vref: float) -> Tuple[ndarray, ndarray]:
+        lanes = self._route_lanes(ego)
+        s, _    = lanes[0].local_coordinates(ego.position)
         lane_i  = 0
         pref    = np.zeros([self._T + 1, 2])
         psiref  = np.zeros([self._T + 1, 1])
@@ -96,14 +94,14 @@ class Transitor:
             s += vref * self._delta_t
         return pref, psiref, nleft, nright
 
-    def _predict_traffic_info(self, nobs: int) -> Tuple[ndarray, ndarray, ndarray, ndarray, ndarray]:
-        self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self.ego.position)))
-        chosen = self._traffic[:nobs]
+    def _predict_traffic_info(self, ego: DefaultVehicle, traffic: List[BaseVehicle], nobs: int) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
+        traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(ego.position)))
+        chosen = traffic[:nobs]
 
         # default value far from ego
         pos     = np.empty([self._T + 1, nobs, 2])
-        pos[:]  = np.asarray(self._ego.position) + np.array([1.0e4, 0.0])
-        heading = np.zeros([self._T + 1, nobs])
+        pos[:]  = np.asarray(ego.position) + np.array([1.0e4, 0.0])
+        heading = np.zeros([self._T + 1, nobs, 1])
         length  = np.ones([nobs])
         width   = np.ones([nobs])
         mask    = np.zeros([nobs])
@@ -129,5 +127,5 @@ class Transitor:
                     lane = lanes[lane_i]
                 s_clip = min(max(s, 0.0), lane.length)
                 pos[k, j] = lane.position(s_clip, lat)
-                heading[k, j] = lane.heading_theta_at(s_clip)
+                heading[k, j, 0] = lane.heading_theta_at(s_clip)
         return pos, heading, length, width, mask

@@ -1,0 +1,8 @@
+{"epoch": 0, "steps": [1, 10], "speed_initial_mean": 1.289974834482612, "speed_loss_sum": 5812.754469977492, "other_loss_sum": 10768.097113030515, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.014201050403149092}
+{"epoch": 0, "steps": [11, 20], "speed_initial_mean": 4.15817991634483, "speed_loss_sum": 1776.633038738425, "other_loss_sum": 3278.0038749414553, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.047929441262470854}
+{"epoch": 0, "steps": [21, 30], "speed_initial_mean": 7.027771411912845, "speed_loss_sum": 328.5139035905841, "other_loss_sum": 554.6560425010566, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.022570357051283473}
+{"epoch": 0, "steps": [31, 40], "speed_initial_mean": 9.278417144298, "speed_loss_sum": 21.2124664881849, "other_loss_sum": 35.96028105059857, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.004547023277839948}
+{"epoch": 0, "steps": [41, 50], "speed_initial_mean": 9.879785032386149, "speed_loss_sum": 0.6245848057814221, "other_loss_sum": 1.280107499241703, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.00022314575727716915}
+{"epoch": 0, "steps": [51, 60], "speed_initial_mean": 9.986707971573091, "speed_loss_sum": 0.049594512712252806, "other_loss_sum": 1.254421187619019, "safe_loss_sum": 0.0, "microbatch_grad_norm": 7.316059482200499e-05}
+{"epoch": 0, "steps": [61, 70], "speed_initial_mean": 9.972518189359551, "speed_loss_sum": 0.13308324566797478, "other_loss_sum": 1.9529298089161762, "safe_loss_sum": 0.0, "microbatch_grad_norm": 8.629380889505029e-05}
+{"epoch": 0, "steps": [71, 80], "speed_initial_mean": 9.926092802768824, "speed_loss_sum": 0.40257213639973927, "other_loss_sum": 1.4505403483001795, "safe_loss_sum": 0.0, "microbatch_grad_norm": 0.0001343798410184103}

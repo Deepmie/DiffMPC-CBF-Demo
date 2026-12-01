@@ -1,0 +1,6 @@
+[19:19:23] Start to Training!😄
+[19:19:51] Progress 0|40, policy: 22575.831190, dynamic: 0.007416
+[19:20:01] Progress 0|80, policy: 7.147834, dynamic: 0.000268
+[19:20:10] Progress 0|120, policy: 7.906594, dynamic: 0.000552
+[19:20:19] Progress 0|160, policy: 11.413196, dynamic: 0.000757
+[19:20:27] Progress 0|200, policy: 8.794141, dynamic: 0.000502

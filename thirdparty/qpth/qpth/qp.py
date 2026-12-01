@@ -161,7 +161,16 @@ def QPFunction(
             if p_e:
                 dps = dps.mean(0)
 
-            return dQs, dps, dGs, dhs, dAs, dbs
+            # return dQs, dps, dGs, dhs, dAs, dbs
+            try:
+                return dQs, dps, dGs, dhs, dAs, dbs
+            finally:
+                ctx.Q_LU = None
+                ctx.S_LU = None
+                ctx.R = None
+                ctx.nus = None
+                ctx.lams = None
+                ctx.slacks = None
 
     return QPFunctionFn.apply
 

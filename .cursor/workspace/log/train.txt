@@ -1,1 +1,16 @@
-[02:06:14] Start to record
+[16:22:14] Start to Training!😄
+[16:22:42] Progress 0|40, policy/spawn: 35.274736, dynamic: 0.007416, cruise_ref: 0.010000, alloc_mb: 19, reserved_mb: 50
+[16:22:51] Progress 0|80, policy/cruise: 0.011163, dynamic: 0.000264, cruise_ref: 0.010000, alloc_mb: 19, reserved_mb: 52
+[16:23:01] Progress 0|120, policy/cruise: 0.012261, dynamic: 0.000537, cruise_ref: 0.011163, alloc_mb: 19, reserved_mb: 52
+[16:23:10] Progress 0|160, policy/cruise: 0.017823, dynamic: 0.000756, cruise_ref: 0.011712, alloc_mb: 19, reserved_mb: 58
+[16:23:19] Progress 0|200, policy/cruise: 0.013450, dynamic: 0.000493, cruise_ref: 0.013749, alloc_mb: 19, reserved_mb: 58
+[16:23:47] Progress 1|40, policy/spawn: 35.145875, dynamic: 0.007411, cruise_ref: 0.013674, alloc_mb: 19, reserved_mb: 52
+[16:23:56] Progress 1|80, policy/cruise: 0.010942, dynamic: 0.000250, cruise_ref: 0.013674, alloc_mb: 19, reserved_mb: 54
+[16:24:05] Progress 1|120, policy/cruise: 0.012376, dynamic: 0.000532, cruise_ref: 0.013128, alloc_mb: 19, reserved_mb: 52
+[16:24:14] Progress 1|160, policy/cruise: 0.019192, dynamic: 0.000821, cruise_ref: 0.013002, alloc_mb: 19, reserved_mb: 54
+[16:24:23] Progress 1|200, policy/cruise: 0.009986, dynamic: 0.000310, cruise_ref: 0.013887, alloc_mb: 19, reserved_mb: 54
+[16:24:50] Progress 2|40, policy/spawn: 35.021551, dynamic: 0.007409, cruise_ref: 0.013399, alloc_mb: 19, reserved_mb: 54
+[16:24:59] Progress 2|80, policy/cruise: 0.010754, dynamic: 0.000239, cruise_ref: 0.013399, alloc_mb: 19, reserved_mb: 50
+[16:25:08] Progress 2|120, policy/cruise: 0.012622, dynamic: 0.000537, cruise_ref: 0.013105, alloc_mb: 19, reserved_mb: 52
+[16:25:17] Progress 2|160, policy/cruise: 0.021505, dynamic: 0.000900, cruise_ref: 0.013057, alloc_mb: 19, reserved_mb: 58
+[16:25:26] Progress 2|200, policy/cruise: 0.022282, dynamic: 0.000780, cruise_ref: 0.014091, alloc_mb: 19, reserved_mb: 52

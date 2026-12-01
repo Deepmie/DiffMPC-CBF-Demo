@@ -1,0 +1,33 @@
+## 本文件是为了给codex/cursor等agent阅读的。
+
+本项目的结构如下：
+```structure
+src/diffmpc_cbf
+    base # 一些基础组件
+    diffmpc_cbf.py # 主要算法分支
+    ... # 其他文件
+
+examples
+    metadrive # 目前的主要运行入口
+        main.py # 入口文件
+        system.py # 该环境的cost, dynamic, barrier等定义入口
+        env.py # metadrive的环境配置
+        transitor.py # 算法与仿真环境的中转类, 为算法提供重要环境信息
+        test_... # 不太重要的测试代码
+        net.py # 定义cost, dynamic, barrier等需要的神经网络
+    
+    ... # 其他不重要的示例
+```
+
+### 说明： 
+1. 本项目中始终遵循的调试准则：
+```important调试流程
+在本会话中，每次我要求你调试文件的时候，首先检查根目录下src/diffmpc_cbf/*中的文件，examples/metadrive/*中的文件是否发生变化，如果有，首先同步到你自己的工作区文件夹下：./.cursor/workspace/*（或者./.codex/workspace/*）， 这里有我已经为你复制好的diffmpc_cbf_cp和metadrive. 为了确保./.cursor/workspace（或者./.codex/workspace）里面的metadrive使用的是当前目录下的diffmpc_cbf, 每次都使用from diffmpc_cbf_cp import xxx来调用；同时所有metadrive之前的导入方法都要替换成相对导入，例如from net import *要变成from .net import *，正如我当前示例中给你的那样。
+
+运行：cd .cursor/workspace && uv run python -m metadrive.main （或者cd .codex/workspace && uv run python -m metadrive.main）可以成功运行算法入口，
+你可以尝试修改或者添加关键文件进行你的调试
+
+注意，你不能修改根目录下的任何文件，你只能修改.cursor/workspace/*或者./.codex/workspace/*）下面的文件。
+如果你是codex, 那么上述文件夹都是./.codex/xxx，如果你是cursor, 那么上述文件夹都是./.cursor/xxx.
+```
+
