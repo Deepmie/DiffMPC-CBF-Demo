@@ -1,0 +1,2 @@
+[16:03:12] Start to Training! 😄
+[16:04:01] Progress 0|40, policy: 7.151222, dynamic: 0.007789

@@ -49,4 +49,13 @@ def convert_any_to_tensor_batch(ds: List[Any], device: torch.device, dtype: torc
 
 def tcon(params: Dict[str, Any], t: int, device: torch.device, dtype: torch.dtype) -> Dict[str, Any]:
     t_ts = convert_tensor_iteration(t, device, dtype)
-    return {**params, **{'t': t, 't_ts': t_ts}}
+    return {**params, **{'t': (t, None), 't_ts': (t_ts, None)}}
+
+def bmv(m: Tensor, v: Tensor) -> Tensor:
+    '''
+    Argument:
+        - m[b, a1, a2]
+        - v[b, a2]
+    '''
+    return (m @ v.unsqueeze(-1)).squeeze(-1)
+

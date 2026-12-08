@@ -25,11 +25,8 @@ class Cost(ABC, nn.Module):
         self._dtype = dtype
         self._cost_func = DerivativesFunctionWrapper(self._define_cost_function)
 
-    def get_cost(self, tau: Tensor, params: Dict[str, Any], order: int=0):
-        if order == 0:
-            return self._cost_func(tau, params)
-        elif order > 0:
-            return self._cost_func.derivatives(tau, params, order=order)
+    def get_cost(self, tau: Tensor, params: Dict[str, Tuple[Any, Optional[int]]], order: int=0):
+        return self._cost_func(tau, params, order=order)
 
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
         if device is not None: self._device = device
@@ -63,11 +60,8 @@ class Dynamic(ABC, nn.Module):
         self._dtype = dtype
         self._dym_equ = DerivativesFunctionWrapper(self._define_dynamic_equation)
     
-    def forward(self, tau: Union[Tensor, Tuple[Tensor]], params: Dict[str, Any], order: int=0) -> Tensor:
-        if order == 0:
-            return self._dym_equ(tau, params)
-        elif order > 0:
-            return self._dym_equ.derivatives(tau, params, order=order)
+    def forward(self, tau: Tensor, params: Dict[str, Any], order: int=0) -> Tensor:
+        return self._dym_equ(tau, params, order=order)
     
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
         if device is not None: self._device = device
@@ -104,10 +98,7 @@ class Barrier(ABC, nn.Module):
         self._bar_func = DerivativesFunctionWrapper(self._define_barrier_function)
 
     def forward(self, x: Tensor, params: Dict[str, Any], order: int=0) -> Tensor:
-        if order == 0:
-            return self._bar_func(x, params)
-        elif order > 0:
-            return self._bar_func.derivatives(x, params, order=order)
+        return self._bar_func(x, params, order=order)
 
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
         if device is not None: self._device = device
