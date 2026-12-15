@@ -1,0 +1,847 @@
+Logging to /home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/runs/train.uXmaIbmY
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+solve 0.54494 2 [1, 1, 1, 1]
+0|1 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.08987 2 [1, 1, 1, 1]
+0|2 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.08883 2 [1, 1, 1, 1]
+0|3 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.09064 2 [1, 1, 1, 1]
+0|4 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13896 3 [1, 1, 1, 1]
+0|5 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.09065 2 [1, 1, 1, 1]
+0|6 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.09353 2 [1, 1, 1, 1]
+0|7 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12737 3 [1, 1, 1, 1]
+0|8 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13268 3 [1, 1, 1, 1]
+0|9 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.09037 2 [1, 1, 1, 1]
+0|10 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13451 3 [1, 1, 1, 1]
+0|11 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16687 4 [1, 1, 1, 1]
+0|12 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16811 4 [1, 1, 1, 1]
+0|13 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20715 4 [1, 1, 1, 1]
+0|14 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19195 4 [1, 1, 1, 1]
+0|15 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17591 4 [1, 1, 1, 1]
+0|16 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16065 4 [1, 1, 1, 1]
+0|17 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18137 4 [1, 1, 1, 1]
+0|18 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21208 4 [1, 1, 1, 1]
+0|19 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16749 4 [1, 1, 1, 1]
+0|20 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16763 4 [1, 1, 1, 1]
+0|21 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17037 4 [1, 1, 1, 1]
+0|22 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15225 4 [1, 1, 1, 1]
+0|23 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16184 4 [1, 1, 1, 1]
+0|24 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20291 4 [1, 1, 1, 1]
+0|25 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18895 4 [1, 1, 1, 1]
+0|26 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15553 4 [1, 1, 1, 1]
+0|27 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16524 4 [1, 1, 1, 1]
+0|28 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1202 3 [1, 1, 1, 1]
+0|29 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12798 3 [1, 1, 1, 1]
+0|30 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13278 3 [1, 1, 1, 1]
+0|31 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15667 4 [1, 1, 1, 1]
+0|32 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12222 3 [1, 1, 1, 1]
+0|33 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12312 3 [1, 1, 1, 1]
+0|34 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11944 3 [1, 1, 1, 1]
+0|35 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13605 3 [1, 1, 1, 1]
+0|36 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12028 3 [1, 1, 1, 1]
+0|37 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11854 3 [1, 1, 1, 1]
+0|38 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1168 3 [1, 1, 1, 1]
+0|39 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12039 3 [1, 1, 1, 1]
+0|40 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11723 3 [1, 1, 1, 1]
+0|41 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11972 3 [1, 1, 1, 1]
+0|42 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11479 3 [1, 1, 1, 1]
+0|43 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.114 3 [1, 1, 1, 1]
+0|44 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11817 3 [1, 1, 1, 1]
+0|45 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1145 3 [1, 1, 1, 1]
+0|46 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11444 3 [1, 1, 1, 1]
+0|47 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12089 3 [1, 1, 1, 1]
+0|48 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12286 3 [1, 1, 1, 1]
+0|49 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15761 4 [1, 1, 1, 1]
+0|50 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14745 4 [1, 1, 1, 1]
+0|51 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15045 4 [1, 1, 1, 1]
+0|52 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15704 4 [1, 1, 1, 1]
+0|53 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16407 4 [1, 1, 1, 1]
+0|54 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16299 4 [1, 1, 1, 1]
+0|55 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13492 3 [1, 1, 1, 1]
+0|56 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12813 3 [1, 1, 1, 1]
+0|57 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12962 3 [1, 1, 1, 1]
+0|58 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13193 3 [1, 1, 1, 1]
+0|59 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13124 3 [1, 1, 1, 1]
+0|60 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15565 3 [1, 1, 1, 1]
+0|61 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13238 3 [1, 1, 1, 1]
+0|62 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12871 3 [1, 1, 1, 1]
+0|63 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12913 3 [1, 1, 1, 1]
+0|64 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13077 3 [1, 1, 1, 1]
+0|65 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.13396 3 [1, 1, 1, 1]
+0|66 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19759 5 [1, 1, 1, 1]
+0|67 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16184 4 [1, 1, 1, 1]
+0|68 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15922 4 [1, 1, 1, 1]
+0|69 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15757 4 [1, 1, 1, 1]
+0|70 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15386 4 [1, 1, 1, 1]
+0|71 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16117 4 [1, 1, 1, 1]
+0|72 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15655 4 [1, 1, 1, 1]
+0|73 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15992 4 [1, 1, 1, 1]
+0|74 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15651 4 [1, 1, 1, 1]
+0|75 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18641 5 [1, 1, 1, 1]
+0|76 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16029 4 [1, 1, 1, 1]
+0|77 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16171 4 [1, 1, 1, 1]
+0|78 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16146 4 [1, 1, 1, 1]
+0|79 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22329 5 [1, 1, 1, 1]
+0|80 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1781 4 [1, 1, 1, 1]
+0|81 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19899 5 [1, 1, 1, 1]
+0|82 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19597 5 [1, 1, 1, 1]
+0|83 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.4852 12 [1, 1, 1, 1]
+0|84 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19918 5 [1, 1, 1, 1]
+0|85 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20682 5 [1, 1, 1, 1]
+0|86 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16952 4 [1, 1, 1, 1]
+0|87 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16109 4 [1, 1, 1, 1]
+0|88 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.164 4 [1, 1, 1, 1]
+0|89 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17851 4 [1, 1, 1, 1]
+0|90 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19621 5 [1, 1, 1, 1]
+0|91 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19115 5 [1, 1, 1, 1]
+0|92 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15293 4 [1, 1, 1, 1]
+0|93 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1448 4 [1, 1, 1, 1]
+0|94 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14339 4 [1, 1, 1, 1]
+0|95 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14876 4 [1, 1, 1, 1]
+0|96 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14645 4 [1, 1, 1, 1]
+0|97 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14524 4 [1, 1, 1, 1]
+0|98 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16225 4 [1, 1, 1, 1]
+0|99 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16539 4 [1, 1, 1, 1]
+0|100 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21571 6 [1, 1, 1, 1]
+0|101 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15471 4 [1, 1, 1, 1]
+0|102 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19136 5 [1, 1, 1, 1]
+0|103 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17638 4 [1, 1, 1, 1]
+0|104 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17434 4 [1, 1, 1, 1]
+0|105 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.35225 10 [1, 1, 1, 1]
+0|106 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16964 4 [1, 1, 1, 1]
+0|107 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.30553 5 [1, 1, 1, 1]
+0|108 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14774 4 [1, 1, 1, 1]
+0|109 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1417 4 [1, 1, 1, 1]
+0|110 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14941 4 [1, 1, 1, 1]
+0|111 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17598 5 [1, 1, 1, 1]
+0|112 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18389 4 [1, 1, 1, 1]
+0|113 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16971 4 [1, 1, 1, 1]
+0|114 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22596 6 [1, 1, 1, 1]
+0|115 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.27335 7 [1, 1, 1, 1]
+0|116 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.30047 8 [1, 1, 1, 1]
+0|117 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21386 6 [1, 1, 1, 1]
+0|118 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24496 7 [1, 1, 1, 1]
+0|119 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.47129 14 [1, 1, 1, 1]
+0|120 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.67218 21 [1, 1, 1, 1]
+0|121 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.35164 10 [1, 1, 1, 1]
+0|122 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.2126 6 [1, 1, 1, 1]
+0|123 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21233 6 [1, 1, 1, 1]
+0|124 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.2306 6 [1, 1, 1, 1]
+0|125 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.36325 8 [1, 1, 1, 1]
+0|126 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23663 6 [1, 1, 1, 1]
+0|127 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1958 5 [1, 1, 1, 1]
+0|128 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16045 4 [1, 1, 1, 1]
+0|129 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17226 4 [1, 1, 1, 1]
+0|130 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18033 4 [1, 1, 1, 1]
+0|131 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15888 4 [1, 1, 1, 1]
+0|132 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15858 4 [1, 1, 1, 1]
+0|133 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16021 4 [1, 1, 1, 1]
+0|134 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16111 4 [1, 1, 1, 1]
+0|135 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1647 4 [1, 1, 1, 1]
+0|136 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19262 5 [1, 1, 1, 1]
+0|137 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21406 6 [1, 1, 1, 1]
+0|138 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16155 4 [1, 1, 1, 1]
+0|139 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16118 4 [1, 1, 1, 1]
+0|140 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16282 4 [1, 1, 1, 1]
+0|141 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1518 4 [1, 1, 1, 1]
+0|142 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15644 4 [1, 1, 1, 1]
+0|143 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21126 6 [1, 1, 1, 1]
+0|144 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24394 7 [1, 1, 1, 1]
+0|145 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24187 7 [1, 1, 1, 1]
+0|146 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.27908 8 [1, 1, 1, 1]
+0|147 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21297 6 [1, 1, 1, 1]
+0|148 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20614 6 [1, 1, 1, 1]
+0|149 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.25779 8 [1, 1, 1, 1]
+0|150 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24569 7 [1, 1, 1, 1]
+0|151 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16405 4 [1, 1, 1, 1]
+0|152 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19472 5 [1, 1, 1, 1]
+0|153 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.27099 8 [1, 1, 1, 1]
+0|154 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.38541 12 [1, 1, 1, 1]
+0|155 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19899 5 [1, 1, 1, 1]
+0|156 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16639 4 [1, 1, 1, 1]
+0|157 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16519 4 [1, 1, 1, 1]
+0|158 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15596 4 [1, 1, 1, 1]
+0|159 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16301 4 [1, 1, 1, 1]
+0|160 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15481 4 [1, 1, 1, 1]
+0|161 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16544 4 [1, 1, 1, 1]
+0|162 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16678 4 [1, 1, 1, 1]
+0|163 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16647 4 [1, 1, 1, 1]
+0|164 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17222 4 [1, 1, 1, 1]
+0|165 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1778 4 [1, 1, 1, 1]
+0|166 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16214 4 [1, 1, 1, 1]
+0|167 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17229 4 [1, 1, 1, 1]
+0|168 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16468 4 [1, 1, 1, 1]
+0|169 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17297 4 [1, 1, 1, 1]
+0|170 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1686 4 [1, 1, 1, 1]
+0|171 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16244 4 [1, 1, 1, 1]
+0|172 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16127 4 [1, 1, 1, 1]
+0|173 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16038 4 [1, 1, 1, 1]
+0|174 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18667 5 [1, 1, 1, 1]
+0|175 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16623 4 [1, 1, 1, 1]
+0|176 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1654 4 [1, 1, 1, 1]
+0|177 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1672 4 [1, 1, 1, 1]
+0|178 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1508 4 [1, 1, 1, 1]
+0|179 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19992 4 [1, 1, 1, 1]
+0|180 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15717 4 [1, 1, 1, 1]
+0|181 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16366 4 [1, 1, 1, 1]
+0|182 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15591 4 [1, 1, 1, 1]
+0|183 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15685 4 [1, 1, 1, 1]
+0|184 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16459 4 [1, 1, 1, 1]
+0|185 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16157 4 [1, 1, 1, 1]
+0|186 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16045 4 [1, 1, 1, 1]
+0|187 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17026 4 [1, 1, 1, 1]
+0|188 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17023 4 [1, 1, 1, 1]
+0|189 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17207 4 [1, 1, 1, 1]
+0|190 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16442 4 [1, 1, 1, 1]
+0|191 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16359 4 [1, 1, 1, 1]
+0|192 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19066 5 [1, 1, 1, 1]
+0|193 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22889 6 [1, 1, 1, 1]
+0|194 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19462 5 [1, 1, 1, 1]
+0|195 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19022 5 [1, 1, 1, 1]
+0|196 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1726 4 [1, 1, 1, 1]
+0|197 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23399 6 [1, 1, 1, 1]
+0|198 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22294 5 [1, 1, 1, 1]
+0|199 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.27213 7 [1, 1, 1, 1]
+0|200 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17367 4 [1, 1, 1, 1]
+1|1 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20321 5 [1, 1, 1, 1]
+1|2 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21011 5 [1, 1, 1, 1]
+1|3 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21464 5 [1, 1, 1, 1]
+1|4 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20908 5 [1, 1, 1, 1]
+1|5 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20919 5 [1, 1, 1, 1]
+1|6 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20547 5 [1, 1, 1, 1]
+1|7 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22097 5 [1, 1, 1, 1]
+1|8 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20021 5 [1, 1, 1, 1]
+1|9 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21171 5 [1, 1, 1, 1]
+1|10 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21324 5 [1, 1, 1, 1]
+1|11 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22436 5 [1, 1, 1, 1]
+1|12 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24519 5 [1, 1, 1, 1]
+1|13 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20355 5 [1, 1, 1, 1]
+1|14 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21784 5 [1, 1, 1, 1]
+1|15 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20711 5 [1, 1, 1, 1]
+1|16 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19047 5 [1, 1, 1, 1]
+1|17 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20042 5 [1, 1, 1, 1]
+1|18 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19345 5 [1, 1, 1, 1]
+1|19 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19056 5 [1, 1, 1, 1]
+1|20 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18502 5 [1, 1, 1, 1]
+1|21 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17136 4 [1, 1, 1, 1]
+1|22 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15954 4 [1, 1, 1, 1]
+1|23 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16538 4 [1, 1, 1, 1]
+1|24 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14728 4 [1, 1, 1, 1]
+1|25 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16058 4 [1, 1, 1, 1]
+1|26 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1739 4 [1, 1, 1, 1]
+1|27 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14789 4 [1, 1, 1, 1]
+1|28 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14821 4 [1, 1, 1, 1]
+1|29 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1491 4 [1, 1, 1, 1]
+1|30 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15029 4 [1, 1, 1, 1]
+1|31 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14899 4 [1, 1, 1, 1]
+1|32 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14863 4 [1, 1, 1, 1]
+1|33 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14846 4 [1, 1, 1, 1]
+1|34 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15103 4 [1, 1, 1, 1]
+1|35 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15059 4 [1, 1, 1, 1]
+1|36 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1548 4 [1, 1, 1, 1]
+1|37 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15001 4 [1, 1, 1, 1]
+1|38 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1455 4 [1, 1, 1, 1]
+1|39 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14381 4 [1, 1, 1, 1]
+1|40 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15034 4 [1, 1, 1, 1]
+1|41 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14069 4 [1, 1, 1, 1]
+1|42 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14698 4 [1, 1, 1, 1]
+1|43 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14868 4 [1, 1, 1, 1]
+1|44 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14925 4 [1, 1, 1, 1]
+1|45 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1483 4 [1, 1, 1, 1]
+1|46 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14763 4 [1, 1, 1, 1]
+1|47 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15067 4 [1, 1, 1, 1]
+1|48 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17911 5 [1, 1, 1, 1]
+1|49 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19286 5 [1, 1, 1, 1]
+1|50 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19895 5 [1, 1, 1, 1]
+1|51 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19307 5 [1, 1, 1, 1]
+1|52 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20618 5 [1, 1, 1, 1]
+1|53 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20139 5 [1, 1, 1, 1]
+1|54 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20124 5 [1, 1, 1, 1]
+1|55 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19889 5 [1, 1, 1, 1]
+1|56 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19793 5 [1, 1, 1, 1]
+1|57 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16999 4 [1, 1, 1, 1]
+1|58 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17177 4 [1, 1, 1, 1]
+1|59 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17028 4 [1, 1, 1, 1]
+1|60 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17125 4 [1, 1, 1, 1]
+1|61 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17962 4 [1, 1, 1, 1]
+1|62 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16976 4 [1, 1, 1, 1]
+1|63 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19727 5 [1, 1, 1, 1]
+1|64 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24379 6 [1, 1, 1, 1]
+1|65 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21283 5 [1, 1, 1, 1]
+1|66 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21531 5 [1, 1, 1, 1]
+1|67 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17424 4 [1, 1, 1, 1]
+1|68 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17041 4 [1, 1, 1, 1]
+1|69 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17394 4 [1, 1, 1, 1]
+1|70 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21473 5 [1, 1, 1, 1]
+1|71 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17466 4 [1, 1, 1, 1]
+1|72 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21002 5 [1, 1, 1, 1]
+1|73 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17177 4 [1, 1, 1, 1]
+1|74 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.26141 7 [1, 1, 1, 1]
+1|75 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.26054 8 [1, 1, 1, 1]
+1|76 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.2228 5 [1, 1, 1, 1]
+1|77 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1684 4 [1, 1, 1, 1]
+1|78 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17484 4 [1, 1, 1, 1]
+1|79 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19831 5 [1, 1, 1, 1]
+1|80 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20124 5 [1, 1, 1, 1]
+1|81 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23133 5 [1, 1, 1, 1]
+1|82 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18563 4 [1, 1, 1, 1]
+1|83 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22504 5 [1, 1, 1, 1]
+1|84 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.34943 9 [1, 1, 1, 1]
+1|85 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21232 5 [1, 1, 1, 1]
+1|86 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19842 5 [1, 1, 1, 1]
+1|87 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16315 4 [1, 1, 1, 1]
+1|88 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16082 4 [1, 1, 1, 1]
+1|89 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16197 4 [1, 1, 1, 1]
+1|90 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17973 4 [1, 1, 1, 1]
+1|91 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18403 4 [1, 1, 1, 1]
+1|92 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19417 5 [1, 1, 1, 1]
+1|93 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15757 4 [1, 1, 1, 1]
+1|94 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15207 4 [1, 1, 1, 1]
+1|95 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15407 4 [1, 1, 1, 1]
+1|96 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14989 4 [1, 1, 1, 1]
+1|97 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17146 5 [1, 1, 1, 1]
+1|98 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17627 5 [1, 1, 1, 1]
+1|99 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17923 5 [1, 1, 1, 1]
+1|100 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19744 5 [1, 1, 1, 1]
+1|101 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16422 4 [1, 1, 1, 1]
+1|102 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21938 4 [1, 1, 1, 1]
+1|103 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1566 4 [1, 1, 1, 1]
+1|104 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19496 5 [1, 1, 1, 1]
+1|105 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21087 6 [1, 1, 1, 1]
+1|106 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15627 4 [1, 1, 1, 1]
+1|107 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1838 5 [1, 1, 1, 1]
+1|108 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19465 5 [1, 1, 1, 1]
+1|109 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19827 5 [1, 1, 1, 1]
+1|110 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17501 5 [1, 1, 1, 1]
+1|111 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20009 4 [1, 1, 1, 1]
+1|112 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24731 7 [1, 1, 1, 1]
+1|113 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.36661 10 [1, 1, 1, 1]
+1|114 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19533 5 [1, 1, 1, 1]
+1|115 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24958 7 [1, 1, 1, 1]
+1|116 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.218 5 [1, 1, 1, 1]
+1|117 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.29811 7 [1, 1, 1, 1]
+1|118 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.41704 12 [1, 1, 1, 1]
+1|119 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.30586 9 [1, 1, 1, 1]
+1|120 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.52384 15 [1, 1, 1, 1]
+1|121 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20372 5 [1, 1, 1, 1]
+1|122 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.28594 8 [1, 1, 1, 1]
+1|123 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.3749 7 [1, 1, 1, 1]
+1|124 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.39821 9 [1, 1, 1, 1]
+1|125 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22462 6 [1, 1, 1, 1]
+1|126 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22568 6 [1, 1, 1, 1]
+1|127 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19271 5 [1, 1, 1, 1]
+1|128 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20293 5 [1, 1, 1, 1]
+1|129 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17163 4 [1, 1, 1, 1]
+1|130 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16923 4 [1, 1, 1, 1]
+1|131 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19762 5 [1, 1, 1, 1]
+1|132 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24591 7 [1, 1, 1, 1]
+1|133 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1713 4 [1, 1, 1, 1]
+1|134 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17021 4 [1, 1, 1, 1]
+1|135 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23325 6 [1, 1, 1, 1]
+1|136 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23374 6 [1, 1, 1, 1]
+1|137 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.26491 6 [1, 1, 1, 1]
+1|138 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19239 5 [1, 1, 1, 1]
+1|139 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20662 5 [1, 1, 1, 1]
+1|140 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18933 5 [1, 1, 1, 1]
+1|141 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18633 5 [1, 1, 1, 1]
+1|142 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.2634 7 [1, 1, 1, 1]
+1|143 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.24557 5 [1, 1, 1, 1]
+1|144 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.47051 7 [1, 1, 1, 1]
+1|145 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.39221 7 [1, 1, 1, 1]
+1|146 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.27698 7 [1, 1, 1, 1]
+1|147 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22616 6 [1, 1, 1, 1]
+1|148 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19966 5 [1, 1, 1, 1]
+1|149 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20757 5 [1, 1, 1, 1]
+1|150 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19941 5 [1, 1, 1, 1]
+1|151 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.23785 6 [1, 1, 1, 1]
+1|152 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.56776 15 [1, 1, 1, 1]
+1|153 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22601 5 [1, 1, 1, 1]
+1|154 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20045 5 [1, 1, 1, 1]
+1|155 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.20364 5 [1, 1, 1, 1]
+1|156 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19886 5 [1, 1, 1, 1]
+1|157 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22091 6 [1, 1, 1, 1]
+1|158 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18296 5 [1, 1, 1, 1]
+1|159 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18559 5 [1, 1, 1, 1]
+1|160 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19511 5 [1, 1, 1, 1]
+1|161 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19467 5 [1, 1, 1, 1]
+1|162 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19254 5 [1, 1, 1, 1]
+1|163 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19593 5 [1, 1, 1, 1]
+1|164 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1727 4 [1, 1, 1, 1]
+1|165 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19081 4 [1, 1, 1, 1]
+1|166 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.26831 7 [1, 1, 1, 1]
+1|167 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18737 5 [1, 1, 1, 1]
+1|168 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16904 4 [1, 1, 1, 1]
+1|169 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16748 4 [1, 1, 1, 1]
+1|170 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19586 5 [1, 1, 1, 1]
+1|171 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19907 5 [1, 1, 1, 1]
+1|172 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.28491 8 [1, 1, 1, 1]
+1|173 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18485 5 [1, 1, 1, 1]
+1|174 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1586 4 [1, 1, 1, 1]
+1|175 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15942 4 [1, 1, 1, 1]
+1|176 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.15264 4 [1, 1, 1, 1]
+1|177 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14464 4 [1, 1, 1, 1]
+1|178 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14612 4 [1, 1, 1, 1]
+1|179 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.14893 4 [1, 1, 1, 1]
+1|180 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.22238 5 [1, 1, 1, 1]
+1|181 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.31053 9 [1, 1, 1, 1]
+1|182 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1955 5 [1, 1, 1, 1]
+1|183 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16739 5 [1, 1, 1, 1]
+1|184 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.17161 5 [1, 1, 1, 1]
+1|185 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18487 5 [1, 1, 1, 1]
+1|186 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21203 6 [1, 1, 1, 1]
+1|187 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1698 4 [1, 1, 1, 1]
+1|188 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16204 4 [1, 1, 1, 1]
+1|189 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.163 4 [1, 1, 1, 1]
+1|190 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16371 4 [1, 1, 1, 1]
+1|191 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16488 4 [1, 1, 1, 1]
+1|192 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.21502 6 [1, 1, 1, 1]
+1|193 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18769 5 [1, 1, 1, 1]
+1|194 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.1614 4 [1, 1, 1, 1]
+1|195 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.16341 4 [1, 1, 1, 1]
+1|196 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18165 5 [1, 1, 1, 1]
+1|197 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19454 5 [1, 1, 1, 1]
+1|198 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.18805 5 [1, 1, 1, 1]
+1|199 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.19677 5 [1, 1, 1, 1]
+1|200 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+wall 88.58131300495006
+parameter_delta MetaDriveCost 0.13175035644782715
+parameter_delta MetaDriveDynamic 0.06567654841279376
+parameter_delta MetaDriveBarrier 0.03102328894378916

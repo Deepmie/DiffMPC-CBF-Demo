@@ -1,0 +1,8 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+0|1 finished. status: tensor([3, 3])
+0|2 finished. status: tensor([3, 3])
+empty (0.16198916566894947, 0.0, 0.16198916566894947) [17:19:08] Progress 0|2, policy: 0.000000, dynamic: 0.161989
+0|1 finished. status: tensor([1, 1])
+0|2 finished. status: tensor([1, 1])
+multi (21.626326670184554, 21.466024777589887, 0.16030189259466537) [17:19:08] Progress 0|2, policy: 21.466025, dynamic: 0.160302

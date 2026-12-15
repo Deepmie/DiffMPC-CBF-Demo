@@ -2,10 +2,10 @@ from metadrive.envs import MetaDriveEnv
 from metadrive.policy.idm_policy import IDMPolicy
 from typing import Dict
 
-def get_config(seed: int, use_policy: bool=False) -> Dict:
+def get_config(num_scenarios: int, start_seed: int, use_policy: bool=False) -> Dict:
     config = dict(
-        num_scenarios           = 200,
-        start_seed              = seed,
+        num_scenarios           = num_scenarios,
+        start_seed              = start_seed,
         map                     = 'O',
         random_lane_width       = False,       # 车道宽固定 3.5 m
         random_lane_num         = False,       # 车道数固定为默认 3

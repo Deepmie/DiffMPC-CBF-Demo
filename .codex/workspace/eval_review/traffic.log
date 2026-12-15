@@ -1,0 +1,21 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 206[0m
+seed 102 0 [(0, 0, 0), (1, 0, 0), (21, 6, 6), (50, 6, 6), (79, 6, 6)]
+seed 179 0 [(0, 0, 0), (1, 0, 0), (20, 5, 5), (50, 5, 5), (79, 5, 5), (125, 5, 5), (131, 4, 4), (160, 4, 4)]
+seed 92 0 [(0, 0, 0), (1, 0, 0), (21, 6, 6), (50, 6, 6)]
+seed 14 0 [(0, 0, 0), (1, 0, 0), (20, 5, 5), (50, 5, 5), (79, 5, 5), (125, 5, 5), (160, 4, 4)]
+seed 201 0 [(0, 0, 0), (1, 0, 0), (21, 5, 5), (50, 5, 5), (79, 5, 5)]
+seed 202 0 [(0, 0, 0), (1, 0, 0), (20, 5, 5), (50, 5, 5)]
+seed 203 0 [(0, 0, 0), (1, 0, 0), (21, 5, 5), (50, 5, 5)]
+seed 204 0 [(0, 0, 0), (1, 0, 0), (21, 6, 6), (50, 6, 6)]
+seed 205 0 [(0, 0, 0), (1, 0, 0), (21, 6, 6), (50, 6, 6), (79, 6, 6), (124, 5, 5), (125, 5, 5), (160, 5, 5)]
+Exception ignored in: <function BaseNavigation.__del__ at 0x7717f51adbc0>
+Traceback (most recent call last):
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/thirdparty/metadrive/metadrive/component/navigation_module/base_navigation.py", line 203, in __del__
+TypeError: 'NoneType' object is not callable

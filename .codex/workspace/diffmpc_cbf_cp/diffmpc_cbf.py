@@ -310,7 +310,7 @@ class DiffMPCBF(nn.Module):
         metric: float = 0.0
         # is frozen context
         ctpm = params.get('cost')
-        if frozen: ctpm = {'frozen': True, **ctpm}
+        if frozen: ctpm = {'frozen': (True, None), **ctpm}
         rho1, rho2 = self._slack_weight
         weq, wneq = self._metric_weight
 
@@ -534,7 +534,7 @@ class DiffMPCBF(nn.Module):
             _t = t * self._t
         else:
             raise ValueError('param of t not in option list.')
-        return {**params, **{'t': _t}}
+        return {**params, **{'t': (_t, None)}}
 
     def tcon(self, params: Dict[str, Any], t: Optional[Union[int, str]]=None) -> Dict[str, Any]:
         return self._tcon(params, t)

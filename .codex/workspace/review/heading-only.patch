@@ -1,0 +1,75 @@
+diff --git a/examples/metadrive-parallel/main.py b/examples/metadrive-parallel/main.py
+index 49731c6..e071064 100644
+--- a/examples/metadrive-parallel/main.py
++++ b/examples/metadrive-parallel/main.py
+@@ -60,6 +60,7 @@ def main(seed: int = 42):
+         barrier    = barrier,
+         umin       = umin,
+         umax       = umax,
++        two_order_mode = 'heading',
+         dtype      = dtype,
+     )
+     mpc.to(device)
+diff --git a/examples/metadrive-parallel/system.py b/examples/metadrive-parallel/system.py
+index eb56cfb..7084e37 100644
+--- a/examples/metadrive-parallel/system.py
++++ b/examples/metadrive-parallel/system.py
+@@ -138,6 +138,19 @@ class MetaDriveDynamic(Dynamic):
+             v + self._delta_t * a,
+         ], dim=-1) + hid # (T, nx)
+ 
++    def heading_curvature(self, tau: Tensor, dual: Tensor) -> Tensor:
++        """PSD part of the position multiplier curvature in psi + beta."""
++        psi, v, delta = tau[..., 2], tau[..., 3], tau[..., 5]
++        tangent = delta.tan()
++        angle = psi + (0.5 * tangent).atan()
++        beta_prime = 0.5 * (1 + tangent.square()) / (1 + 0.25 * tangent.square())
++        projected = dual[..., 0] * angle.cos() + dual[..., 1] * angle.sin()
++        weight = (-self._delta_t * v * projected).clamp_min(0)
++        direction = torch.zeros_like(tau)
++        direction[..., 2] = 1
++        direction[..., 5] = beta_prime
++        return weight[..., None, None] * direction.unsqueeze(-1) * direction.unsqueeze(-2)
++
+     def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+         '''
+         Arguments:
+diff --git a/src/diffmpc_cbf/diffmpc_cbf_parallel.py b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+index 2e6602a..820c107 100644
+--- a/src/diffmpc_cbf/diffmpc_cbf_parallel.py
++++ b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+@@ -35,7 +35,7 @@ class ParallelDiffMPCBF(nn.Module):
+         ls_alpha_init: float =1.0,
+         ls_max_num: int = 10,
+         ls_decay_rate: float = 0.5,
+-        two_order_mode: str = 'nodv', # 'full', 'nodv'
++        two_order_mode: str = 'nodv', # 'heading', 'nodv'
+         device: torch.device = torch.device('cpu'),
+         dtype: torch.dtype = torch.float32,
+     ):
+@@ -506,21 +506,10 @@ class ParallelDiffMPCBF(nn.Module):
+         
+         _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
+ 
+-        # if self._two_order_mode == 'full':
+-            # equation dual varible
+-            # dveq: (b, T, nx) @ D: (b, T, nx, ntau, ntau)
+-            # _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += \
+-            # (dveq[:, self._tdx+1].view(self._bsz, self._T+1, self._nx, 1, 1) * dy).sum(dim=2).permute(1, 0, 2, 3) # (T, b, ntau, ntau)
+-            # inequation dual varible
+-            # coeff = torch.concat([
+-            #     (1-gamma) * dvneq[:, 0, :self._nb].unsqueeze(1), # (b, 1, nb)
+-            #     -dvneq[:, :self._T-1, :self._nb] + (1-gamma) * dvneq[:, 1:self._T, :self._nb], # (b, T-1, nb)
+-            #     -dvneq[:, self._T-1, :self._nb].unsqueeze(1), # (b, 1, nb)
+-            # ], dim=1).unsqueeze(-1).unsqueeze(-1) # (b, T+1, nb, 1, 1)
+-            # # cx: (ntau, nx) @ B: (b, T+1, nb, nx, nx) @ cx.T: (nx, ntau) -> (b, T+1, nb, ntau, ntau)
+-            # _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] += \
+-            # (coeff * (self._cx @ self._barrier.forward(_zeta[:, self._tf, :self._nx], self._tcon(brpm, 'full'), order=2) @ self._cx.T)).sum(dim=2).permute(1, 0, 2, 3) # (b, T+1, ntau, ntau)
+-            # coeff = self._brwt[:, :self._Tm, :, :] * dvneq[:, :self._Tm, :self._nb].unsqueeze(-1) # (b, Tm, nb, m+1)
++        if self._two_order_mode == 'heading':
++            curvature = self._dynamic.heading_curvature(
++                _zeta[:, :self._T, :self._ntau], dveq[:, 1:])
++            _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curvature.transpose(0, 1)
+ 
+         _Q[:, self._T, self._nx: self._ntau, self._T, :] = 0.0 # (b, nu, nv)
+         _Q[:, self._T, :, self._T, self._nx: self._ntau] = 0.0 # (b, nv, nu)

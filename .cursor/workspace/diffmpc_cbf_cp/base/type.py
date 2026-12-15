@@ -1,5 +1,5 @@
 from enum import Enum, unique
-from typing import Dict, List, Tuple, Any, cast
+from typing import Dict, List, Tuple, Any, Optional, cast
 import torch
 from torch import Tensor
 from copy import deepcopy
@@ -16,39 +16,40 @@ class SQPStatus(Enum):
     NEXT_SQP: int           = 7
     FAILED: int             = 8
 
-class SystemParamsIterator:
-    def __init__(self, datas: List[Dict]):
-        self._datas = datas
-        self._idx: int = 0
-    
-    def __iter__(self):
-        return self
-    
-    def __next__(self):
-        if self._idx >= len(self._datas):
-            raise StopIteration
-        
-        value = self._data[self._idx]
-        self._idx += 1
-        return value
 
 class SystemParams:
-    def __init__(self, batch_size: int, **kwargs):
-        '''
-        kwargs:
-            - key: kewards: str
-            - value: (data: Any, is_batch: bool)
-        '''
-        kwargs = cast(Dict[str, Tuple[Any, bool]], kwargs)
-        self._datas: List[Dict] = list()
-        
-        for i in range(batch_size):
-            d = dict()
-            for key, (value, is_batch) in kwargs:
-                if is_batch: d[key] = value[i]
-                else: d[key] = deepcopy(value)
-            self._datas.append(d)
-    
-    def __iter__(self):
-        return SystemParamsIterator(self._datas)
-            
+    def __init__(self, params: Optional[Dict]=None):
+        params = self._preprocess_params(params)
+        self._params = self._split_params(params)
+
+    def __getitem__(self, key: str):
+        return self._params[key]
+
+    def get(self, key: str) -> Tuple[Dict, Dict]:
+        return self._params.get(key)
+
+    def getps(self, key: str) -> Dict:
+        return self.get(key)[0]
+
+    def insert(self, type: str, attr: str, value: Any, in_dim: Optional[int]=None):
+        ps, psdims = self.get(type)
+        ps[attr] = value
+        psdims[attr] = in_dim
+
+    def _preprocess_params(self, params: Optional[Dict]=None) -> Dict:
+        if params is None: params = dict()
+        for key in ['cost', 'dynamic', 'barrier']:
+            if key not in params: params[key] = dict()
+        return params
+
+    def _split_params(self, params: Dict[str, Dict[str, Tuple[Any, Optional[int]]]]) -> Dict[str, Tuple[Dict, Dict]]:
+        _params = dict()
+        for key, pitem in params.items():
+            _ps, _psdims = dict(), dict()
+            for k, v in pitem.items():
+                _ps[k] = v[0]
+                _psdims[k] = v[1]
+            _params[key] = (_ps, _psdims)
+        return _params
+
+EMPTYPARAM = SystemParams(None)

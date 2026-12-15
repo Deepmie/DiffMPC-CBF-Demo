@@ -1,0 +1,4 @@
+[02:10:35] Start to Training! 😄
+[02:10:36] Training seeds [102, 179, 92, 14]
+[02:10:38] Progress 6, policy: 121.766528, dynamic: 0.010821
+[02:10:50] EvalScenario {"seed": 201, "steps": 44, "reward": 26.816714174114168, "sqp_failed": 0, "terminated": false, "truncated": false, "crash": false, "out": false, "success": false, "predicted": 32.38109134928537, "dynamics": 0.006852695818825066, "lateral_rmse": 0.0012155714040383494, "yaw_rmse": 0.00014916246907288768, "speed_rmse": 5.291681158951643}

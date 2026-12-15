@@ -1,0 +1,45 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Traceback (most recent call last):
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/stress.py", line 25, in <module>
+    try: print(name,t.train(),Path(d+'/train.txt').read_text().splitlines()[-1])
+                    ^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/trainer.py", line 181, in train
+    loss_policy_partial.backward()
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/torch/_tensor.py", line 631, in backward
+    torch.autograd.backward(
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/torch/autograd/__init__.py", line 381, in backward
+    _engine_run_backward(
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/torch/autograd/graph.py", line 869, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+Traceback (most recent call last):
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/stress.py", line 25, in <module>
+    try: print(name,t.train(),Path(d+'/train.txt').read_text().splitlines()[-1])
+                    ^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/trainer.py", line 129, in train
+    zeta, sqp_status = self._mpc.forward(x_curr, params) # (b, vd)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/diffmpc_cbf_cp/diffmpc_cbf_parallel.py", line 112, in forward
+    dveq_qp, dvneq_qp = self._forward(retry, x0, params, working)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/diffmpc_cbf_cp/diffmpc_cbf_parallel.py", line 164, in _forward
+    zeta_delta, dveq_qp, dvneq_qp, qp_ok = self._solve_qp_subproblem(self._zeta, x0, params, grad=False, active=working)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/diffmpc_cbf_cp/diffmpc_cbf_parallel.py", line 263, in _solve_qp_subproblem
+    zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, _Gs[ids], _qs[ids], _As[ids], _bs[ids], eps, maxIter)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/diffmpc_cbf_cp/base/batched_qp.py", line 31, in solve_qp
+    rx = bmv(Q, x) + p + bmv(G.mT, z) + bmv(A.mT, y)
+                                        ^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/diffmpc_cbf_cp/utils.py", line 60, in bmv
+    return (m @ v.unsqueeze(-1)).squeeze(-1)
+                ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'unsqueeze'
+0|1 finished. status: tensor([3, 3])
+empty [3, 3] RuntimeError element 0 of tensors does not require grad and does not have a grad_fn
+multi [0, 0] AttributeError 'NoneType' object has no attribute 'unsqueeze'

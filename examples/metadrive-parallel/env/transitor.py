@@ -110,6 +110,7 @@ class EnvTransitor:
             mask: ndarray,
 
         ) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
+        self._traffic = list(self._env.engine.traffic_manager.traffic_vehicles)
         self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self._ego.position)))
         chosen = self._traffic[:self._nobs]
 

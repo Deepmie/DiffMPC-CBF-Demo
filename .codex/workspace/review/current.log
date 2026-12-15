@@ -1,0 +1,88 @@
+Logging to /home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/runs/train.eMR0iYpN
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 42, Num Scenarios : 200[0m
+solve 0.55411 2 [1, 1, 1, 1]
+0|1 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11967 2 [1, 1, 1, 1]
+0|2 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.11929 2 [1, 1, 1, 1]
+0|3 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.12098 2 [1, 1, 1, 1]
+0|4 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.56758 11 [1, 1, 1, 1]
+0|5 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 1.16591 22 [1, 1, 1, 1]
+0|6 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.73428 14 [1, 1, 1, 1]
+0|7 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 1.01266 20 [1, 1, 1, 1]
+0|8 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 1.0536 19 [1, 1, 1, 1]
+0|9 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 0.94416 19 [1, 1, 1, 1]
+0|10 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 1.84115 34 [1, 1, 1, 1]
+0|11 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 3.74818 69 [1, 1, 1, 1]
+0|12 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 3.56033 65 [1, 1, 1, 1]
+0|13 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 4.59859 80 [1, 1, 3, 3]
+0|14 finished. status: tensor([1, 1, 3, 3], device='cuda:0')
+solve 4.47592 80 [3, 3, 3, 1]
+0|15 finished. status: tensor([3, 3, 3, 1], device='cuda:0')
+solve 2.8848 55 [1, 1, 1, 1]
+0|16 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 2.47733 48 [1, 1, 1, 1]
+0|17 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 3.3959 68 [1, 1, 1, 1]
+0|18 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 2.37081 49 [1, 1, 1, 1]
+0|19 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+solve 2.43096 48 [1, 1, 1, 1]
+0|20 finished. status: tensor([1, 1, 1, 1], device='cuda:0')
+returned (5.607294903312079, 0.0, 0.0)
+wall 39.48007103498094
+parameter_delta MetaDriveCost 0.008928644496049158
+parameter_delta MetaDriveDynamic 0.004722807918980929
+parameter_delta MetaDriveBarrier 2.0507752855844296e-07

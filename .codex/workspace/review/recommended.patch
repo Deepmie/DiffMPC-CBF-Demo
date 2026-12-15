@@ -1,0 +1,151 @@
+diff --git a/examples/metadrive-parallel/main.py b/examples/metadrive-parallel/main.py
+index 49731c6..e071064 100644
+--- a/examples/metadrive-parallel/main.py
++++ b/examples/metadrive-parallel/main.py
+@@ -60,6 +60,7 @@ def main(seed: int = 42):
+         barrier    = barrier,
+         umin       = umin,
+         umax       = umax,
++        two_order_mode = 'heading',
+         dtype      = dtype,
+     )
+     mpc.to(device)
+diff --git a/examples/metadrive-parallel/system.py b/examples/metadrive-parallel/system.py
+index eb56cfb..7084e37 100644
+--- a/examples/metadrive-parallel/system.py
++++ b/examples/metadrive-parallel/system.py
+@@ -138,6 +138,19 @@ class MetaDriveDynamic(Dynamic):
+             v + self._delta_t * a,
+         ], dim=-1) + hid # (T, nx)
+ 
++    def heading_curvature(self, tau: Tensor, dual: Tensor) -> Tensor:
++        """PSD part of the position multiplier curvature in psi + beta."""
++        psi, v, delta = tau[..., 2], tau[..., 3], tau[..., 5]
++        tangent = delta.tan()
++        angle = psi + (0.5 * tangent).atan()
++        beta_prime = 0.5 * (1 + tangent.square()) / (1 + 0.25 * tangent.square())
++        projected = dual[..., 0] * angle.cos() + dual[..., 1] * angle.sin()
++        weight = (-self._delta_t * v * projected).clamp_min(0)
++        direction = torch.zeros_like(tau)
++        direction[..., 2] = 1
++        direction[..., 5] = beta_prime
++        return weight[..., None, None] * direction.unsqueeze(-1) * direction.unsqueeze(-2)
++
+     def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+         '''
+         Arguments:
+diff --git a/examples/metadrive-parallel/trainer.py b/examples/metadrive-parallel/trainer.py
+index 8fe0498..aa8fa08 100644
+--- a/examples/metadrive-parallel/trainer.py
++++ b/examples/metadrive-parallel/trainer.py
+@@ -15,8 +15,6 @@ from metadrive.utils.doc_utils import generate_gif
+ from system import *
+ from typing import List, Tuple
+ from datetime import datetime
+-import os
+-import shutil
+ 
+ 
+ class Trainer:
+@@ -72,8 +70,6 @@ class Trainer:
+         self._n_total = self._N * (self._T + 1)
+         self._update_step: int = self._update_freq // self._buffer_size
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+             
+     def train(self):
+@@ -89,6 +85,7 @@ class Trainer:
+         optimizer_ply.zero_grad()
+         optimizer_dym.zero_grad()
+ 
++        last_losses = (0., 0., 0.)
+         for epoch in range(self._num_epoch):
+             valid_ls: List[Tensor] = []
+             x_ls: List[Tensor]      = []
+@@ -178,7 +175,8 @@ class Trainer:
+                     valid = torch.cat(valid_ls)
+                     policy_sums = w1 * obj_sums[valid].sum() + w2 * safe_sums[valid].sum()
+                     loss_policy_partial = (policy_sums / self._n_total) / self._update_step
+-                    loss_policy_partial.backward()
++                    if loss_policy_partial.requires_grad and valid.any():
++                        loss_policy_partial.backward()
+                     valid_ls.clear()
+                     optimizer_dym.zero_grad()
+ 
+@@ -213,7 +211,7 @@ class Trainer:
+                     optimizer_ply.step(); optimizer_ply.zero_grad()
+                     optimizer_dym.step(); optimizer_dym.zero_grad()
+ 
+-                    lstot = lsply + lsdym
++                    last_losses = (lsply + lsdym, lsply, lsdym)
+                     # self._writer.add_scalars('loss', {'total': lstot, 'policy': lsply, 'dynamic': lsdym}, epoch)
+                     self._write_log(f'Progress {epoch}|{k+1}, policy: {lsply:4f}, dynamic: {lsdym:4f}', mode='a')
+                     lsply = 0.0; lsdym = 0.0
+@@ -226,7 +224,7 @@ class Trainer:
+                 
+                 print(f'{epoch}|{k+1} finished. status: {sqp_status}')
+         
+-        return lstot, lsply, lsdym
++        return last_losses
+ 
+     def eval(self):
+         ...
+diff --git a/src/diffmpc_cbf/diffmpc_cbf_parallel.py b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+index 2e6602a..cdc5df7 100644
+--- a/src/diffmpc_cbf/diffmpc_cbf_parallel.py
++++ b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+@@ -35,7 +35,7 @@ class ParallelDiffMPCBF(nn.Module):
+         ls_alpha_init: float =1.0,
+         ls_max_num: int = 10,
+         ls_decay_rate: float = 0.5,
+-        two_order_mode: str = 'nodv', # 'full', 'nodv'
++        two_order_mode: str = 'nodv', # 'heading', 'nodv'
+         device: torch.device = torch.device('cpu'),
+         dtype: torch.dtype = torch.float32,
+     ):
+@@ -256,11 +256,16 @@ class ParallelDiffMPCBF(nn.Module):
+         _dveq_qp = self._zeros(self._bsz, (self._T+1) * self._nx)
+         _dvneq_qp = self._zeros(self._bsz, self._T * self._ng)
+ 
++        # Route non-positive-definite rows through the existing regularization retry.
++        _, info = torch.linalg.cholesky_ex(_Qv)
++        pending &= info == 0
+         for qc in self._qp_config:
+             eps, maxIter = qc.get('eps'), qc.get('maxIter')
+             ids = pending.nonzero(as_tuple=True)[0]
++            if ids.numel() == 0:
++                break
+             Q, p, G, q, A, b, Gs, qs, As, bs = (v[ids] for v in (_Qv, _pv, _Gv, _qv, _Av, _bv, _Gs, _qs, _As, _bs))
+-            zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, _Gs[ids], _qs[ids], _As[ids], _bs[ids], eps, maxIter)
++            zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, Gs, qs, As, bs, eps, maxIter)
+             zeta_delta, dveq_qp, dvneq_qp = [cast(Tensor, v) for v in [zeta_delta, dveq_qp, dvneq_qp]]
+             dveq_qp = dveq_qp / scale_a[ids]
+             dvneq_qp = dvneq_qp / scale_g[ids]
+@@ -506,21 +511,10 @@ class ParallelDiffMPCBF(nn.Module):
+         
+         _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
+ 
+-        # if self._two_order_mode == 'full':
+-            # equation dual varible
+-            # dveq: (b, T, nx) @ D: (b, T, nx, ntau, ntau)
+-            # _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += \
+-            # (dveq[:, self._tdx+1].view(self._bsz, self._T+1, self._nx, 1, 1) * dy).sum(dim=2).permute(1, 0, 2, 3) # (T, b, ntau, ntau)
+-            # inequation dual varible
+-            # coeff = torch.concat([
+-            #     (1-gamma) * dvneq[:, 0, :self._nb].unsqueeze(1), # (b, 1, nb)
+-            #     -dvneq[:, :self._T-1, :self._nb] + (1-gamma) * dvneq[:, 1:self._T, :self._nb], # (b, T-1, nb)
+-            #     -dvneq[:, self._T-1, :self._nb].unsqueeze(1), # (b, 1, nb)
+-            # ], dim=1).unsqueeze(-1).unsqueeze(-1) # (b, T+1, nb, 1, 1)
+-            # # cx: (ntau, nx) @ B: (b, T+1, nb, nx, nx) @ cx.T: (nx, ntau) -> (b, T+1, nb, ntau, ntau)
+-            # _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] += \
+-            # (coeff * (self._cx @ self._barrier.forward(_zeta[:, self._tf, :self._nx], self._tcon(brpm, 'full'), order=2) @ self._cx.T)).sum(dim=2).permute(1, 0, 2, 3) # (b, T+1, ntau, ntau)
+-            # coeff = self._brwt[:, :self._Tm, :, :] * dvneq[:, :self._Tm, :self._nb].unsqueeze(-1) # (b, Tm, nb, m+1)
++        if self._two_order_mode == 'heading':
++            curvature = self._dynamic.heading_curvature(
++                _zeta[:, :self._T, :self._ntau], dveq[:, 1:])
++            _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curvature.transpose(0, 1)
+ 
+         _Q[:, self._T, self._nx: self._ntau, self._T, :] = 0.0 # (b, nu, nv)
+         _Q[:, self._T, :, self._T, self._nx: self._ntau] = 0.0 # (b, nv, nu)

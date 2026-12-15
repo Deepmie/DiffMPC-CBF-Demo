@@ -1,13 +1,13 @@
 from . import Cost, Dynamic, Barrier
-from .base import Tau, SQPStatus
+from .base import SQPStatus, SystemParams, EMPTYPARAM
 from .utils import *
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 import torch.nn as nn
 from typing import List, Dict, Tuple, Optional, Union, Any, cast
-from qpth.qp import QPFunction
-
+from .base.batched_qp import solve_qp, ImplicitStep
+from copy import deepcopy
 
 class ParallelDiffMPCBF(nn.Module):
     def __init__(
@@ -16,6 +16,7 @@ class ParallelDiffMPCBF(nn.Module):
         nu: int,
         nb: int,
         T: int,
+        m: int,
         batch_size: int,
         cost: Cost,
         dynamic: Dynamic,
@@ -26,12 +27,11 @@ class ParallelDiffMPCBF(nn.Module):
         slack_weight: List[float] = [10, 10],
         min_iter_nums: int = 2,
         max_iter_nums: int = 80,
-        max_reg_nums: int = 5,
-        qp_reg_init: float = 0.1,
+        max_reg_nums: int = 8,
+        qp_reg_init: float = 1e-4,
         qp_reg_max: float = 1e3,
         reg_factor: float = 10.0,
-        # qp_config: List[Tuple] = [(1e-5, 20), (1e-7, 30), (1e-8, 50)],
-        qp_config: List[Tuple] = [(1e-5, 200)],
+        qp_config: Tuple[Tuple[float, int], ...] = ((1e-6, 40), ),
         ls_alpha_init: float =1.0,
         ls_max_num: int = 10,
         ls_decay_rate: float = 0.5,
@@ -44,6 +44,7 @@ class ParallelDiffMPCBF(nn.Module):
         self._nu = nu
         self._nb = nb
         self._T = T
+        self._m = m
         self._bsz = batch_size
         self._cost = cost
         self._dynamic = dynamic
@@ -68,30 +69,37 @@ class ParallelDiffMPCBF(nn.Module):
         self._ng = 2 * (nb + nu)
         self._nd = nb + 2 * nu
         self._nv = self._ntau + nb
+        self._Tm = self._T+1-self._m
         self._taudim = (T + 1) * self._ntau
-        self._slackdim = T * nb
+        self._slackdim = (T + 1) * nb
         self._vardim = self._taudim + self._slackdim
         
         self._buffer_matrix(umin, umax)
         self.reset()
 
-    def forward(self, x0: Tensor, params: Optional[Dict]=None) -> Tuple[Tensor, SQPStatus]:
+    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, SQPStatus]:
         '''
         Arguments:
             - x0[b, nx]: initial state
             - params: other parameters
         '''
         if not (x0.device == self._device and x0.dtype == self._dtype): raise ValueError(f'device and dtype of x is {x0.device} and {x0.dtype} respectively, no match DiffMPC-CBFs device {self._device} and dtype {self._dtype}.')
-        if x0.ndimension() == 1: x0 = x0.unsqueeze(0) # (nx, ) --> (1, nx)
-        params = self._preprocess_params(params)
+        
+        if x0.ndimension() == 1:
+            x0 = x0.unsqueeze(0) # (nx, ) --> (1, nx)
+
+        with torch.no_grad(): # re construct state and control
+            self._reconstruct(x0, params)
+        
+        params = self._perception(self._zeta[..., :self._nx], params) # feed into
+        
+        # start alg
         self._status  = torch.full((self._bsz, ), SQPStatus.INIT.value, dtype=torch.long, device=self._device)
         self._qp_regs = self._qp_reg_init * self._ones(self._bsz)
-        self._slow_counts = self._zeros(self._bsz)
-        self._zdn_prev = torch.full((self._bsz, ), float('inf'), device=self._device, dtype=self._dtype)
 
         with torch.no_grad():
-            self._reconstruct(x0, params)
-
+            self._reconstruct_slack(params)
+            self._solution = tuple(torch.zeros_like(v) for v in (self._zetav, self._dveqv, self._dvneqv))
             # MAIN LOOP
             i: int = 0
             while i < self._max_iter_nums:
@@ -114,19 +122,18 @@ class ParallelDiffMPCBF(nn.Module):
                 i += 1
             else:
                 self._status[self._status == SQPStatus.NEXT_SQP.value] = SQPStatus.MAX_ITERATIONS.value
-                kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp)
 
-        # Converged
-        converged: Tensor = (self._status == SQPStatus.CONVERGED.value)
+        if (self._status == SQPStatus.NEXT_SQP.value).any():
+            raise RuntimeError(f'Failed, status: {self._status}.')
+
+        # converged
         zeta_final = self._zeta.detach().view(self._bsz, -1)[:, :self._vardim].clone() # (b, vd)
+        zeta_delta = self._solution[0]
+        if torch.is_grad_enabled() and (self._status == SQPStatus.CONVERGED.value).any():
+            zeta_delta, _, _, _ = self._solve_qp_subproblem(self._zeta.detach().clone(), x0, params, grad=True)
+        zeta_final = zeta_final + zeta_delta
 
-        if converged.any():
-            zeta_delta, _, _ = self._solve_qp_subproblem(self._zeta.detach(), x0, params)
-            small = zeta_delta.norm(float('inf'), dim=-1) < 1e-3
-            accept = converged & small
-            zeta_final[accept] = zeta_final[accept] + zeta_delta[accept]
-            self._status[converged & ~small] = SQPStatus.FAILED.value
-        
+        # final process
         self._Q = self._Q.detach().clone()
         self._p = self._p.detach().clone()
         self._A = self._A.detach().clone()
@@ -136,72 +143,95 @@ class ParallelDiffMPCBF(nn.Module):
         self._get2Dview()
         self._first_forward = False
         return zeta_final, self._status
+    
+    def _perception(self, x: Tensor, params: SystemParams) -> SystemParams:
+        ctpm = params.get('cost')
+        dypm = params.get('dynamic')
+        brpm = params.get('barrier')
+        cthid = self._cost._get_hidden(x, self._tcon(ctpm, 'full')[0])
+        dyhid = self._dynamic._get_hidden(x[:, self._tdx], self._tcon(dypm)[0])
+        params.insert('cost',    'hid', cthid, 0)
+        params.insert('dynamic', 'hid', dyhid, 0)
+        # brhid = self._barrier._get_hidden(x, self._tcon(brpm, 'full')[0])
+        # params.insert('barrier', 'hid', None, None)
 
-    def _forward(self, retry: int, x0: Tensor, params: Optional[Dict], working: Tensor) -> Tuple[Tensor, Tensor]:
-        # Step1: Solve the Sub QP problem
-        zeta_delta, dveq_qp, dvneq_qp = self._solve_qp_subproblem(self._zeta, x0, params)
-        zeta_deltaw = F.pad(zeta_delta, (0, self._nb), mode='constant', value=0).view(self._bsz, self._T+1, self._nv)
+        # construct barrier constraint weight
+        gamma = self._barrier._get_gamma(x[:, :self._T], self._tcon(brpm)[0]) # (b, T, nb, m)
+        self._brwt: Optional[Tensor] = self._barrier.get_highorder_weight(gamma) # (b, nb, Tm, T+1)
+        return params
+
+    def _forward(self, retry: int, x0: Tensor, params: SystemParams, working: Tensor) -> Tuple[Tensor, Tensor]:
+        zeta_delta, dveq_qp, dvneq_qp, qp_ok = self._solve_qp_subproblem(self._zeta, x0, params, grad=False, active=working)
+        can_retry = (retry < self._max_reg_nums - 1) & (self._qp_regs < self._qp_reg_max)
+        bad_qp = working & ~qp_ok
+        self._status[bad_qp & ~can_retry] = SQPStatus.FAILED.value
+        working = working & qp_ok
+        zeta_deltaw = zeta_delta.view(self._bsz, self._T+1, self._nv)
         
         pf_ok = self._check_primal_feasibility()
         kkt_ok, stat_ok = self._check_nlp_kkt(dveq_qp, dvneq_qp, zeta_delta)
         step_ok = zeta_delta.norm(float('inf'), dim=-1) < 1e-3
         metric_dir = self._metricfunc_direct(zeta_delta, dveq_qp, dvneq_qp)
-        accepts, alphas = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, x0, params)
-
-        # all cases
-        can_retry  = (retry < self._max_reg_nums-1) * (self._qp_regs < self._qp_reg_max) # (b, )
-        converged  = working & pf_ok & kkt_ok & step_ok
-        no_descent = working & ~converged & (metric_dir >= 0)
-        search     = working & ~converged & ~no_descent
-        unit       = search & accepts & (alphas >= 1.0 - 1e-8)
-        retry_reg  = (no_descent | (search & ~unit)) & can_retry
-        short      = search & ~unit & ~can_retry & accepts
-        almost     = search & ~unit & ~can_retry & ~accepts & pf_ok & stat_ok & step_ok
-        failed     = search & ~unit & ~can_retry & ~accepts & ~almost
-
-        take = unit | short # (b, )
+        converged = working & pf_ok & kkt_ok & step_ok
+        
+        for cached, value in zip(self._solution, (zeta_delta, dveq_qp, dvneq_qp)):
+            cached.copy_(torch.where(converged.unsqueeze(-1), value, cached))
+        
+        search     = working & ~converged & (metric_dir < 0)
+        no_descent = working & ~converged & ~search
+        accepts, alphas = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
+        
+        take      = search & accepts
+        unit      = take & (alphas >= 1.0 - 1e-8)
+        rejected  = search & ~accepts
+        retry_reg = (bad_qp | no_descent | rejected) & can_retry
+        failed    = rejected & ~can_retry
         self._zetav[take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
         self._dveqv[take] = dveq_qp[take]
         self._dvneqv[take] = dvneq_qp[take]
-        self._adp_reg(unit, zeta_delta, pf_ok)
+        self._qp_regs[unit] = (self._qp_regs[unit] / self._reg_factor).clamp_min(self._qp_reg_init)
 
-        bump = retry_reg # (b, )
+        bump = retry_reg | (take & (alphas <= 0.25) & (self._qp_regs < 1.0))
         self._qp_regs[bump] = torch.clamp(self._qp_regs[bump] * self._reg_factor, max=self._qp_reg_max)
         
         # set status
-        self._status[converged | almost] = SQPStatus.CONVERGED.value
+        self._status[converged] = SQPStatus.CONVERGED.value
         self._status[retry_reg] = SQPStatus.RETRY_REG.value
         self._status[no_descent & ~can_retry & ~pf_ok] = SQPStatus.NEED_RESTORE.value
         self._status[no_descent & ~can_retry & pf_ok] = SQPStatus.NON_DESCENT.value
         self._status[take] = SQPStatus.NEXT_SQP.value
-        self._status[failed] = SQPStatus.FAILED.value
+        self._status[failed] = SQPStatus.LINE_SEARCH_FAILED.value
         return dveq_qp, dvneq_qp
         
-    def reset(self):
+    def reset(self, ids: Union[ndarray, Tensor, None] = None):
         self._first_forward: bool = True
-        self._first_one: bool = True
-        self._first_two: bool = True
-        self._first_one_tmp: bool = True
-        self._first_two_tmp: bool = True
-        self._zeta.zero_()
-        self._dvneq.zero_()
-        self._dveq.zero_()
+        self._first_update: Dict[List] = dict()
 
-    def _solve_qp_subproblem(self, zeta: Tensor, x0: Tensor, params: Optional[Dict]) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
-        self._update_zero_order_term(zeta, x0, params)
-        self._update_one_order_term(zeta, params)
-        self._update_two_order_term(zeta, self._dveq, self._dvneq, params)
+        for mode in ['main', 'temp']:
+            _fum = [True for _ in range(3)]
+            self._first_update[mode] = _fum
+
+        if ids is None:
+            ids = slice(0, self._bsz)
+        
+        self._zeta[ids]  = 0.0
+        self._dvneq[ids] = 0.0
+        self._dveq[ids]  = 0.0
+
+    def _solve_qp_subproblem(self, zeta: Tensor, x0: Tensor, params: SystemParams, grad: bool=True, active: Optional[Tensor]=None) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
+        pm1, pm2, pm3 = self._prepare_terms(zeta, params, orders=(0, 1, 2))
+        self._update_zero_order_term(zeta, x0, pm1['dynamic'], pm1['barrier'])
+        self._update_one_order_term(zeta, pm2['cost'], pm2['dynamic'], pm2['barrier'])
+        self._update_two_order_term(zeta, pm3['cost'], pm3['dynamic'], pm3['barrier'], self._dveq, self._dvneq)
         self._get2Dview()
         
-        _Qv = self._Qv.clone()
-        _pv = self._pv.clone()
-        _Gv = self._Gv.clone()
-        _qv = self._qv.clone()
-        _Av = self._Av.clone()
-        _bv = self._bv.clone()
+        _Qv = self._Qv
+        _pv = self._pv
+        _Gv = self._Gv
+        _qv = self._qv
+        _Av = self._Av
+        _bv = self._bv
         # reg Q
-        # self._regularize_hessian(_Qv)
-        # _Qv = _Qv + 0.1 * self._cQI[:self._vardim, :self._vardim]
         # (b, vd, vd) + (vd, vd)
         _Qv = _Qv + self._qp_regs.unsqueeze(-1).unsqueeze(-1) * self._cQI[:self._vardim, :self._vardim].unsqueeze(0)
         # normalization
@@ -211,55 +241,53 @@ class ParallelDiffMPCBF(nn.Module):
         _qs = _qv / scale_g
         _As = _Av / scale_a.unsqueeze(-1)
         _bs = _bv / scale_a
-        indexs = self._arange(0, self._bsz)
-        qp_nok = self._ones(self._bsz).to(torch.bool)
+
+        if grad:
+            keep: Tensor = self._status == SQPStatus.CONVERGED.value
+            zeta_delta, dveq_qp, dvneq_qp = self._solution
+
+            if keep.any():
+                step = ImplicitStep.apply(_Qv[keep], _pv[keep], _Gs[keep], _qs[keep], _As[keep], _bs[keep], zeta_delta[keep], (dveq_qp * scale_a)[keep], (dvneq_qp * scale_g)[keep])
+                zeta_delta = zeta_delta.clone()
+                zeta_delta[keep] = step
+            return zeta_delta, dveq_qp, dvneq_qp, keep
+
+        pending = self._ones(self._bsz).to(torch.bool) if active is None else active.clone()
+        ok = self._zeros(self._bsz).to(torch.bool)
         _zeta_delta = self._zeros(self._bsz, self._vardim)
         _dveq_qp = self._zeros(self._bsz, (self._T+1) * self._nx)
         _dvneq_qp = self._zeros(self._bsz, self._T * self._ng)
-        
+
         for qc in self._qp_config:
             eps, maxIter = qc.get('eps'), qc.get('maxIter')
-            zeta_delta, dveq_qp, dvneq_qp = QPFunction(eps=eps, verbose=0, notImprovedLim=maxIter, maxIter=maxIter)(_Qv[qp_nok], _pv[qp_nok], _Gs[qp_nok], _qs[qp_nok], _As[qp_nok], _bs[qp_nok])
-            zeta_delta = cast(Tensor, zeta_delta); dveq_qp = cast(Tensor, dveq_qp); dvneq_qp = cast(Tensor, dvneq_qp)
-            # zeta_delta, dveq_qp, dvneq_qp = self._process_qp_result(zeta_delta, dveq_qp, dvneq_qp)
-            dveq_qp = dveq_qp / scale_a[qp_nok]
-            dvneq_qp = dvneq_qp / scale_g[qp_nok]
+            ids = pending.nonzero(as_tuple=True)[0]
+            
+            if ids.numel() == 0:
+                break
+            
+            Q, p, G, q, A, b, Gs, qs, As, bs = (v[ids] for v in (_Qv, _pv, _Gv, _qv, _Av, _bv, _Gs, _qs, _As, _bs))
+            zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, _Gs[ids], _qs[ids], _As[ids], _bs[ids], eps, maxIter)
+            zeta_delta, dveq_qp, dvneq_qp = [cast(Tensor, v) for v in [zeta_delta, dveq_qp, dvneq_qp]]
+            dveq_qp = dveq_qp / scale_a[ids]
+            dvneq_qp = dvneq_qp / scale_g[ids]
 
-            # check
-            with torch.no_grad():
-                _zeta_delta[qp_nok] = zeta_delta.detach()
-                _dveq_qp[qp_nok] = dveq_qp.detach()
-                _dvneq_qp[qp_nok] = dvneq_qp.detach()
-                slack_qp = _qv[qp_nok] - bmv(_Gv[qp_nok], zeta_delta) # (bq, gd)
-                r_eq = (bmv(_Av[qp_nok], zeta_delta) - _bv[qp_nok]).norm(float('inf'), dim=-1) # (bq,)
-                r_neq = (bmv(_Gv[qp_nok], zeta_delta) - _qv[qp_nok]).clamp_min(0.0).norm(float('inf'), dim=-1)
-                stat = (bmv(_Qv[qp_nok], zeta_delta) + _pv[qp_nok] + bmv(_Av[qp_nok].permute(0, 2, 1), dveq_qp) + bmv(_Gv[qp_nok].permute(0, 2, 1), dvneq_qp)).norm(float('inf'), dim=-1) # (bq, )
-                r_dv = (-dvneq_qp).clamp_min(0.0).norm(float('inf'), dim=-1) # (bq, )
-                r_cp = (dvneq_qp * slack_qp).norm(float('inf'), dim=-1) # (bq, )
-                
-                qp_ok_idx = (torch.isfinite(zeta_delta)).all(-1) & \
-                            (torch.isfinite(dveq_qp)).all(-1) & \
-                            (torch.isfinite(dvneq_qp)).all(-1) & \
-                            (r_eq < 1e-4) & \
-                            (r_neq < 1e-2) & \
-                            (stat < 1e-2 * (self._qp_regs[qp_nok] + 1)) & \
-                            (r_dv < 1e-3) & \
-                            (r_cp < 10)
-
-                nxt = qp_nok.clone()
-                nxt[indexs[qp_nok][qp_ok_idx]] = False
-            qp_nok = nxt
-
-        if qp_nok.any():
-            raise RuntimeError((
-                'QP solve failed. Var Tables:\n'
-                f'r_eq: {r_eq}\n'
-                f'r_neq: {r_neq}\n'
-                f'stat: {stat}\n'
-                f'r_dv: {r_dv}\n'
-                f'r_cp: {r_cp}\n'
-            ))
-        return zeta_delta, dveq_qp, dvneq_qp
+            slack_qp = q - bmv(G, zeta_delta) # (bq, gd)
+            stat = bmv(Q, zeta_delta) + p + bmv(A.permute(0, 2, 1), dveq_qp) + bmv(G.permute(0, 2, 1), dvneq_qp) # (bq, vdim)
+            res = torch.stack([
+                (bmv(A, zeta_delta) - b).norm(float('inf'), dim=-1),
+                (-slack_qp).clamp_min(0.0).norm(float('inf'), dim=-1),
+                stat.norm(float('inf'), dim=-1),
+                (dvneq_qp * slack_qp).norm(float('inf'), dim=-1),
+            ], dim=-1) # (bq, 4)
+            res_dv = (-dvneq_qp).clamp_min(0.0).norm(float('inf'), dim=-1) # (bq, )
+            valid = (res < 1e-4).all(dim=-1) & (res_dv < 1e-3)
+            # output
+            _zeta_delta[ids] = torch.where(valid.unsqueeze(-1), zeta_delta, 0.0)
+            _dveq_qp[ids] = torch.where(valid.unsqueeze(-1), dveq_qp, 0.0)
+            _dvneq_qp[ids] = torch.where(valid.unsqueeze(-1), dvneq_qp, 0.0)
+            ok[ids] = valid
+            pending[ids] = ~valid
+        return _zeta_delta, _dveq_qp, _dvneq_qp, ok
 
     def _check_primal_feasibility(self) -> Tensor:
         r_eq = (-self._bv).norm(float('inf'), dim=-1) # (b, )
@@ -272,37 +300,31 @@ class ParallelDiffMPCBF(nn.Module):
         stat = (self._pv + bmv(self._Av.permute(0, 2, 1), dveqv) + bmv(self._Gv.permute(0, 2, 1), dvneqv)).norm(float('inf'), dim=-1) # (b, )
         r_dv = (-dvneqv).clamp_min(0.0).norm(float('inf'), dim=-1) # (b, )
         r_cp = (dvneqv * self._qv).norm(float('inf'), dim=-1) # (b, )
-
-        if zeta_delta is None:
-            stat_ok = (stat < 1e-3 * (1 + self._qp_regs))
-        else:
-            damp = (bmv(self._Qv, zeta_delta) + self._qp_regs.unsqueeze(-1) * zeta_delta).norm(float('inf'), dim=-1)
-            stat_ok = stat <= damp + 1e-3
-
-        kkt_ok  = stat_ok & \
-                  (r_dv < 1e-3) & \
-                  (r_cp < 10)
+        stat_ok = stat < 1e-3
+        kkt_ok  = stat_ok & (r_dv < 1e-3) & (r_cp < 1e-3)
         return kkt_ok, stat_ok
 
-    def _line_search(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: Optional[Dict]) -> Tuple[Tensor, Tensor]:
+    def _line_search(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, pred: Tensor, x0: Tensor, params: SystemParams, active: Tensor) -> Tuple[Tensor, Tensor]:
         _alphas: Tensor = self._ls_alpha_init * self._ones(self._bsz)
         accepts: Tensor = torch.zeros(self._bsz, dtype=torch.bool, device=self._device)
+        if not active.any():
+            return accepts, _alphas
         _metric_curr = self._metricfunc(self._zeta, dveq, dvneq, x0, params) # (b, )
         
         for j in range(self._ls_max_num):
-            pending = ~accepts
+            pending = active & ~accepts
             if not pending.any():
                 break
 
             _zeta_tmp = self._zeta + _alphas.unsqueeze(-1).unsqueeze(-1) * zeta_delta
-            _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp', frozen=True) # (b, )
+            _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp') # (b, )
             
-            ok = pending & (_metric_tmp - _metric_curr <= 1e-6) # (b, )
+            ok = pending & (_metric_tmp <= _metric_curr + 1e-4 * _alphas * pred + 1e-8) # (b, )
             accepts = accepts | ok
             _alphas = torch.where(pending & ~ok, _alphas * self._ls_decay_rate, _alphas)
         return accepts, _alphas
 
-    def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: Optional[Dict], mode: str='main', frozen: bool=False) -> Tensor:
+    def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: SystemParams, mode: str='main') -> Tensor:
         '''
         Arguments:
             - zeta[b, T+1, nv]
@@ -312,24 +334,21 @@ class ParallelDiffMPCBF(nn.Module):
         if mode == 'main':
             _bv, _qv = self._bv, self._qv
         elif mode == 'temp':
-            self._update_zero_order_term(zeta, x0, params, 'temp')
+            pm1, _, _ = self._prepare_terms(zeta, params, orders=(0, ))
+            self._update_zero_order_term(zeta, x0, pm1['dynamic'], pm1['barrier'], mode='temp')
             _bv, _qv = self._btmpv, self._qtmpv
-        else:
-            raise NameError('mode must include two options: [main, temp.]')
         
         metric = self._zeros(self._bsz)
-        # is frozen context
-        ctpm = params.get('cost')
-        if frozen: ctpm = {'frozen': True, **ctpm}
+        ctpm: Tuple[Dict, Dict] = params.get('cost')
         rho1, rho2 = self._slack_weight
         weq, wneq = self._metric_weight
 
         # cost
+        slack = zeta[:, :self._Tm, self._ntau:]
         metric += self._cost.get_cost(zeta[..., :self._ntau], self._tcon(ctpm, 'full')).squeeze(-1).sum(1) # (b, )
-        slack = zeta[..., self._ntau:]
         metric += rho1 * slack.sum(dim=(1, 2)) + rho2/2 * slack.square().sum(dim=(1, 2)) # (b, )
 
-        # equation
+        # equation & inequation
         metric += (1.1 * dveq.norm(float('inf'), dim=-1)).clamp_min(weq) * (-_bv).norm(1, dim=-1)
         metric += (1.1 * dvneq.norm(float('inf'), dim=-1)).clamp_min(wneq) * (-_qv).clamp_min(0.0).norm(1, dim=-1)
         return metric
@@ -356,131 +375,147 @@ class ParallelDiffMPCBF(nn.Module):
         self._qp_regs[large] = torch.clamp(self._qp_regs[large] / self._reg_factor, min=self._qp_reg_init)
         self._slow_counts[large] = 0
         self._slow_counts[slow] += 1
-        grown = slow & (self._slow_counts >= 3)
-        self._qp_regs[grown] = torch.clamp(self._qp_regs[grown] * self._reg_factor, max=1e2)
-        self._slow_counts[grown] = 0
+        # grown = slow & (self._slow_counts >= 3)
+        # self._qp_regs[grown] = torch.clamp(self._qp_regs[grown] * self._reg_factor, max=1e2)
+        # self._slow_counts[grown] = 0
         self._slow_counts[other] = 0
         self._zdn_prev[unit] = zdn[unit]
         
-    def _reconstruct(self, x0: Tensor, params: Optional[Dict]):
-        dypm: Dict = params.get('dynamic')
-        brpm: Dict = params.get('barrier')
-        gamma: float = brpm.get('gamma')[0]
+    def _reconstruct(self, x0: Tensor, params: SystemParams):
+        dypm: Tuple[Dict, Dict] = params.get('dynamic')
         self._zeta[:, 0, :self._nx] = x0
         self._zeta[:, :self._T-1, self._nx: self._ntau] = self._zeta[:, 1:self._T, self._nx: self._ntau].clamp(self._umin, self._umax)
         # rollout
         for t in range(self._T):
-            self._zeta[:, t+1, :self._nx].copy_(self._dynamic.forward(self._zeta[:, t, :self._ntau].unsqueeze(1), self._tcon(dypm, t)).squeeze(1))
-            g_cbf = self._barrier.forward(self._zeta[:, t+1, :self._nx].unsqueeze(1), self._tcon(brpm, t+1)) - \
-            (1-gamma) * self._barrier.forward(self._zeta[:, t, :self._nx].unsqueeze(1), self._tcon(brpm, t))
-            self._zeta[:, t, self._ntau:] = (-g_cbf.squeeze(1)).clamp_min(0.0) + 1e-3
+            self._zeta[:, t+1, :self._nx] = self._dynamic.forward(self._zeta[:, t, :self._ntau].unsqueeze(1), self._tcon(dypm, t)).squeeze(1)
         
         if not self._first_forward:
             self._dveq.zero_()
             self._dvneq.zero_()
 
-    def _update_zero_order_term(self, _zeta: Tensor, x0: Tensor, params: Optional[Dict], mode: str='main'):
-        '''
-        mode: 'main', 'temp'
-        '''
-        dypm: Dict = params.get('dynamic')
-        brpm: Dict = params.get('barrier')
-        gamma: float = brpm.get('gamma')[0]
-        if mode == 'main':
-            _b, _q = self._b, self._q
-        elif mode == 'temp':
-            _b, _q = self._btmp, self._qtmp
+    def _reconstruct_slack(self, params: SystemParams):
+        dypm: Tuple[Dict, Dict] = params.get('barrier')
+        # barrier
+        br = self._barrier.forward(self._zeta[..., :self._nx], self._tcon(dypm, 'full')) # (b, T+1, nb)
+        brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
+        self._zeta[:, :self._Tm, self._ntau:] = (-brm).clamp_min(0.0) + 1e-3
 
-        u = _zeta[:, self._tdx, self._nx: self._ntau] # (b, T, nu)
-        _slack = _zeta[:, self._tdx, self._ntau:] # (b, T, nb)
+    def _prepare_terms(self, _zeta: Tensor, params: SystemParams, orders: Tuple) -> Tuple[Optional[Dict], Optional[Dict], Optional[Dict]]:
+        ctpm: Tuple[Dict, Dict] = params.get('cost')
+        dypm: Tuple[Dict, Dict] = params.get('dynamic')
+        brpm: Tuple[Dict, Dict] = params.get('barrier')
+        _prepares: List = list()
 
-        # get b
+        for ord in range(3):
+            if ord not in orders:
+                _prepares.append(None)
+                continue
+            _ppe: Dict = dict()
+
+            if ord > 0:
+                _ppe['cost'] = self._cost.get_cost(_zeta[..., :self._ntau], self._tcon(ctpm, 'full'), order=ord).squeeze(2)
+            if ord == 2:
+                _ppe['dynamic'] = None
+                _ppe['barrier'] = None
+                _prepares.append(_ppe)
+                continue
+
+            _ppe['dynamic']  = self._dynamic.forward(_zeta[:, self._tdx, :self._ntau], self._tcon(dypm), order=ord)
+            _ppe['barrier']  = self._barrier.forward(_zeta[..., :self._nx], self._tcon(brpm, 'full'), order=ord)
+            _prepares.append(_ppe)
+        return tuple(_prepares)
+
+    def _update_zero_order_term(self, _zeta: Tensor, x0: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
+        '''
+        Arguments:
+            - _zeta[b, T+1, nze]
+            - x0[b, nx]
+            - dy[b, T, nx]
+            - br[b, T+1, nb]
+            - mode: option - ['main', 'temp']
+        '''
+        if mode not in ['main', 'temp']: raise ValueError('Mode must be main/temp.')
+        _b = self._b if mode == 'main' else self._btmp
+        _q = self._q if mode == 'main' else self._qtmp
+
+        u = _zeta[:, :self._T, self._nx: self._ntau] # (b, T, nu)
+        _slack = _zeta[:, :self._Tm, self._ntau:] # (b, Tm, nb)
+
+        # equation
         _b[:, 0] = _zeta[:, 0, :self._nx] - x0 # (b, nx)
-        _b[:, self._tdx+1] = _zeta[:, self._tdx+1, :self._nx] - self._dynamic.forward(_zeta[:, self._tdx, :self._ntau], self._tcon(dypm))
+        _b[:, 1:] = _zeta[:, 1:, :self._nx] - dy
         
-        # get q
-        _q[..., :self._nb] = self._barrier.forward(_zeta[:, self._tdx+1, :self._nx], self._tcon(brpm, 'next')) \
-                           - (1-gamma) * self._barrier.forward(_zeta[:, self._tdx, :self._nx], self._tcon(brpm)) + _slack # (b, T, nb)
+        # inequation
+        # brwt: (b, nb, Tm, T+1) @ br: (b, nb, T+1)
+        brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
+        _q[:, :self._Tm, :self._nb] = brm + _slack
         _q[..., self._nb: self._nd] = torch.concat([
             u - self._umin, # (b, T, nu)
             self._umax - u, # (b, T, nu)
         ], dim=-1) # (b, T, 2*nu)
-        _q[..., self._nd:] = _slack
+        _q[:, :self._Tm, self._nd:] = _slack
 
-    def _update_one_order_term(self, _zeta: Tensor, params: Optional[Dict], mode: str='main'):
+        if self._first_update[mode][0]:
+            _q[:, self._Tm:, :self._nb] = 1
+            _q[:, self._Tm:, self._nd:] = 1
+            self._first_update[mode][0] = False
+
+    def _update_one_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
         '''
-        mode: 'main', 'temp'
+        Arguments:
+            - _zeta[b, T+1, nze]
+            - ct[b, T+1, ntau]: 1-order cost
+            - dy[b, T, nx, ntau]: 1-order dynamic
+            - br[b, T+1, nb, nx]: 1-order barrier
+            - mode: option - ['main', 'temp']
         '''
-        ctpm: Dict = params.get('cost')
-        dypm: Dict = params.get('dynamic')
-        brpm: Dict = params.get('barrier')
-        gamma: float = brpm.get('gamma')[0]
+        if mode not in ['main', 'temp']: raise ValueError('Mode must be main/temp.')
         rho1, rho2 = self._slack_weight
+        _p = self._p if mode == 'main' else self._ptmp
+        _A = self._A if mode == 'main' else self._Atmp
+        _G = self._G if mode == 'main' else self._Gtmp
 
-        if mode == 'main':
-            _p, _A, _G = self._p, self._A, self._G
-            _first_one = self._first_one
-        elif mode == 'temp':
-            _p, _A, _G = self._ptmp, self._Atmp, self._Gtmp
-            _first_one = self._first_one_tmp
-
-        _p[..., :self._ntau] = self._cost.get_cost(_zeta[..., :self._ntau], self._tcon(ctpm, 'full'), order=1).squeeze(2) # (b, T+1, ntau)
-        _p[:, self._T, self._nx: self._ntau] = 0.0
-        # csO: (T, nb)
-        _p[:, self._tdx, self._ntau:] = rho1 * self._csO + rho2 * _zeta[:, self._tdx, self._ntau:] # (b, T, nb)
+        _p[..., :self._ntau] = ct # (b, T+1, ntau)
+        _p[:, :self._Tm, self._ntau:] = rho1 + rho2 * _zeta[:, :self._Tm, self._ntau:] # (b, Tm, nb)
 
         # equation jacobian
-        _A[:, self._tdx+1, :, self._tdx, :self._ntau] = self._dynamic.forward(_zeta[:, self._tdx, :self._ntau], self._tcon(dypm), order=1).permute(1, 0, 2, 3) # (b, T, nx, ntau)
-        _A[:, self._tf, :, self._tf, :self._ntau] = -self._cx.T # (b, T+1, nx, ntau)
+        _A[:, self._tdx+1, :, self._tdx, :self._ntau] = dy.permute(1, 0, 2, 3) # (T, b, nx, ntau)
+        _A[:, self._tf, :, self._tf, :self._ntau] = -self._cx.T # (T+1, b, nx, ntau)
         
         # inequation jacobian
-        # D: (b, T, nb, nx) @ cx.T: (nx, ntau), cu.T: (nu, ntau)
-        _G[:, self._tdx, :self._nb, self._tdx, :self._ntau] = ((1-gamma) * self._barrier.forward(_zeta[:, self._tdx, :self._nx], self._tcon(brpm), order=1) @ self._cx.T).permute(1, 0, 2, 3)
-        _G[:, self._tdx, :self._nb, self._tdx+1, :self._ntau] = (-self._barrier.forward(_zeta[:, self._tdx+1, :self._nx], self._tcon(brpm, 'next'), order=1) @ self._cx.T).permute(1, 0, 2, 3)
+        # brwt: (b, nb, 1, Tm, T+1) @ brm: (b, nb, ntau, T+1, T+1) -> (b, nb, ntau, Tm, T+1)
+        # _G: (b, Tm, nb, T+1, ntau)
+        brm = (br @ self._cx.T).permute(0, 2, 3, 1).diag_embed() # (b, nb, ntau, T+1, T+1)
+        _G[:, :self._Tm, :self._nb, :, :self._ntau] = -(self._brwt.unsqueeze(2) @ brm).permute(0, 3, 1, 4, 2)
         _G[:, self._tdx, self._nb: self._nd, self._tdx, :self._ntau] = torch.concat([-self._cu.T, self._cu.T], dim=0) # (b, T, nu, ntau)
 
-        if _first_one:
-            # csI: (T, nb, T, nb)
-            _G[..., :self._nb, :self._T, self._ntau:] = -self._csI # (b, T, nb, T, nb)
-            _G[..., self._nd:, :self._T, self._ntau:] = -self._csI # (b, T, nb, T, nb)
-            if mode == 'main':
-                self._first_one = False
-            elif mode == 'temp':
-                self._first_one_tmp = False
+        if self._first_update[mode][1]:
+            # csI: (T+1, nb, T+1, nb)
+            _G[:, :self._Tm, :self._nb, :, self._ntau:] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:, :self._Tm, self._nd:, :, self._ntau:] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            self._first_update[mode][1] = False
 
-    def _update_two_order_term(self, _zeta: Tensor, dveq: Tensor, dvneq: Tensor, params: Optional[Dict], mode: str='main'):
+    def _update_two_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, dvneq: Tensor, mode: str='main'):
         '''
-        mode: 'main', 'temp'
+        Arguments:
+            - _zeta[b, T+1, nze]
+            - ct[b, T+1, ntau, ntau]: 2-order cost
+            - dy[b, T, nx, ntau, ntau]: 2-order dynamic
+            - br[b, T+1, nb, nx, nx]: 2-order barrier
+            - dveq[b, T+1, nx]
+            - dvneq[b, T, ng]
+            - mode: option - ['main', 'temp']
         '''
-        ctpm: Dict = params.get('cost')
-        dypm: Dict = params.get('dynamic')
-        brpm: Dict = params.get('barrier')
-        gamma: float = brpm.get('gamma')[0]
+        if mode not in ['main', 'temp']: raise ValueError('Mode must be main/temp.')
         rho2 = self._slack_weight[1]
+        _Q = self._Q if mode == 'main' else self._Qtmp
+        
+        _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
 
-        if mode == 'main':
-            _Q = self._Q
-            _first_two = self._first_two
-        elif mode == 'temp':
-            _Q = self._Qtmp
-            _first_two = self._first_two_tmp
+        if self._two_order_mode == 'heading':
+            curv = self._dynamic.heading_curv(_zeta[:, :self._T, :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
+            _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curv.permute(1, 0, 2, 3)
 
-        _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = self._cost.get_cost(_zeta[:, self._tf, :self._ntau], self._tcon(ctpm, 'full'), order=2).squeeze(2).permute(1, 0, 2, 3) # (b, T+1, ntau, ntau)
-
-        if self._two_order_mode == 'full':
-            # equation dual varible
-            # dveq: (b, T, nx) @ D: (b, T, nx, ntau, ntau)
-            _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += \
-            (dveq[:, self._tdx+1].unsqueeze(-1).unsqueeze(-1) * self._dynamic.forward(_zeta[:, self._tdx, :self._ntau], self._tcon(dypm), order=2)).sum(dim=2).permute(1, 0, 2, 3) # (b, T, ntau, ntau)
-            # inequation dual varible
-            coeff = torch.concat([
-                (1-gamma) * dvneq[:, 0, :self._nb].unsqueeze(1), # (b, 1, nb)
-                -dvneq[:, :self._T-1, :self._nb] + (1-gamma) * dvneq[:, 1:self._T, :self._nb], # (b, T-1, nb)
-                -dvneq[:, self._T-1, :self._nb].unsqueeze(1), # (b, 1, nb)
-            ], dim=1).unsqueeze(-1).unsqueeze(-1) # (b, T+1, nb, 1, 1)
-            # cx: (ntau, nx) @ B: (b, T+1, nb, nx, nx) @ cx.T: (nx, ntau) -> (b, T+1, nb, ntau, ntau)
-            _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] += \
-            (coeff * (self._cx @ self._barrier.forward(_zeta[:, self._tf, :self._nx], self._tcon(brpm, 'full'), order=2) @ self._cx.T)).sum(dim=2).permute(1, 0, 2, 3) # (b, T+1, ntau, ntau)
 
         _Q[:, self._T, self._nx: self._ntau, self._T, :] = 0.0 # (b, nu, nv)
         _Q[:, self._T, :, self._T, self._nx: self._ntau] = 0.0 # (b, nv, nu)
@@ -488,13 +523,10 @@ class ParallelDiffMPCBF(nn.Module):
         _Q[:, self._T, self._nx: self._ntau, self._T, self._nx: self._ntau] = 1e-3 * self._cuI # (b, nu, nu)
 
         # only once
-        if _first_two:
-            # csI: (T, nb, T, nb)
-            _Q[:, :self._T, self._ntau:, :self._T, self._ntau:] = rho2 * self._csI # (b, T, nb, T, nb)
-            if mode == 'main':
-                self._first_two = False
-            elif mode == 'temp':
-                self._first_two_tmp = False
+        if self._first_update[mode][2]:
+            # csI: (T+1, nb, T+1, nb)
+            _Q[:, :, self._ntau:, :, self._ntau:] = rho2 * self._csI # (b, T+1, nb, T+1, nb)
+            self._first_update[mode][2] = False
 
     def _regularize_hessian(self, H: Tensor) -> float:
         _H = H.clone()
@@ -547,32 +579,32 @@ class ParallelDiffMPCBF(nn.Module):
         self._Atmpv = self._Atmpv[..., :self._vardim]
         self._Gtmpv = self._Gtmpv[..., :self._vardim]
 
-    def _preprocess_params(self, params: Optional[Dict]=None) -> Dict:
-        if params is None: params = dict()
-        for key in ['cost', 'dynamic', 'barrier']:
-            if key not in params: params[key] = dict()
-        return params
-
     def _process_qp_result(self, *vs: Tensor) -> List[Tensor]:
         return [v.flatten() for v in vs]
 
-    def _tcon(self, params: Dict[str, Any], t: Optional[Union[int, str]]=None) -> Dict[str, Any]:
+    def _tcon(self, pitem: Tuple[Dict, Dict], t: Optional[Union[int, str]]=None) -> Tuple[Dict, Dict]:
         '''
-        t options: 'curr', 'next', 'full', any int and None
+        Arguments:
+            - pitem
+            - t: options: 'curr', 'next', 'full', 'taobao', any int and None
         '''
+        ps, psdims = pitem
         if t is None or t == 'curr':
             _t = self._tdx
         elif t == 'next':
             _t = self._tdx + 1
         elif t == 'full':
             _t = self._tf
+        elif t == 'taobao':
+            _t = self._tb
         elif isinstance(t, int):
             _t = t * self._t
         else:
             raise ValueError('param of t not in option list.')
-        return {**params, **{'t': (_t, None)}}
+        
+        return {**ps, 't': _t}, {**psdims, 't': None}
 
-    def tcon(self, params: Dict[str, Any], t: Optional[Union[int, str]]=None) -> Dict[str, Any]:
+    def tcon(self, params: Tuple[Dict, Dict], t: Optional[Union[int, str]]=None) -> Tuple[Dict, Dict]:
         return self._tcon(params, t)
 
     def _buffer_matrix(self, umin: Tensor, umax: Tensor):
@@ -595,6 +627,7 @@ class ParallelDiffMPCBF(nn.Module):
         self._cuI: Tensor
         self._cQI: Tensor
         self._tdx: Tensor
+        self._tb: Tensor
         self._tf: Tensor
         self._t: Tensor
 
@@ -619,10 +652,11 @@ class ParallelDiffMPCBF(nn.Module):
             persistent=False,
         ) # (ntau, nu)
         self.register_buffer('_csO', self._ones(self._T, self._nb), persistent=False)
-        self.register_buffer('_csI', self._eye(self._slackdim).view(self._T, self._nb, self._T, self._nb), persistent=False)
+        self.register_buffer('_csI', self._eye(self._slackdim).view(self._T+1, self._nb, self._T+1, self._nb), persistent=False)
         self.register_buffer('_cuI', self._eye(self._nu), persistent=False)
         self.register_buffer('_cQI', self._eye(_vdim), persistent=False)
         self.register_buffer('_tdx', self._arange(0, self._T), persistent=False)
+        self.register_buffer('_tb', self._arange(0, self._T+1-self._m), persistent=False)
         self.register_buffer('_tf', self._arange(0, self._T+1), persistent=False)
         self.register_buffer('_t', torch.ones(1, device=self._device, dtype=torch.int), persistent=False)
 

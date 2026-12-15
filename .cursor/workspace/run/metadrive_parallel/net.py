@@ -16,16 +16,21 @@ class ContextNetwork(nn.Module):
 
 
 class ResidualNetwork(nn.Module):
-    def __init__(self, nx: int, nu: int):
+    def __init__(self, nx: int):
         super().__init__()
         self._net = nn.Sequential(
-            nn.Linear(nx+nu, 8),
+            nn.Linear(nx, 8),
             nn.Tanh(),
-            nn.Linear(8, nu),
+            nn.Linear(8, nx),
         )
+        self._init_weight()
 
-    def forward(self, x: Tensor) -> Tensor: # (ntau, )
-        return self._net(x) # (nu, )
+    def forward(self, x: Tensor) -> Tensor: # (nx, )
+        return self._net(x) # (nx, )
+
+    def _init_weight(self):
+        nn.init.zeros_(self._net[-1].weight)
+        nn.init.zeros_(self._net[-1].bias)
 
 
 class DeltaNetwork(nn.Module):
@@ -39,3 +44,21 @@ class DeltaNetwork(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor: # (1, )
         return 0.02*torch.sigmoid(self._net(x))
+
+
+class GammaNetwork(nn.Module):
+    def __init__(self, in_dim: int, m: int):
+        super().__init__()
+        self._net = nn.Sequential(
+            nn.Linear(in_dim, 16),
+            nn.Tanh(),
+            nn.Linear(16, m),
+        )
+        self._init_weight()
+
+    def _init_weight(self):
+        nn.init.zeros_(self._net[-1].weight)
+        nn.init.constant_(self._net[-1].bias, -1.67)
+
+    def forward(self, x: Tensor) -> Tensor:
+        return 0.05 + 0.95 * torch.sigmoid(self._net(x))

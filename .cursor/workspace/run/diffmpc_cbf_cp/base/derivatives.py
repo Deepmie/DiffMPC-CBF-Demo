@@ -14,7 +14,7 @@ class DerivativesFunctionWrapper:
         self._func = func
         self._is_detect: bool = False
 
-    def __call__(self, ipts: Tensor, params: Dict[str, Any], order: int=1) -> Tensor:
+    def __call__(self, ipts: Tensor, params: Tuple[Dict, Dict], order: int=1) -> Tensor:
         '''
         Arguments:
             - ipt[b, N, nx]
@@ -24,8 +24,8 @@ class DerivativesFunctionWrapper:
             one[b, N, nf, nx]
             two[b, N, nf, nx, nx]
         '''
-        _params, _params_dims = self._split_params(params)
-
+        ps, psdims = params
+        
         def _one(ipt: Tensor, param: Dict[str, Any]):
             with torch.enable_grad():
                 # ipt = ipt.detach().requires_grad_()
@@ -44,7 +44,7 @@ class DerivativesFunctionWrapper:
                     hess: Tensor = hessian(self._func)(ipt, param)
                     return hess.diagonal(dim1=0, dim2=2).diagonal(dim1=2, dim2=4).permute(3, 0, 1, 2)
         
-        return vmap(_one, in_dims=(0, _params_dims))(ipts, _params)
+        return vmap(_one, in_dims=(0, psdims))(ipts, ps)
     
     def _detect_function(self, ipt: Tensor, value: Tensor):
         nx = ipt.ndimension()
@@ -54,10 +54,3 @@ class DerivativesFunctionWrapper:
         if nf != 2:
             raise ValueError(f'output of func must be two-dim value, you give a {nf}-dim, so error.')
         self._is_detect = True
-
-    def _split_params(self, params: Dict[str, Tuple[Any, Optional[int]]]) -> Tuple[Dict[str, Any], Dict[str, Optional[int]]]:
-        _ps, _psdims = dict(), dict()
-        for key, value in params.items():
-            _ps[key] = value[0]
-            _psdims[key] = value[1]
-        return _ps, _psdims

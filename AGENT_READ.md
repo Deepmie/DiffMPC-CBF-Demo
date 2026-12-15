@@ -4,15 +4,20 @@
 ```structure
 src/diffmpc_cbf
     base # 一些基础组件
-    diffmpc_cbf.py # 主要算法分支
+    diffmpc_cbf_parallel.py # 主要算法分支
     ... # 其他文件
 
 examples
-    metadrive # 目前的主要运行入口
+    metadrive-parallel # 目前的主要运行入口
+        env/
+            __init__.py # 初始化文件
+            parallel.py # 并行环境的主代码
+            transitor.py # 涉及算法与环境交互的中转器
+            worker.py # 子进程函数
+            config.py # 环境配置代码
         main.py # 入口文件
+        trainer.py # 训练器代码
         system.py # 该环境的cost, dynamic, barrier等定义入口
-        env.py # metadrive的环境配置
-        transitor.py # 算法与仿真环境的中转类, 为算法提供重要环境信息
         test_... # 不太重要的测试代码
         net.py # 定义cost, dynamic, barrier等需要的神经网络
     

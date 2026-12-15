@@ -1,0 +1,17 @@
+{
+  "src/diffmpc_cbf": [
+    "system.py",
+    "diffmpc_cbf_parallel.py",
+    "__init__.py",
+    "base/derivatives.py",
+    "base/__init__.py",
+    "base/type.py"
+  ],
+  "examples/metadrive": [],
+  "examples/metadrive-parallel": [
+    "system.py",
+    "main.py",
+    "net.py",
+    "trainer.py"
+  ]
+}

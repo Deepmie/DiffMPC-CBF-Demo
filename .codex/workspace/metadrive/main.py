@@ -26,7 +26,6 @@ from math import pi
 from PIL import Image
 from PIL.Image import Image as PILImage
 import shutil
-import json
 
 class Trainer:
     def __init__(
@@ -102,9 +101,6 @@ class Trainer:
         optimizer_dym = torch.optim.Adam(list(self._mpc._dynamic.parameters()), lr=self._lr)
         optimizer_ply.zero_grad()
         optimizer_dym.zero_grad()
-        diag_path = os.environ.get('DIAG_PATH')
-        diag_file = open(diag_path, 'w') if diag_path else None
-        policy_params = list(self._mpc._cost.parameters()) + list(self._mpc._barrier.parameters())
 
         for epoch in range(self._num_epoch):
             _ego, _traffic = self._reset()
@@ -170,34 +166,11 @@ class Trainer:
                         es.square() + en.square() + epsi.square() + (_xs[..., 3: 4] - self._vref).square()
                     )) # (bf, T+1, 1)
                     safe_sums = (torch.nn.functional.relu(-_bs)).square() # (bf, T+1, nb)
-                    policy_sums = obj_sums.sum() + safe_sums.sum()
-                    if diag_file is not None and k < 80:
-                        speed_sum = (_cw.view(1, self._T+1, 1) * (_xs[..., 3:4] - self._vref).square()).sum()
-                        other_sum = obj_sums.sum() - speed_sum
-                        record = {
-                            'epoch': epoch, 'steps': [k + 2 - self._buffer_size, k + 1],
-                            'speed_initial_mean': float(_xs[:, 0, 3].detach().mean().item()),
-                            'longitudinal_loss_sum': float((_cw.view(1, self._T+1, 1) * es.square()).detach().sum().item()),
-                            'lateral_loss_sum': float((_cw.view(1, self._T+1, 1) * en.square()).detach().sum().item()),
-                            'heading_loss_sum': float((_cw.view(1, self._T+1, 1) * epsi.square()).detach().sum().item()),
-                            'speed_loss_sum': float(speed_sum.detach().item()),
-                            'other_loss_sum': float(other_sum.detach().item()),
-                            'safe_loss_sum': float(safe_sums.detach().sum().item()),
-                        }
-                        grads_before = [p.grad.detach().clone() if p.grad is not None else None for p in policy_params]
-                    loss_policy_partial = policy_sums / self._n_total
-                    (loss_policy_partial / self._update_step).backward()
-                    if diag_file is not None and k < 80:
-                        delta_sq = 0.0
-                        for p, before in zip(policy_params, grads_before):
-                            if p.grad is not None:
-                                delta = p.grad.detach() if before is None else p.grad.detach() - before
-                                delta_sq += float(delta.square().sum().item())
-                        record['microbatch_grad_norm'] = delta_sq ** 0.5
-                        diag_file.write(json.dumps(record) + '\n')
-                        diag_file.flush()
+                    policy_sums = w1 * obj_sums.sum() + w2 * safe_sums.sum()
+                    loss_policy_partial = (policy_sums / self._n_total) / self._update_step
+                    loss_policy_partial.backward()
 
-                    lsply += policy_sums.item()
+                    lsply += loss_policy_partial.item()
                     buffer_nums = 0
                     # release memory
                     xs.clear(); bs.clear(); prefs.clear(); psirefs.clear() # delete other graphs
@@ -229,104 +202,13 @@ class Trainer:
                         # lstot_el, lsply_el, lsdym_el = self.eval()
 
                 if terminated or truncated:
-                    if diag_file is not None:
-                        diag_file.write(json.dumps({'epoch': epoch, 'reset_after_step': k + 1, 'terminated': bool(terminated), 'truncated': bool(truncated)}) + '\n')
-                        diag_file.flush()
                     _ego, _traffic = self._reset()
-        if diag_file is not None:
-            diag_file.close()
-        return lstot, lsply, lsdym
         
+        return lstot, lsply, lsdym
+
     def eval(self):
-        _cw = self._mpc._ones(self._T+1); _cw[-1] = 10.0
-        w1, w2 = self._loss_weight
-
-        # self._write_log('Evaluate:')
-        _ego, _traffic = self._reset()
-        
-        xs: List[Tensor] = []
-        us: List[Tensor] = []
-        bs: List[Tensor] = []
-        xcurrs: List[Tensor] = []
-        xnexts: List[Tensor] = []
-        prefs: List[Tensor] = []
-        psirefs: List[Tensor] = []
-        frames: List[PILImage] = []
-
-        # one episode
-        for k in range(self._N):
-            # build params
-            pvc, psivc, lenvc, widvc, maskvc  = self._transitor._predict_traffic_info(_ego, _traffic, self._nobs)
-            pref, psiref, nleft, nright = self._transitor._path_planning(_ego, self._vref)
-            pvc, psivc, lenvc, widvc, maskvc, pref, psiref, nleft, nright = self._np2ts(pvc, psivc, lenvc, widvc, maskvc, pref, psiref, nleft, nright)
-
-            params = {
-                'cost': {'pref': pref, 'psiref': psiref, 'vref': self._vref},
-                'barrier': {
-                    'pvc': pvc, 'psivc': psivc, 'lenvc': lenvc, 'widvc': widvc, 'maskvc': maskvc, 'gamma': self._gamma,
-                    'pref': pref, 'psiref': psiref, 'nleft': nleft, 'nright': nright,
-                },
-            }
-            x_curr = self._mpc._tensor([_ego.position[0], _ego.position[1], _ego.heading_theta, _ego.speed])
-            zeta, sqp_status = self._mpc.forward(x_curr, params)
-            if sqp_status != SQPStatus.CONVERGED: raise RuntimeError(f'SQP solve failed. Reason: {sqp_status}.')
-            
-            # build full
-            pad = zeta.new_zeros((self._T+1) * self._nv - self._vardim)
-            zeta_full = torch.concat([zeta, pad]).view(self._T+1, self._nv)
-
-            u_env = zeta[self._nx: self._ntau].detach()
-            action: ndarray = self._control_to_action(u_env, _ego)
-            obs, reward, terminated, truncated, info = self._env.step(action)
-            
-            x_next = self._mpc._tensor([_ego.position[0], _ego.position[1], _ego.heading_theta, _ego.speed])
-
-            # collect traning data
-            xs.append(zeta_full[:, :self._nx]) # (T+1, nx)
-            us.append(u_env) # (nu, )
-            bs.append(
-                self._mpc._barrier.forward(zeta_full[:, :self._nx], self._mpc.tcon(params['barrier'], 'full')).flatten()
-            ) # (T+1, nb)
-            xcurrs.append(x_curr) # (nx, )
-            xnexts.append(x_next)
-            prefs.append(pref)
-            psirefs.append(psiref)
-            frames.append(self._env.render(**render_kwargs))
-
-            if terminated or truncated:
-                break
-
-        _xs = torch.stack(xs) # (N, T+1, nx)
-        _us = torch.stack(us) # (N, nu)
-        _bs = torch.stack(bs) # (N, nb)
-        _xcurrs = torch.stack(xcurrs) # (N, nx)
-        _xnexts = torch.stack(xnexts) # (N, nx)
-        _taus = torch.concat([_xcurrs, _us], dim=-1) # (N, ntau)
-        _prefs = torch.stack(prefs) # (N, T+1, 2)
-        _psirefs = torch.stack(psirefs) # (N, T+1, 1)
-
-        # step1: policy training
-        es, en, epsi = self._get_lateral_error(_xs, _prefs, _psirefs)
-        loss_obj = (_cw.view(1, self._T+1, 1) * (
-            es.square() + en.square() + epsi.square() + (_xs[..., 3: 4] - self._vref).square()
-        )).mean()
-        # loss_control = us.square().mean()
-        loss_safe = (torch.nn.functional.relu(-_bs)).square().mean()
-        loss_policy: Tensor = w1*loss_obj + w2*loss_safe
-
-        # step2: dynamic training
-        xpreds = self._mpc._dynamic.forward(_taus, dict()) # (N, nx)
-        loss_dynamic: Tensor = (xpreds - _xnexts).square().mean()
-
-        lsply = loss_policy.item()
-        lsdym = loss_dynamic.item()
-        lstot = lsply + lsdym
-
-        # finally process
-        generate_gif(frames, os.path.join(self._eval_gif_path, f'eval{self._eval_nums}.gif'))
-        self._eval_nums += 1
-        return lstot, lsply, lsdym
-
+        ...
+    
     def _reset(self, seed: Optional[int]=None) -> Tuple[DefaultVehicle, List[BaseVehicle]]:
         obs, info = self._env.reset()
         self._mpc.reset()
@@ -436,7 +318,7 @@ def main():
         mpc = mpc,
         delta_t = delta_t,
         N = 200,
-        num_epoch = 1,
+        num_epoch = 100,
         lr = 5e-4,
         loss_weight = [1.0, 1.0],
         buffer_size = 10,

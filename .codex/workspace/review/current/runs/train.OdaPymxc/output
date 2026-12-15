@@ -1,0 +1,69 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/worker.py", line 18, in env_worker
+    from metadrive import MetaDriveEnv
+ImportError: cannot import name 'MetaDriveEnv' from 'metadrive' (unknown location)
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Process SpawnProcess-4:
+Traceback (most recent call last):
+Process SpawnProcess-2:
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/worker.py", line 18, in env_worker
+    from metadrive import MetaDriveEnv
+ImportError: cannot import name 'MetaDriveEnv' from 'metadrive' (unknown location)
+Traceback (most recent call last):
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/worker.py", line 18, in env_worker
+    from metadrive import MetaDriveEnv
+ImportError: cannot import name 'MetaDriveEnv' from 'metadrive' (unknown location)
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/worker.py", line 18, in env_worker
+    from metadrive import MetaDriveEnv
+ImportError: cannot import name 'MetaDriveEnv' from 'metadrive' (unknown location)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/bench.py", line 50, in <module>
+    main.main(seed=int(os.getenv("SEED", "42")))
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/main.py", line 34, in main
+    env = ParallelEnv(
+          ^^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/parallel.py", line 61, in __init__
+    self._prepare_dim()
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/review/current/metadrive_parallel/env/parallel.py", line 243, in _prepare_dim
+    status, result = conn.recv()
+                     ^^^^^^^^^^^
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/connection.py", line 395, in _recv
+    chunk = read(handle, remaining)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer

@@ -25,7 +25,7 @@ class Cost(ABC, nn.Module):
         self._dtype = dtype
         self._cost_func = DerivativesFunctionWrapper(self._define_cost_function)
 
-    def get_cost(self, tau: Tensor, params: Dict[str, Tuple[Any, Optional[int]]], order: int=0):
+    def get_cost(self, tau: Tensor, params: Tuple[Dict, Dict], order: int=0):
         return self._cost_func(tau, params, order=order)
 
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
@@ -34,13 +34,17 @@ class Cost(ABC, nn.Module):
         return super().to(device, dtype)
 
     @abstractmethod
+    def _get_hidden(self, x: Tensor, *args, **kwargs):
+        ...
+
+    @abstractmethod
     def _define_cost_function(self, tau: Tensor, params: Dict[str, Any]):
         '''
         In here, define the cost function:
             Input: [T+1, ntau]
             Output: [T+1, ]
         '''
-    
+
 
 class Dynamic(ABC, nn.Module):
     def __init__(
@@ -60,13 +64,20 @@ class Dynamic(ABC, nn.Module):
         self._dtype = dtype
         self._dym_equ = DerivativesFunctionWrapper(self._define_dynamic_equation)
     
-    def forward(self, tau: Tensor, params: Dict[str, Any], order: int=0) -> Tensor:
+    def forward(self, tau: Tensor, params: Tuple[Dict, Dict], order: int=0) -> Tensor:
         return self._dym_equ(tau, params, order=order)
     
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
         if device is not None: self._device = device
         if dtype is not None: self._dtype = dtype
         return super().to(device, dtype)
+
+    @abstractmethod
+    def _get_hidden(self, x: Tensor, *args, **kwargs):
+        ...
+
+    def heading_curv(self, tau: Tensor, dveq: Tensor) -> Tensor:
+        ...
     
     @abstractmethod
     def _define_dynamic_equation(self, tau: Tensor, params: Dict[str, Any]) -> Tensor:
@@ -84,6 +95,7 @@ class Barrier(ABC, nn.Module):
             nu: int,
             nb: int,
             T: int,
+            m: int, # m-order CBF
             device: torch.device,
             dtype: torch.dtype,
         ):
@@ -92,12 +104,13 @@ class Barrier(ABC, nn.Module):
         self._nu = nu
         self._nb = nb
         self._T = T
+        self._m = m
         self._ntau = self._nx + self._nu
         self._device = device
         self._dtype = dtype
         self._bar_func = DerivativesFunctionWrapper(self._define_barrier_function)
 
-    def forward(self, x: Tensor, params: Dict[str, Any], order: int=0) -> Tensor:
+    def forward(self, x: Tensor, params: Tuple[Dict, Dict], order: int=0) -> Tensor:
         return self._bar_func(x, params, order=order)
 
     def to(self, device: Optional[torch.device], dtype: Optional[torch.dtype]):
@@ -105,13 +118,13 @@ class Barrier(ABC, nn.Module):
         if dtype is not None: self._dtype = dtype
         return super().to(device, dtype)
     
-    def get_safety_constraint(
-            self,
-            ipt_curr: Union[Tensor, Tuple[Tensor]], params_curr: Optional[Dict[str, Any]],
-            ipt_next: Union[Tensor, Tuple[Tensor]], params_next: Optional[Dict[str, Any]],
-            gamma: float,
-    ) -> Tensor:
-        return self.forward(ipt_next, params_next) - (1 - gamma) * self.forward(ipt_curr, params_curr) # (nx, 1)
+    @abstractmethod
+    def _get_hidden(self, x: Tensor, *args, **kwargs):
+        ...
+
+    @abstractmethod
+    def _get_gamma(self, x: Tensor, *args, **kwargs):
+        ...
     
     @abstractmethod
     def _define_barrier_function(self, ipt: Tensor, params: Optional[Dict[str, Any]]) ->Tensor:
@@ -120,3 +133,24 @@ class Barrier(ABC, nn.Module):
             Input: [T+1, ntau]
             Output: [T+1, nx]
         '''
+
+    def get_highorder_weight(self, pals: Tensor) -> Tensor: # penalty values
+        '''
+        Arguments:
+            - pals[b, T, nb, m]: penalty values
+        Returns:
+            - brwt[b, nb, T+1-m, T+1]
+        '''
+        bsz = pals.shape[0]
+        brwt = self._eye(self._T+1, self._T+1).view(1, 1, self._T+1, self._T+1)
+
+        if self._m == 0:
+            return brwt.expand(bsz, self._nb, -1, -1)
+
+        for i in range(self._m):
+            pal = (-(1 - pals[:, :self._T-i, :, i])).permute(0, 2, 1).unsqueeze(-1) # (b, nb, T-i, 1)
+            brwt = pal * brwt[..., :-1, :] + brwt[..., 1:, :] # (b, nb, T-i, T+1)
+        return brwt
+
+    def _zeros(self, *size): return torch.zeros(*size, dtype=self._dtype, device=self._device)
+    def _eye(self, n: int, m: int): return torch.eye(n, m, dtype=self._dtype, device=self._device)

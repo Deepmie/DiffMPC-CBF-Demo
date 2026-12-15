@@ -1,4 +1,5 @@
-from diffmpc_cbf import Cost, Dynamic, Barrier
+from diffmpc_cbf import Cost, Dynamic, Barrier, SystemParams
+from diffmpc_cbf.utils import bmv
 from typing import List, Dict, Tuple, Union, Optional, Any
 import torch
 from torch import Tensor
@@ -18,27 +19,17 @@ class MetaDriveCost(Cost):
             nu: int,
             nb: int,
             T: int,
-            batch_size: int,
             vref: float,
             device: torch.device,
             dtype: torch.dtype,
         ):
         super().__init__(nx, nu, nb, T, device, dtype)
         self._vref = vref
-        self._bsz = batch_size
         self._ctx_net = ContextNetwork(4, 4).to(self._device, self._dtype)
         self._buffer_matrix()
 
-    def get_cost(self, tau: Tensor, params: Dict[str, Tuple[Any, Optional[int]]], order: int=0):
-        frozen: Optional[bool] = params.get('frozen')
-        t: Tensor = params.get('t')[0]
-        vref: Tensor = params.get('vref')[0] # float
-        prefs: Tensor = params.get('pref')[0] # (b, T+1, 2)
-        psirefs: Tensor = params.get('psiref')[0] # (b, T+1, 1)
-        hid = self._get_cost_hidden(tau, prefs, psirefs, t, frozen)
-        new_params = {'hid': (hid, 0), 'pref': (prefs, 0), 'psiref': (psirefs, 0),'vref': (vref, None), 't': (t, None)}
-        return self._cost_func(tau, new_params, order=order)
-    
+    # NOTE:
+    # should design RELU(V(xt+1) - V(xt))
     def _define_cost_function(self, tau: Tensor, params: Dict[str, Any]) -> Tensor:
         '''
         Arguments:
@@ -48,11 +39,11 @@ class MetaDriveCost(Cost):
             - Cost[T+1, 1]: the cost sequence of T+1 element
         '''
         px, py, psi, v, a, delta = [tau[:, i:i+1] for i in range(self._ntau)]
-        t: Tensor = params.get('t')
-        hid: Tensor = params.get('hid') # (T+1, 4)
-        prefs: Tensor = params.get('pref') # (b, T+1, 2)
+        t: Tensor       = params.get('t')
+        hid: Tensor     = params.get('hid') # (T+1, 4)
+        prefs: Tensor   = params.get('pref') # (b, T+1, 2)
         psirefs: Tensor = params.get('psiref') # (b, T+1, 1)
-        vref: Tensor = params.get('vref') # float
+        vref: Tensor    = params.get('vref') # float
 
         # caculate error
         c, s = torch.cos(psirefs), torch.sin(psirefs) # (b, T+1, 1)
@@ -69,44 +60,44 @@ class MetaDriveCost(Cost):
         ], dim=-1) # (T+1, 4)
         return 0.5 * (self.w * hid * x).sum(dim=-1, keepdim=True) + 0.5 * hid[:, 0: 1] * (v - vref).square()
 
-    def _get_cost_hidden(self, taus: Tensor, prefs: Tensor, psirefs: Tensor, t: Tensor, frozen: Optional[bool]):
+    def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
         '''
         Arguments:
-            -taus[b, T+1, ntau]
+            -x[b, T+1, nx]
             -prefs[b, T+1, 2]
             -psirefs[b, T+1, 1]
             -t[T+1,]
         '''
-        px, py, psi, v, a, delta = [taus[..., i:i+1] for i in range(taus.shape[-1])] # (b, T+1, 1)
+        bsz = x.shape[0]
+        px, py, psi, v = [x[..., i:i+1] for i in range(x.shape[-1])] # (b, T+1, 1)
+        t: Tensor = params.get('t')
+        vref: Tensor = params.get('vref') # float
+        prefs: Tensor = params.get('pref') # (b, T+1, 2)
+        psirefs: Tensor = params.get('psiref') # (b, T+1, 1)
+        
         # caculate error
         c, s = torch.cos(psirefs), torch.sin(psirefs) # (b, T+1, 1)
         p_delta = torch.concat([px, py], dim=-1) - prefs # (b, T+1, 2)
         es = c * p_delta[..., 0: 1] + s * p_delta[..., 1: 2]
         en = -s * p_delta[..., 0: 1] + c * p_delta[..., 1: 2]
         epsi = torch.atan2(torch.sin(psi - psirefs), torch.cos(psi - psirefs))
-        
-        if frozen is None or not frozen:
-            ctx: Tensor = torch.concat([
-                es, # (b, T+1, 1)
-                en, # (b, T+1, 1)
-                epsi, # (b, T+1, 1)
-                t.unsqueeze(0).expand(self._bsz, -1).unsqueeze(-1), # (b, T+1, 1)
-            ], dim=-1).detach() # (b, T+1, 4)
-            hid: Tensor = self._ctx_net(ctx) # (b, T+1, 4)
-            self.hid_prev = hid.detach().clone()
-        else:
-            hid: Tensor = self.hid_prev.clone()
+
+        ctx: Tensor = torch.concat([
+            es, # (b, T+1, 1)
+            en, # (b, T+1, 1)
+            epsi, # (b, T+1, 1)
+            t.unsqueeze(0).expand(bsz, -1).unsqueeze(-1), # (b, T+1, 1)
+        ], dim=-1).detach() # (b, T+1, 4)
+        hid: Tensor = self._ctx_net(ctx) # (b, T+1, 4)
         return hid
 
     def _buffer_matrix(self):
         self.w: Tensor
-        self.hid_prev: Tensor
 
         _w: Tensor = torch.ones(self._T+1, 4, device=self._device, dtype=self._dtype)
         _w[self._T, :3] = 10.00
         _w[self._T, 3:] = 0.00
-        self.register_buffer('w', _w.clone())
-        self.register_buffer('hid_prev', torch.zeros(self._bsz, self._T+1, 4, requires_grad=False))
+        self.register_buffer('w', _w.clone(), persistent=False)
 
 
 class MetaDriveDynamic(Dynamic):
@@ -125,8 +116,8 @@ class MetaDriveDynamic(Dynamic):
         self._L = L
         self._delta_t = delta_t
         self._eps = eps
-        self.res_net = ResidualNetwork(nx, nu).to(device, dtype)
-
+        self.res_net = ResidualNetwork(nx).to(device, dtype)
+    
     def _define_dynamic_equation(self, tau: Tensor, params: Dict[str, Any]) -> Tensor:
         '''
         Arguments:
@@ -136,16 +127,46 @@ class MetaDriveDynamic(Dynamic):
             - Next State[T, nx]: the next state sequence of T+1 element
         '''
         px, py, psi, v, a, delta = [tau[:, i:i+1] for i in range(self._ntau)]
-        res: Tensor = self.res_net(tau) # (T, nu)
-        a_eff = a + self._eps * res[:, 0:1] # (T, 1)
-        delta_eff = delta + self._eps * res[:, 1:2] # (T, 1)
-        beta_eff = torch.arctan(0.5 * torch.tan(delta_eff)) # (T, 1)
+        hid: Tensor = params.get('hid', 0.0) # (T+1, 4)
+
+        beta = torch.arctan(0.5 * torch.tan(delta)) # (T, 1)
         return torch.concat([
-            px + self._delta_t * v * torch.cos(psi + beta_eff),
-            py + self._delta_t * v * torch.sin(psi + beta_eff),
-            psi + self._delta_t * v * torch.sin(beta_eff) / (self._L / 2),
-            v + self._delta_t * a_eff,
-        ], dim=-1) # (T, nx)
+            px + self._delta_t * v * torch.cos(psi + beta),
+            py + self._delta_t * v * torch.sin(psi + beta),
+            psi + self._delta_t * v * torch.sin(beta) / (self._L / 2),
+            v + self._delta_t * a,
+        ], dim=-1) + hid # (T, nx)
+
+    def heading_curv(self, tau: Tensor, dveq: Tensor) -> Tensor:
+        '''
+        Arguments:
+            - tau[b, T, ntau]: combination of x and u
+            - dveq[b, T, nx]: dual variable of equation
+        Returns:
+            - weight[b, T, ntau, ntau]
+        '''
+        bsz = tau.shape[0]
+        psi, v, delta = tau[..., 2:3], tau[..., 3:4], tau[..., 5:6]
+        delta = torch.tan(delta) # (b, T, 1)
+        angle = psi + torch.atan(0.5 * delta) # (b, T, 1)
+        beta = 0.5 * (1 + delta.square()) / (1 + 0.25 * delta.square()) # (b, T, 1)
+        pj = dveq[..., 0:1] * torch.cos(angle) + dveq[..., 1:2] * torch.sin(angle) # (b, T, 1)
+        wt = (-self._delta_t * v * pj).clamp_min(0) # (b, T, 1)
+        direct = torch.zeros(size=[bsz, self._T, self._ntau], dtype=self._dtype, device=self._device) # (b, T, ntau)
+        direct[..., 2:3] = 1.0
+        direct[..., 5:6] = beta
+        return wt.unsqueeze(-1) * direct.unsqueeze(-1) * direct.unsqueeze(-2)
+
+
+    def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+        '''
+        Arguments:
+            - x[b, T, nx]: init state
+            - params: some parameters of dynamic equation
+        '''
+        # NOTE: tau -> x, drop `u`
+        res: Tensor = self.res_net(x) # (b, T, nx)
+        return res
         
 
 class MetaDriveBarrier(Barrier):
@@ -155,6 +176,7 @@ class MetaDriveBarrier(Barrier):
             nu: int,
             nb: int,
             T: int,
+            m: int,
             L: float,
             W: float,
             eps: float,
@@ -168,11 +190,13 @@ class MetaDriveBarrier(Barrier):
             - ymin: min value of y
             - ymax: max value of y
         '''
-        super().__init__(nx, nu, nb, T, device, dtype)
+        super().__init__(nx, nu, nb, T, m, device, dtype)
         self._L = L
         self._W = W
         self._eps = eps
-        self.dlt_net = DeltaNetwork(4).to(device, dtype)
+        # self.dlt_net = DeltaNetwork(4).to(device, dtype)
+        self.vhgm_net  = GammaNetwork(7, self._m).to(device, dtype)
+        self.rdgm_net  = GammaNetwork(5, self._m).to(device, dtype)
         self._nh = self._nb - 2
 
     def _define_barrier_function(self, x: Tensor, params: Dict[str, Any]) -> Tensor:
@@ -188,6 +212,7 @@ class MetaDriveBarrier(Barrier):
         '''
         p, psi, v = x[:, 0:2], x[:, 2:3], x[:, 3:4]
         t: Tensor      = params.get('t')
+        hid: Tensor    = params.get('hid')
         pvc: Tensor    = params.get('pvc')    # (T+1, nh, 2)
         psivc: Tensor  = params.get('psivc')  # (T+1, nh, 1)
         lenvc: Tensor  = params.get('lenvc')  # (nh, )
@@ -197,32 +222,25 @@ class MetaDriveBarrier(Barrier):
         psiref: Tensor = params.get('psiref') # (T+1, 1)
         nleft: Tensor  = params.get('nleft')  # (T+1, 1)
         nright: Tensor = params.get('nright') # (T+1, 1)
-        
-        t_batch = t.unsqueeze(1).expand(-1, self._nh).unsqueeze(-1) # (T+1, nh, 1)
+        _hid = 0.0 if hid is None else hid[t]
 
         # vehicle cbf
         psi_cos, psi_sin = torch.cos(psi), torch.sin(psi) # (T+1, 1)
         R = torch.concat([
             torch.concat([ psi_cos, psi_sin], dim=-1).unsqueeze(1), # (T+1, 1, 2)
             torch.concat([-psi_sin, psi_cos], dim=-1).unsqueeze(1), # (T+1, 1, 2)
-        ], dim=1) # (T+1, 2, 2)
+        ], dim=1).unsqueeze(1) # (T+1, 1, 2, 2)
         # p
-        p_delta = pvc[t, ...] - p.view(t.shape[0], 1, 2) # (T+1, nh, 2)
-        p_delta_r = (R.unsqueeze(1) @ p_delta.unsqueeze(-1)).squeeze(-1) # (T+1, nh, 2)
+        p_delta = pvc[t] - p.unsqueeze(1) # (T+1, nh, 2)
+        p_delta_r = bmv(R, p_delta) # (T+1, nh, 2)
         x_delta, y_delta = p_delta_r[..., 0], p_delta_r[..., 1] # (T+1, nh)
         # psi
-        psi_delta = psivc[t, ...] - psi.view(t.shape[0], 1, 1) # (T+1, nh, 1)
+        psi_delta = psivc[t] - psi.unsqueeze(1) # (T+1, nh, 1)
         c_rel = torch.sqrt(psi_delta.cos().square() + self._eps).squeeze(-1) # (T+1, nh)
         s_rel = torch.sqrt(psi_delta.sin().square() + self._eps).squeeze(-1) # (T+1, nh)
         
-        ctx = torch.concat([
-            p_delta, # (T+1, nh, 2)
-            p_delta.norm(p=2, dim=-1, keepdim=True), # (T+1, nh, 1)
-            t_batch, # (T+1, nh, 1)
-        ], dim=-1) # (T+1, nh, 4)
-        hid: Tensor = self.dlt_net(ctx).squeeze(-1) # (T+1, nh)
-        a = self._L / 2 + c_rel * (lenvc / 2) + s_rel * (widvc / 2) + hid # (T+1, nh)
-        b = self._W / 2 + s_rel * (lenvc / 2) + c_rel * (widvc / 2) + hid # (T+1, nh)
+        a = self._L / 2 + c_rel * (lenvc / 2) + s_rel * (widvc / 2) + _hid # (T+1, nh)
+        b = self._W / 2 + s_rel * (lenvc / 2) + c_rel * (widvc / 2) + _hid # (T+1, nh)
         hvc = (x_delta / a).square() + (y_delta / b).square() - 1 # (T+1, nh)
         if maskvc is not None: hvc = maskvc * hvc + (1 - maskvc)
 
@@ -238,3 +256,91 @@ class MetaDriveBarrier(Barrier):
             nleft[t] - body - en, # (T+1, 1)
             nright[t] - body + en, # (T+1, 1)
         ], dim=-1) # (T+1, nh+2)
+
+    def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+        return None
+    #     '''
+    #     Arguments:
+    #         - x[b, T+1, nx]: init state
+    #         - params: some parameters of dynamic equation
+    #     '''
+    #     p, psi, v = x[..., 0:2], x[..., 2:3], x[..., 3:4] # (b, T+1, *)
+    #     t: Tensor      = params.get('t')   # (T+1, )
+    #     pvc: Tensor    = params.get('pvc') # (b, T+1, nh, 2)
+    #     t_batch = t.unsqueeze(0).unsqueeze(-1).expand(self._bsz, -1, self._nh).unsqueeze(-1) # (b, T+1, nh, 1)
+
+    #     # vehicle cbf
+    #     p_delta = pvc[:, t] - p.unsqueeze(2) # (b, T+1, nh, 2)
+    #     ctx = torch.concat([
+    #         p_delta, # (b, T+1, nh, 2)
+    #         p_delta.norm(p=2, dim=-1, keepdim=True), # (b, T+1, nh, 1)
+    #         t_batch, # (b, T+1, nh, 1)
+    #     ], dim=-1) # (b, T+1, nh, 4)
+    #     hid: Tensor = self.dlt_net(ctx).squeeze(-1) # (b, T+1, nh)
+    #     return hid
+
+    def _get_gamma(self, x: Tensor, params: Dict) -> Tensor:
+        '''
+        Arguments:
+            - x[b, T+1, nx]
+            - params: some parameters of dynamic equation
+        Returns:
+            - hid[b, T+1, nb, m]
+        '''
+        x = x.detach()
+        bsz = x.shape[0]
+        p, psi, v = x[..., 0:2], x[..., 2:3], x[..., 3:4]
+        t: Tensor      = params.get('t')      # (T+1, )
+        pvc: Tensor    = params.get('pvc')[:, t]    # (b, T+1, nh, 2)
+        psivc: Tensor  = params.get('psivc')[:, t]  # (b, T+1, nh, 1)
+        pref: Tensor   = params.get('pref')[:, t]   # (b, T+1, 2)
+        psiref: Tensor = params.get('psiref')[:, t] # (b, T+1, 1)
+        nleft: Tensor  = params.get('nleft')[:, t] # (b, T+1, 1)
+        nright: Tensor = params.get('nright')[:, t] # (b, T+1, 1)
+        t_norm = t / self._T
+
+        # vehicle ctx
+        psi_cos, psi_sin = torch.cos(psi), torch.sin(psi) # (b, T+1, 1)
+        R = torch.stack([
+            torch.concat([ psi_cos, psi_sin], dim=-1),
+            torch.concat([-psi_sin, psi_cos], dim=-1),
+        ], dim=-2).unsqueeze(2) # (b, T+1, 1, 2, 2)
+        p_delta = pvc - p.unsqueeze(2) # (b, T+1, nh, 2)
+        p_delta_r = bmv(R, p_delta) # (b, T+1, nh, 2)
+
+        x_delta, y_delta = p_delta_r[..., 0:1], p_delta_r[..., 1:2]
+        # get closing
+        p_delta_r_dist   = p_delta_r.norm(p=2, dim=-1, keepdim=True) # (b, T+1, nh, 1)
+        closing = torch.zeros_like(p_delta_r_dist) # (b, T+1, nh, 1)
+        closing[:, 1:] = p_delta_r_dist[:, 1:] - p_delta_r_dist[:, :-1] # (b, T, nh, 1)
+        closing[:, 0] = closing[:, 1]
+
+        psi_delta = psivc - psi.unsqueeze(2) # (b, T+1, nh, 1)
+        psi_delta = torch.atan2(torch.sin(psi_delta), torch.cos(psi_delta))
+        ctx_vh = torch.concat([
+            x_delta, # (b, T+1, nh, 1)
+            y_delta, # (b, T+1, nh, 1)
+            p_delta_r_dist, # (b, T+1, nh, 1)
+            closing,  # (b, T+1, nh, 1)
+            psi_delta, # (b, T+1, nh, 1)
+            v.unsqueeze(2).expand(-1, -1, self._nh, 1),
+            t_norm.view(1, -1, 1, 1).expand(bsz, t.shape[0], self._nh, 1),
+        ], dim=-1) # (b, T+1, nh, 7)
+        
+        # road ctx
+        c, s = torch.cos(psiref), torch.sin(psiref) # (b, T+1, 1)
+        pref_delta = p - pref # (b, T+1, 2)
+        psiref_delta = psi - psiref
+        en = -s * pref_delta[..., 0:1] + c * pref_delta[..., 1:2] # (b, T+1, 1)
+        epsi = torch.atan2(torch.sin(psiref_delta), torch.cos(psiref_delta))
+        t_road = t_norm.view(1, -1, 1).expand(bsz, t.shape[0], 1) # (b, T+1, 1)
+        ctx_rd = torch.stack([
+            torch.concat([en, epsi, v, nleft, t_road], dim=-1),
+            torch.concat([en, epsi, v, nright, t_road], dim=-1),
+        ], dim=2) # (b, T+1, 2, 5)
+
+        hid = torch.concat([
+            self.vhgm_net(ctx_vh), # (b, T+1, nh, m)
+            self.rdgm_net(ctx_rd), # (b, T+1, 2, m)
+        ], dim=2) # (b, T+1, nb, m)
+        return hid

@@ -1,0 +1,41 @@
+[17:19:21] Start to Training! 😄
+[17:19:24] Progress 0|10, policy: 20.701797
+[17:19:24] Progress 0|10, policy: 20.701797, dynamic: 0.011733
+[17:19:26] Progress 0|20, policy: 6.472575
+[17:19:26] Progress 0|20, policy: 6.472575, dynamic: 0.011339
+[17:19:29] Progress 0|30, policy: 1.163958
+[17:19:29] Progress 0|30, policy: 1.163958, dynamic: 0.007050
+[17:19:31] Progress 0|40, policy: 0.083196
+[17:19:31] Progress 0|40, policy: 0.083196, dynamic: 0.000027
+[17:19:33] Progress 0|50, policy: 0.004428
+[17:19:33] Progress 0|50, policy: 0.004428, dynamic: 0.000039
+[17:19:35] Progress 0|60, policy: 0.003712
+[17:19:35] Progress 0|60, policy: 0.003712, dynamic: 0.000046
+[17:19:37] Progress 0|70, policy: 0.006773
+[17:19:37] Progress 0|70, policy: 0.006773, dynamic: 0.001434
+[17:19:40] Progress 0|80, policy: 2.147849
+[17:19:40] Progress 0|80, policy: 2.147849, dynamic: 0.006462
+[17:19:43] Progress 0|90, policy: 4.047898
+[17:19:43] Progress 0|90, policy: 4.047898, dynamic: 0.002917
+[17:19:45] Progress 0|100, policy: 1.167534
+[17:19:45] Progress 0|100, policy: 1.167534, dynamic: 0.003300
+[17:19:49] Progress 0|110, policy: 0.204016
+[17:19:49] Progress 0|110, policy: 0.204016, dynamic: 0.002958
+[17:19:52] Progress 0|120, policy: 0.045866
+[17:19:52] Progress 0|120, policy: 0.045866, dynamic: 0.004722
+[17:19:56] Progress 0|130, policy: 0.020105
+[17:19:56] Progress 0|130, policy: 0.020105, dynamic: 0.001046
+[17:19:59] Progress 0|140, policy: 3.822145
+[17:19:59] Progress 0|140, policy: 3.822145, dynamic: 0.048218
+[17:20:02] Progress 0|150, policy: 2.760390
+[17:20:02] Progress 0|150, policy: 2.760390, dynamic: 0.002166
+[17:20:05] Progress 0|160, policy: 4.931306
+[17:20:05] Progress 0|160, policy: 4.931306, dynamic: 0.003570
+[17:20:08] Progress 0|170, policy: 2.755489
+[17:20:08] Progress 0|170, policy: 2.755489, dynamic: 0.003542
+[17:20:10] Progress 0|180, policy: 0.642518
+[17:20:10] Progress 0|180, policy: 0.642518, dynamic: 0.004059
+[17:20:13] Progress 0|190, policy: 0.092758
+[17:20:13] Progress 0|190, policy: 0.092758, dynamic: 0.000882
+[17:20:16] Progress 0|200, policy: 0.017752
+[17:20:16] Progress 0|200, policy: 0.017752, dynamic: 0.000924

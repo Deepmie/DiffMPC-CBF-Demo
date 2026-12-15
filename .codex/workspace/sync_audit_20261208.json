@@ -1,0 +1,31 @@
+{
+  "src/diffmpc_cbf": [
+    "system.py",
+    "utils.py",
+    "diffmpc_cbf_parallel.py",
+    "__init__.py",
+    "diffmpc_cbf.py",
+    "base/derivatives.py",
+    "base/type.py"
+  ],
+  "examples/metadrive": [
+    "test_predict_traffics.py",
+    "main.py",
+    "test_path_planning.py"
+  ],
+  "examples/metadrive-parallel": [
+    "system.py",
+    "test_predict_traffics.py",
+    "main.py",
+    "system_parallel_giveup.py",
+    "test_worker.py",
+    "test_path_planning.py",
+    "net.py",
+    "trainer.py",
+    "env/transitor.py",
+    "env/__init__.py",
+    "env/worker.py",
+    "env/config.py",
+    "env/parallel.py"
+  ]
+}

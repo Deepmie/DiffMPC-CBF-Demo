@@ -1,0 +1,37 @@
+diff --git a/examples/metadrive-parallel/system.py b/examples/metadrive-parallel/system.py
+index eb56cfb..8131a41 100644
+--- a/examples/metadrive-parallel/system.py
++++ b/examples/metadrive-parallel/system.py
+@@ -60,6 +60,32 @@ class MetaDriveCost(Cost):
+         ], dim=-1) # (T+1, 4)
+         return 0.5 * (self.w * hid * x).sum(dim=-1, keepdim=True) + 0.5 * hid[:, 0: 1] * (v - vref).square()
+ 
++    def get_cost(self, tau: Tensor, params: Tuple[Dict, Dict], order: int = 0):
++        # With perception frozen, each stage is quadratic in the local road frame.
++        if order not in (1, 2):
++            return super().get_cost(tau, params, order)
++        ps = params[0]
++        hid = ps['hid']
++        ws, wn, wp, wu = (self.w * hid).unbind(-1)
++        angle = ps['psiref'].squeeze(-1)
++        c, s = angle.cos(), angle.sin()
++        xx = ws * c.square() + wn * s.square()
++        yy = ws * s.square() + wn * c.square()
++        xy = (ws - wn) * c * s
++        wv = hid[..., 0]
++        if order == 2:
++            H = torch.diag_embed(torch.stack((xx, yy, wp, wv, wu, wu), -1))
++            H[..., 0, 1] = xy
++            H[..., 1, 0] = xy
++            return H.unsqueeze(2)
++        dx, dy = (tau[..., :2] - ps['pref']).unbind(-1)
++        yaw = tau[..., 2] - angle
++        grad = torch.stack((xx * dx + xy * dy, xy * dx + yy * dy,
++                            wp * torch.atan2(yaw.sin(), yaw.cos()),
++                            wv * (tau[..., 3] - ps['vref']),
++                            wu * tau[..., 4], wu * tau[..., 5]), -1)
++        return grad.unsqueeze(2)
++
+     def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+         '''
+         Arguments:

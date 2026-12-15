@@ -1,0 +1,167 @@
+diff --git a/examples/metadrive-parallel/env/transitor.py b/examples/metadrive-parallel/env/transitor.py
+index ca7e72f..4c8046e 100644
+--- a/examples/metadrive-parallel/env/transitor.py
++++ b/examples/metadrive-parallel/env/transitor.py
+@@ -110,6 +110,8 @@ class EnvTransitor:
+             mask: ndarray,
+ 
+         ) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
++        # Trigger traffic can appear or leave after reset.
++        self._traffic = list(self._env.engine.traffic_manager.traffic_vehicles)
+         self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self._ego.position)))
+         chosen = self._traffic[:self._nobs]
+ 
+diff --git a/examples/metadrive-parallel/trainer.py b/examples/metadrive-parallel/trainer.py
+index 9891380..37ef7b3 100644
+--- a/examples/metadrive-parallel/trainer.py
++++ b/examples/metadrive-parallel/trainer.py
+@@ -15,8 +15,7 @@ from metadrive.utils.doc_utils import generate_gif
+ from system import *
+ from typing import List, Tuple
+ from datetime import datetime
+-import os
+-import shutil
++import json
+ 
+ class EnvSeedSampler:
+     def __init__(self, start_seed: int, size: int):
+@@ -95,10 +94,10 @@ class Trainer:
+         self._nv = mpc._nv
+         self._vardim = mpc._vardim
+         self._n_total = self._N * (self._T + 1)
+-        self._normalizer = self._bsz * dybuffer_size * (self._T + 1)
++        if buffer_size <= 0 or dybuffer_size <= 0 or buffer_size % self._bsz or dybuffer_size % buffer_size:
++            raise ValueError("Buffer sizes count samples. Align them with batch and update boundaries.")
++        self._normalizer = dybuffer_size * (self._T + 1)
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
+         
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+         self._envseed_sampler = EnvSeedSampler(self._train_start_seed, self._num_scens)
+@@ -130,6 +129,7 @@ class Trainer:
+         # Collect Data
+         self._mpc.reset()
+         seeds = self._envseed_sampler.sample(N=self._env.num)
++        self._write_log(f"Training seeds {seeds}", mode="a")
+         self._env.reset_async(seeds)
+         ids, obses, _, _, _, info = self._env.recv_step(self._bsz)
+         buffer_nums: int = 0
+@@ -179,6 +179,7 @@ class Trainer:
+                 self._mpc.reset(done_ids)
+                 # for dones
+                 seeds = self._envseed_sampler.sample(N=len(done_ids))
++                self._write_log(f"Reset at {k+1}, ids {done_ids.tolist()}, seeds {seeds}", mode="a")
+                 self._env.reset_async(seeds, done_ids)
+                 ids, obses, _, _, _, info = self._env.recv_step()
+ 
+@@ -211,7 +212,8 @@ class Trainer:
+                 valid = torch.cat(valid_ls)
+                 policy_sums = w1 * obj_sums[valid].sum() + w2 * safe_sums[valid].sum()
+                 loss_policy_partial = policy_sums / self._normalizer
+-                loss_policy_partial.backward()
++                if valid.any() and loss_policy_partial.requires_grad:
++                    loss_policy_partial.backward()
+                 valid_ls.clear()
+                 optimizer_dym.zero_grad()
+ 
+@@ -249,7 +251,7 @@ class Trainer:
+                 dybuffer_nums = 0
+                 update_nums += 1
+                 
+-                if (update_nums + 1) % 10 == 0:
++                if update_nums % 10 == 0:
+                 # if True:
+                     lsply_el, lsdym_el = self.eval()
+                     self._write_log(f'Evaluate {update_nums}, policy: {lsply_el:4f}, dynamic: {lsdym_el:4f}', mode='a')
+@@ -259,10 +261,11 @@ class Trainer:
+ 
+     def eval(self) -> Tuple[float, float]:
+         self._mpc_eval.eval()
+-        with torch.no_grad():
+-            res = self._eval()
+-        self._mpc.train()
+-        return res
++        try:
++            with torch.no_grad():
++                return self._eval()
++        finally:
++            self._mpc.train()
+ 
+     def _eval(self) -> Tuple[float, float]:
+         _bsz: int = 1
+@@ -277,7 +280,11 @@ class Trainer:
+         x_curr_ls: List[Tensor] = []
+         x_next_ls: List[Tensor] = []
+ 
++        reports = []
+         for seed in self._envseed_test:
++            start = len(x_ls)
++            episode_return = 0.
++            status = []
+             print(f'start {seed}.')
+             self._mpc_eval.reset()
+             self._env_eval.reset_async([seed])
+@@ -314,6 +321,8 @@ class Trainer:
+                 self._env_eval.step_async(actions)
+                 ids, obses, rewards, terminateds, truncateds, info = self._env_eval.recv_step()
+                 
++                episode_return += rewards.item()
++                status.append(sqp_status.item())
+                 # get ego next state
+                 self._env_eval.get_ego_state_async()
+                 ego_states = self._env_eval.recv_egostate() # (b, nx)
+@@ -328,6 +337,11 @@ class Trainer:
+                 x_curr_ls.append(x_curr.detach()) # (b, nx)
+                 x_next_ls.append(x_next.detach()) # (b, nx)
+                 if (terminateds | truncateds).item(): break
++            reports.append(dict(seed=seed, start=start, stop=len(x_ls), steps=len(status),
++                                reward=episode_return, sqp_failed=sum(i != SQPStatus.CONVERGED.value for i in status),
++                                terminated=bool(terminateds.item()), truncated=bool(truncateds.item()),
++                                crash=bool(info[0].get('crash_vehicle')), out=bool(info[0].get('out_of_road')),
++                                success=bool(info[0].get('arrive_dest'))))
+ 
+         x_ts = torch.concat(x_ls, dim=0) # (bt, T+1, nx)
+         b_ts = torch.concat(b_ls, dim=0) # (bt, T+1, nb)
+@@ -344,7 +358,11 @@ class Trainer:
+             es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - self._vref).square()
+         )) # (bf, T+1, 1)
+         safe_sums = (torch.nn.functional.relu(-b_ts)).square() # (bf, T+1, nb)
+-        loss_policy = w1 * obj_sums.mean() + w2 * safe_sums.mean()
++        # Report all solutions. Keep a separate SQP failure count.
++        predicted = (w1 * obj_sums.squeeze(-1) + w2 * safe_sums.sum(-1)).mean(1)
++        _, actual_en, actual_yaw = self._get_lateral_error(x_curr_ts[:, None], pref_ts[:, :1], psiref_ts[:, :1])
++        def rms(values):
++            return values.square().mean().sqrt().item()
+ 
+         # compute dynamic
+         dyhid = self._mpc_eval._dynamic._get_hidden(_taus[..., :self._nx], self._mpc_eval._tcon(params['dynamic'])[0])
+@@ -353,8 +371,13 @@ class Trainer:
+         x_deltas = x_preds.squeeze(1) - x_next_ts # (ut, nx)
+         yaw = x_deltas[:, 2:3]
+         x_deltas = torch.cat((x_deltas[:, :2], torch.atan2(yaw.sin(), yaw.cos()), x_deltas[:, 3:]), dim=1)
+-        loss_dynamic = x_deltas.square().mean()
+-        return loss_policy.item(), loss_dynamic.item()
++        for row in reports:
++            window = slice(row.pop('start'), row.pop('stop'))
++            row.update(predicted=predicted[window].mean().item(), dynamics=x_deltas[window].square().mean().item(),
++                       lateral_rmse=rms(actual_en[window]), yaw_rmse=rms(actual_yaw[window]),
++                       speed_rmse=rms(x_curr_ts[window, 3] - self._vref))
++            self._write_log("EvalScenario " + json.dumps(row), mode="a")
++        return tuple(float(np.mean([r[key] for r in reports])) for key in ('predicted', 'dynamics'))
+     
+     def _get_lateral_error(self, xs: Tensor, prefs: Tensor, psirefs: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
+         '''
+diff --git a/src/diffmpc_cbf/diffmpc_cbf_parallel.py b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+index 670f533..5dc3c9e 100644
+--- a/src/diffmpc_cbf/diffmpc_cbf_parallel.py
++++ b/src/diffmpc_cbf/diffmpc_cbf_parallel.py
+@@ -513,7 +513,7 @@ class ParallelDiffMPCBF(nn.Module):
+         _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
+ 
+         if self._two_order_mode == 'heading':
+-            curv = self._dynamic.heading_curv(_zeta[..., :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
++            curv = self._dynamic.heading_curv(_zeta[:, :self._T, :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
+             _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curv.permute(1, 0, 2, 3)
+ 
+ 

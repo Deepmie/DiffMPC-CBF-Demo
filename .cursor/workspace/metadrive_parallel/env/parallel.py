@@ -62,14 +62,14 @@ class ParallelEnv:
         self._init_shared_memory()
         self._bind_memory()
 
-    def reset_async(self, seed: Optional[int]=None, env_ids: Optional[List[int]]=None) -> None:
+    def reset_async(self, seeds: Optional[List[int]]=None, env_ids: Optional[List[int]]=None) -> None:
         if env_ids is None: env_ids = list(range(self._num))
 
         if not self._pending.keys().isdisjoint(env_ids): # env not take the last action
             raise RuntimeError('Some workers are busy.')
         
-        for i in env_ids:
-            self._conns[i].send(('reset', int(seed) + int(i)))
+        for j, i in enumerate(env_ids):
+            self._conns[i].send(('reset', int(seeds[j])))
             self._pending[i] = 'reset'
 
     def step_async(self, actions: ndarray, env_ids: Optional[List[int]]=None) -> None:
@@ -159,8 +159,8 @@ class ParallelEnv:
             env_ids.append(i)
             del self._pending[i]
         
-        return self._prefs[env_ids], self._psirefs[env_ids], self._nlefts[env_ids], self._nrights[env_ids], \
-        self._poses[env_ids], self._headings[env_ids], self._lengths[env_ids], self._widths[env_ids], self._masks[env_ids]
+        return self._prefs.copy(), self._psirefs.copy(), self._nlefts.copy(), self._nrights.copy(), \
+        self._poses.copy(), self._headings.copy(), self._lengths.copy(), self._widths.copy(), self._masks.copy()
 
     def recv_egostate(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:        
         env_ids: List[int] = list()
@@ -209,12 +209,6 @@ class ParallelEnv:
         return self._actions_ctrl.copy()
     
     def close(self, timeout: int=5):
-        while self._pending:
-            result = self.recv_ready(timeout=timeout)
-
-            if result is None:
-                break
-        
         for conn, process in zip(self._conns, self._processes):
             try:
                 if process.is_alive():
@@ -331,3 +325,7 @@ class ParallelEnv:
         self._shms.append(shm)
         spec = (shm.name, shape, dtype)
         return array, spec
+
+    @property
+    def num(self) -> int:
+        return self._num

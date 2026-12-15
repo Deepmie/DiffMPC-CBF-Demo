@@ -1,7 +1,7 @@
-from typing import Dict, Optional, Callable, Any
+from typing import List, Dict, Optional, Tuple, Callable, Any
 import torch
 from torch import Tensor
-from torch.func import jacrev, hessian
+from torch.func import jacrev, hessian, vmap
 
 class DerivativesFunctionWrapper:
     def __init__(self, func: Callable[[Tensor], Tensor]):
@@ -14,39 +14,38 @@ class DerivativesFunctionWrapper:
         self._func = func
         self._is_detect: bool = False
 
-    def __call__(self, ipt: Tensor, params: Dict[str, Any]) -> Tensor:
-        value = self._func(ipt, params)
-        if not self._is_detect: self._detect_function(ipt, value)
-        return value
-
-    def derivatives(self, ipt: Tensor, params: Dict[str, Any], order: int=1) -> Tensor:
+    def __call__(self, ipts: Tensor, params: Tuple[Dict, Dict], order: int=1) -> Tensor:
         '''
         Arguments:
-            - ipt[N, nx]
+            - ipt[b, N, nx]
         Returns:
             - Value
-            zero: [N, nf]
-            one:  [N, nf, nx]
-            two:  [N, nf, nx, nx]
+            zero[b, N, nf]
+            one[b, N, nf, nx]
+            two[b, N, nf, nx, nx]
         '''
-        with torch.enable_grad():
-            # ipt = ipt.detach().requires_grad_()
-            # if not self._is_detect: self._detect_function(ipt, value)
+        ps, psdims = params
+        
+        def _one(ipt: Tensor, param: Dict[str, Any]):
+            with torch.enable_grad():
+                # ipt = ipt.detach().requires_grad_()
+                # if not self._is_detect: self._detect_function(ipt, value)
 
-            # directly return
-            if order == 0:
-                value = self.__call__(ipt, params)
-                return value
+                # directly return
+                if order == 0:
+                    value = self._func(ipt, param)
+                    return value
 
-            elif order == 1:
-                grad: Tensor = jacrev(self._func)(ipt, params)
-                return grad.diagonal(dim1=0, dim2=2).permute(2, 0, 1)
+                elif order == 1:
+                    grad: Tensor = jacrev(self._func)(ipt, param)
+                    return grad.diagonal(dim1=0, dim2=2).permute(2, 0, 1)
 
-            elif order == 2:
-                hess: Tensor = hessian(self._func)(ipt, params)
-                return hess.diagonal(dim1=0, dim2=2).diagonal(dim1=2, dim2=4).permute(3, 0, 1, 2)
+                elif order == 2:
+                    hess: Tensor = hessian(self._func)(ipt, param)
+                    return hess.diagonal(dim1=0, dim2=2).diagonal(dim1=2, dim2=4).permute(3, 0, 1, 2)
+        
+        return vmap(_one, in_dims=(0, psdims))(ipts, ps)
     
-
     def _detect_function(self, ipt: Tensor, value: Tensor):
         nx = ipt.ndimension()
         if nx != 2:
