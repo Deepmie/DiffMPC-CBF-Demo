@@ -83,7 +83,10 @@ class Trainer:
         self._seed = seed
         self._train_log_path = train_log_path
         self._ckpt_path = checkpoint_path
-        if not os.path.exists(self._ckpt_path): os.makedirs(self._ckpt_path)
+
+        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
+        os.mkdir(self._ckpt_path)
+
         
         self._nx = mpc._nx
         self._nu = mpc._nu
@@ -115,10 +118,11 @@ class Trainer:
         optimizer = torch.optim.Adam(list(self._mpc._cost.parameters()) + list(self._mpc._barrier.parameters()), lr=self._lr)
         optimizer.zero_grad()
         evaluate_nums: int = 0
+        safe_arrive_nums: int = 0
         loss_bst = float('inf')
         outcomes: List[Dict] = []
 
-        for epoch in range(self._num_epoch):
+        for epoch in tqdm(range(self._num_epoch)):
             valid_ls: List[Tensor] = []
             x_ls: List[Tensor]      = []
             b_ls: List[Tensor]      = []
@@ -224,9 +228,10 @@ class Trainer:
                 self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path='best_training.pt')
 
             if outcomes[epoch]['safe_arrive']:
-                self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path='safe_arrive.pt')
+                self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'safe_arrive_{safe_arrive_nums}.pt')
+                safe_arrive_nums += 1
 
-            if (epoch + 1) % 10 == 0:
+            if (epoch + 1) % 2 == 0:
                 self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'epoch_{epoch}.pt')
             
             optimizer.zero_grad()

@@ -30,10 +30,10 @@ def env_worker(
             cmd, data = conn.recv() # parent --> child
 
             if cmd == 'reset': # data: seed
-                '''
-                data:
-                    - seed [int] env seed
-                '''
+                # full reconstruct env
+                if env is not None: env.close()
+                env = MetaDriveEnv(config)
+                transitor = EnvTransitor(env, T, delta_t, vref, nobs)
                 obs, info = env.reset(seed=data)
                 buffers['_obses'][rank] = obs
                 buffers['_rewards'][rank] = 0.0

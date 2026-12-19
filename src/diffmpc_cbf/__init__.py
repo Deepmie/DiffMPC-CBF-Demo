@@ -3,6 +3,7 @@ from .base import SQPStatus, SystemParams, EMPTYPARAM
 from .diffmpc_cbf import DiffMPCBF
 from .diffmpc_cbf_parallel import ParallelDiffMPCBF
 from .dmcf_ado import DmcfAdo
+from .dmcf_adap import DmcfAdap
 
 def main() -> None:
     print("Hello from diffmpc-cbf!")

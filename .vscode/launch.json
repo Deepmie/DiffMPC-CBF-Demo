@@ -8,15 +8,15 @@
             "name": "MainDebugger",
             "type": "debugpy",
             "request": "launch",
-            "program": "./examples/metadrive-parallel/experiments/ct-br-spe/main.py",
+            "program": "./examples/metadrive-parallel/experiments/ct-br-mle/main.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"
         },
         {
-            "name": "RRDebugger",
+            "name": "TestDebugger",
             "type": "debugpy",
             "request": "launch",
-            "program": "./examples/metadrive-parallel/test_worker.py",
+            "program": "./examples/metadrive-parallel/experiments/ct-br-mle/test_adap.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"
         }

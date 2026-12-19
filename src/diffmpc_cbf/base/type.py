@@ -3,6 +3,7 @@ from typing import Dict, List, Tuple, Any, Optional, cast
 import torch
 from torch import Tensor
 from copy import deepcopy
+from numpy import ndarray
 
 @unique
 class SQPStatus(Enum):
@@ -35,6 +36,19 @@ class SystemParams:
         ps, psdims = self.get(type)
         ps[attr] = value
         psdims[attr] = in_dim
+
+    def slice(self, idx: ndarray) -> 'SystemParams':
+        _pms = dict()
+        for key, pm in self._params.items():
+            _ps, _psdims = pm
+            _ps_temp = dict()
+            for k, v in _ps.items():
+                if _psdims[k] is not None:
+                    _ps_temp[k] = (v[idx], _psdims[k])
+                else:
+                    _ps_temp[k] = (v, _psdims[k])
+            _pms[key] = _ps_temp
+        return SystemParams(_pms)
 
     def _preprocess_params(self, params: Optional[Dict]=None) -> Dict:
         if params is None: params = dict()

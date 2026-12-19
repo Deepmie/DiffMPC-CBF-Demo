@@ -178,9 +178,9 @@ def main(seed: int = 42):
 
     eval_save_path = './log/ct-br-spe/eval/'
     if not os.path.exists(eval_save_path): os.mkdir(eval_save_path)
-
+    
     # ckpt = torch.load('./log/ct-br-spe/ckpt/ckpt.pt', weights_only=True)
-    ckpt = torch.load('./log/ct-br-spe/ckpt/safe_arrive.pt', weights_only=True)
+    ckpt = torch.load('./log/ct-br-spe/ckpt/safe_arrive_0.pt', weights_only=True)
     mpc.load_state_dict(ckpt['state_dict'])
     mpc.reset()
     env.reset_async([env_seed])
