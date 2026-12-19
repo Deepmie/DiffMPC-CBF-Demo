@@ -103,11 +103,6 @@ class Trainer:
         self._mpc.train()
         _cw = self._mpc._ones(self._T+1); _cw[-1] = 10.0
         w1, w2, w3 = self._loss_weight
-        valids   = self._mpc._zeros(self._bsz).to(torch.bool)
-        xs       = self._mpc._zeros(self._bsz, self._T+1, self._nx)
-        bs       = self._mpc._zeros(self._bsz, self._T+1, self._nb)
-        prefts   = self._mpc._zeros(self._bsz, self._T+1, 2)
-        psirefts = self._mpc._zeros(self._bsz, self._T+1, 1)
 
         self._write_log('Start to Training! 😄')
         # set optim
@@ -117,7 +112,6 @@ class Trainer:
         outcomes: List[Dict] = []
 
         for epoch in range(self._num_epoch):
-            valids.zero_().detach_(); xs.zero_().detach_(); bs.zero_().detach_(); prefts.zero_().detach_(); psirefts.zero_().detach_()
             valid_ls: List[Tensor] = []
             x_ls: List[Tensor]      = []
             b_ls: List[Tensor]      = []

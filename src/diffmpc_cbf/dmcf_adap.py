@@ -93,7 +93,7 @@ class DmcfAdap(nn.Module):
             env_ids = self._tensor(env_ids).to(torch.long)
 
         with torch.no_grad(): # re construct state and control
-            self._zeta_cache[env_ids] = self._zeta[:self._bsz]
+            self._zeta[:self._bsz] = self._zeta_cache[env_ids]
             self._reconstruct(x0, params)
         
         params = self._perception(self._zeta[:self._bsz, :, :self._nx], params) # feed into
@@ -147,8 +147,8 @@ class DmcfAdap(nn.Module):
         self._q = self._q.detach().clone()
         self._get2Dview()
         self._first_forward = False
-        setattr(self, '_bsz', None) # remote bsz
         self._zeta_cache[env_ids] = self._zeta[:self._bsz]
+        setattr(self, '_bsz', None) # remote bsz
         return zeta_final, self._status
     
     def _perception(self, x: Tensor, params: SystemParams) -> SystemParams:
