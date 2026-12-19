@@ -30,26 +30,36 @@ class EnvTransitor:
         start, end = lane.index[0], lane.index[1]
         parallel = self._env.engine.current_map.road_network.graph[start][end]
         return unary_union([item.shapely_polygon for item in parallel])
+
+    def _inside(self, pavement: BaseGeometry, q: ndarray) -> bool:
+        return pavement.covers(Point(float(q[0]), float(q[1])))
     
     def _clearance(
             self,
             pref: ndarray,
             psiref: ndarray,
             pavement: BaseGeometry,
-            lane_half_width: float,
             step=0.25,
             max_dist=40.0,
         ) -> Tuple[ndarray, ndarray]:
-        nleft = np.array([-np.sin(psiref), np.cos(psiref)])
-        def reach(direction: ndarray) -> ndarray:
+        left = np.array([-np.sin(psiref), np.cos(psiref)])
+        def reach(direction: ndarray) -> float:
             dist = 0.0
             while dist + step <= max_dist:
-                q = pref + (dist + step) * direction
-                if not pavement.covers(Point(float(q[0]), float(q[1]))):
+                if not self._inside(pavement, pref + (dist + step) * direction):
                     break
                 dist += step
-            return dist
-        return max(reach(nleft), lane_half_width), max(reach(-nleft), lane_half_width)
+            else:
+                return dist
+            lo, hi = dist, dist + step
+            for _ in range(12):
+                mid = 0.5 * (lo + hi)
+                if self._inside(pavement, pref + mid * direction):
+                    lo = mid
+                else:
+                    hi = mid
+            return lo
+        return reach(left), reach(-left)
 
     def _route_lanes(self, vehicle: BaseVehicle) -> List[PGLane]:
         navi: NodeNetworkNavigation = vehicle.navigation
@@ -95,9 +105,7 @@ class EnvTransitor:
             pref[i] = lane.position(s_clip, 0.0)
             psiref[i, 0] = lane.heading_theta_at(s_clip)
             pavement = self._carriageway(lane)
-            nleft[i, 0], nright[i, 0] = self._clearance(
-                pref[i], psiref[i, 0], pavement, lane.width_at(s_clip) / 2.0,
-            )
+            nleft[i, 0], nright[i, 0] = self._clearance(pref[i], psiref[i, 0], pavement)
             s += self._vref * self._delta_t
         return pref, psiref, nleft, nright
 
@@ -108,7 +116,7 @@ class EnvTransitor:
             length: ndarray,
             width: ndarray,
             mask: ndarray,
-
+            vid: ndarray,
         ) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
         self._traffic = list(self._env.engine.traffic_manager.traffic_vehicles)
         self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self._ego.position)))
@@ -118,9 +126,12 @@ class EnvTransitor:
         pos[:]  = np.asarray(self._ego.position) + np.array([1.0e4, 0.0])
         heading[:] = 0.0
         mask[:] = 0.0
+        vid[:] = ''
 
         for j, v in enumerate(chosen):
             length[j] = float(v.LENGTH); width[j] = float(v.WIDTH); mask[j] = 1.0
+            lane = '-' if v.lane is None else str(tuple(v.lane.index))
+            vid[j] = f'{v.name}|{lane}'
             # v's attr always None
             if v.lane is None or v.navigation is None:
                 p = np.asarray(v.position, dtype=float)

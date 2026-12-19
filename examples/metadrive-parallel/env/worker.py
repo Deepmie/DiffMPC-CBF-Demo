@@ -1,6 +1,7 @@
 from multiprocessing.connection import Connection
 from multiprocessing.shared_memory import SharedMemory
 from .transitor import EnvTransitor
+from .utils import *
 from typing import List, Dict, Tuple, cast
 import numpy as np
 from numpy import ndarray
@@ -72,9 +73,10 @@ def env_worker(
                 length  = buffers['_lengths'][rank]
                 width   = buffers['_widths'][rank]
                 mask    = buffers['_masks'][rank]
+                vid     = buffers['_vids'][rank]
                 
                 pref, psiref, nleft, nright = transitor._path_planning(pref, psiref, nleft, nright)
-                pos, heading, length, width, mask = transitor._predict_traffic_info(pos, heading, length, width, mask)
+                pos, heading, length, width, mask = transitor._predict_traffic_info(pos, heading, length, width, mask, vid)
                 result = 'ready'
 
             elif cmd == 'get_ego_state':
@@ -94,13 +96,19 @@ def env_worker(
                 mass = ego.MASS
                 f_engine: float = ego.config['max_engine_force']
                 f_brake: float = ego.config['max_brake_force']
+                physics_dt = float(env.config["physics_world_step_size"])
                 s_max = np.deg2rad(float(ego.max_steering))
                 steer = np.clip(delta / s_max, -1.0, 1.0)
                 if a >= 0.0:
                     throttle = np.clip(mass * a / (4.0 * f_engine), 0.0, 1.0)
                 else:
-                    throttle = np.clip(mass * a / (4.0 * f_brake), -1.0, 0.0)
+                    throttle = np.clip(mass * a * physics_dt / (4.0 * f_brake), -1.0, 0.0)
                 buffers['_actions_ctrl'][rank] = np.array([steer, throttle]) # (2, )
+
+            elif cmd == 'render':
+                data = cast(Dict, data)
+                # result = env.render(**data)
+                result = mark_cbf_vehicles(env.render(**data), env, transitor)
                 
             elif cmd == 'bind_memory':
                 '''

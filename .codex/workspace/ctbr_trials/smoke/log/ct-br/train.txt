@@ -1,0 +1,6 @@
+[07:19:29] Start to Training! 😄
+[07:19:29] Initial seeds [102, 179, 92, 14]
+[07:19:34] Train 11, valid=48/48, mean_policy=93.6794226525115
+[07:19:35] Scenario {"clean": false, "yellow": false, "white": false, "on_lane": true, "sidewalk": false, "lateral_rmse": 0.0, "mean_speed": 0.4240131825208664, "seed": 201, "update": 1, "steps": 4, "timeout": false, "capped": true, "success": false, "crash": false, "crash_vehicle": false, "out": false, "completion": 0.036681213909883985, "reward": 0.2060711896046996, "sqp_failed": 0, "slack_steps": 0, "predicted_loss": 133.12938317250325, "vehicle_penalty": 0.0, "predicted_overlap_steps": 0}
+[07:19:35] Scenario {"clean": false, "yellow": false, "white": false, "on_lane": true, "sidewalk": false, "lateral_rmse": 0.0, "mean_speed": 0.42833609133958817, "seed": 203, "update": 1, "steps": 4, "timeout": false, "capped": true, "success": false, "crash": false, "crash_vehicle": false, "out": false, "completion": 0.024467333713942396, "reward": 0.20817116554826498, "sqp_failed": 0, "slack_steps": 0, "predicted_loss": 132.96304470392846, "vehicle_penalty": 0.0, "predicted_overlap_steps": 0}
+[07:19:35] Evaluate 1, policy: 133.046214

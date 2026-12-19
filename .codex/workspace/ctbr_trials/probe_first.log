@@ -1,0 +1,10 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+statuses [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] hmin [2.1069168  1.4226054  0.89207361 0.53210256 0.33678901 0.28461537
+ 0.31989583 0.34864226 0.30615518 0.30045475 0.30700546 0.29790674
+ 0.29417323 0.29175586 0.32657021] max control difference 0.12034922086345093
+tracking 28.42427778867125
+margin 0 plans 0 loss 0.0 grad 0.0 cosine 0.0
+margin 0.25 plans 0 loss 0.0 grad 0.0 cosine 0.0
+margin 0.5 plans 11 loss 0.8377208862576588 grad 4.065760519801241 cosine -0.9201928224785267
+margin 1.0 plans 13 loss 23.244992123872237 grad 38.45522253521572 cosine -0.9594434168873027

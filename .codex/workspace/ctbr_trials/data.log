@@ -1,0 +1,20 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 200[0m
+102 82 6
+179 179 6
+92 78 11
+14 179 11
+106 179 11
+71 175 11
+188 179 11
+20 179 11
+Exception ignored in: <function BaseNavigation.__del__ at 0x7feb085a1d00>
+Traceback (most recent call last):
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/thirdparty/metadrive/metadrive/component/navigation_module/base_navigation.py", line 203, in __del__
+TypeError: 'NoneType' object is not callable

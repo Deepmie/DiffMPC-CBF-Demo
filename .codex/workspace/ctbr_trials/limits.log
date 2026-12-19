@@ -1,0 +1,100 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+delta _cost._ctx_net._net.0.weight 0.12023354462211562
+delta _cost._ctx_net._net.0.bias 0.09156691862914611
+delta _cost._ctx_net._net.2.weight 0.14398089515799914
+delta _cost._ctx_net._net.2.bias 0.038213175335267836
+delta _dynamic.res_net._net.0.weight 0.0
+delta _dynamic.res_net._net.0.bias 0.0
+delta _dynamic.res_net._net.2.weight 0.0
+delta _dynamic.res_net._net.2.bias 0.0
+delta _barrier.vhgm_net._net.0.weight 0.08988049757436005
+delta _barrier.vhgm_net._net.0.bias 0.04235243438635552
+delta _barrier.vhgm_net._net.2.weight 0.05430811740809862
+delta _barrier.vhgm_net._net.2.bias 0.01549119825852328
+delta _barrier.rdgm_net._net.0.weight 0.0968728699625077
+delta _barrier.rdgm_net._net.0.bias 0.05581764165853778
+delta _barrier.rdgm_net._net.2.weight 0.06407343815986798
+delta _barrier.rdgm_net._net.2.bias 0.01810296374569235
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+10 {0, 1, 2, 3, 4}
+20 {0, 1, 2, 3, 4}
+30 {0, 1, 2, 3, 4}
+40 {0, 1, 2, 3, 4}
+50 {0, 1, 2, 3, 4}
+60 {0, 1, 2, 3, 4}
+70 {0, 1, 2, 3, 4}
+DONE 202 75 {'crash_vehicle': 1.0, 'crash': 1.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.332846932850217, 'velocity': 9.821255181178374}
+80 {0, 2, 3, 4}
+90 {0, 2, 3, 4}
+100 {0, 2, 3, 4}
+110 {0, 2, 3, 4}
+120 {0, 2, 3, 4}
+DONE 203 129 {'crash_vehicle': 1.0, 'crash': 1.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.5227157195555623, 'velocity': 3.61811639875121}
+130 {0, 3, 4}
+140 {0, 3, 4}
+150 {0, 3, 4}
+DONE 201 151 {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 1.0, 'arrive_dest': 0.0, 'route_completion': 0.9398742333082535, 'velocity': 8.861757383113046}
+160 {3, 4}
+170 {3, 4}
+180 {3, 4}
+190 {3, 4}
+200 {3, 4}
+210 {3, 4}
+220 {3, 4}
+230 {3, 4}
+240 {3, 4}
+250 {3, 4}
+DONE 205 259 {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 1.0, 'arrive_dest': 0.0, 'route_completion': 0.9767876169099133, 'velocity': 7.047650289276581}
+260 {3}
+270 {3}
+DONE 204 277 {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 1.0, 'arrive_dest': 1.0, 'route_completion': 0.9820911591672483, 'velocity': 7.040736797378016}

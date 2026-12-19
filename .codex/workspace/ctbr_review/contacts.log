@@ -1,0 +1,9 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+CONTACT 128 (100.28707122802734, -10.300482749938965) (105.49197387695312, -8.45398235321045) 4.515 5.74 -0.04095127433538437 LPoint3f(102.535385, -9.247491, 1.6996897) LPoint3f(102.50164, -9.270681, 1.6991929) LVector3f(-0.8241108, -0.56629854, -0.012133722)

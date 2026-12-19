@@ -1,0 +1,57 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 200[0m
+[38;20m[INFO] Start Scenario Index: 0, Num Scenarios : 200[0m
+  0%|          | 0/108 [00:00<?, ?it/s]  1%|          | 1/108 [00:00<01:23,  1.27it/s]  2%|▏         | 2/108 [00:01<00:47,  2.21it/s]  3%|▎         | 3/108 [00:01<00:36,  2.84it/s]  4%|▎         | 4/108 [00:01<00:29,  3.56it/s]  5%|▍         | 5/108 [00:01<00:28,  3.66it/s]  6%|▌         | 6/108 [00:01<00:24,  4.12it/s]  6%|▋         | 7/108 [00:02<00:22,  4.55it/s]  7%|▋         | 8/108 [00:02<00:19,  5.00it/s]  8%|▊         | 9/108 [00:02<00:21,  4.68it/s]  9%|▉         | 10/108 [00:02<00:19,  5.09it/s] 10%|█         | 11/108 [00:02<00:18,  5.37it/s] 11%|█         | 12/108 [00:03<00:25,  3.82it/s] 12%|█▏        | 13/108 [00:03<00:23,  4.01it/s] 13%|█▎        | 14/108 [00:03<00:22,  4.09it/s] 14%|█▍        | 15/108 [00:03<00:20,  4.44it/s] 15%|█▍        | 16/108 [00:03<00:18,  4.94it/s] 16%|█▌        | 17/108 [00:04<00:16,  5.37it/s] 17%|█▋        | 18/108 [00:04<00:17,  5.17it/s] 18%|█▊        | 19/108 [00:04<00:17,  5.23it/s] 19%|█▊        | 20/108 [00:04<00:15,  5.53it/s] 19%|█▉        | 21/108 [00:04<00:15,  5.70it/s] 20%|██        | 22/108 [00:05<00:15,  5.60it/s] 21%|██▏       | 23/108 [00:05<00:15,  5.64it/s] 22%|██▏       | 24/108 [00:05<00:20,  4.01it/s] 23%|██▎       | 25/108 [00:05<00:19,  4.16it/s] 24%|██▍       | 26/108 [00:05<00:17,  4.57it/s] 25%|██▌       | 27/108 [00:06<00:17,  4.64it/s] 26%|██▌       | 28/108 [00:06<00:15,  5.02it/s] 27%|██▋       | 29/108 [00:06<00:15,  5.26it/s] 28%|██▊       | 30/108 [00:06<00:13,  5.61it/s] 29%|██▊       | 31/108 [00:06<00:13,  5.71it/s] 30%|██▉       | 32/108 [00:07<00:12,  5.92it/s] 31%|███       | 33/108 [00:07<00:12,  5.98it/s] 31%|███▏      | 34/108 [00:07<00:12,  5.89it/s] 32%|███▏      | 35/108 [00:07<00:12,  5.83it/s] 33%|███▎      | 36/108 [00:07<00:16,  4.43it/s] 34%|███▍      | 37/108 [00:08<00:14,  4.82it/s] 35%|███▌      | 38/108 [00:08<00:13,  5.03it/s] 36%|███▌      | 39/108 [00:08<00:13,  5.26it/s] 37%|███▋      | 40/108 [00:08<00:12,  5.58it/s] 38%|███▊      | 41/108 [00:08<00:11,  5.62it/s] 39%|███▉      | 42/108 [00:08<00:11,  5.58it/s] 40%|███▉      | 43/108 [00:09<00:11,  5.63it/s] 41%|████      | 44/108 [00:09<00:10,  5.83it/s] 42%|████▏     | 45/108 [00:09<00:10,  5.89it/s] 43%|████▎     | 46/108 [00:09<00:10,  6.02it/s] 44%|████▎     | 47/108 [00:09<00:10,  5.77it/s] 44%|████▍     | 48/108 [00:10<00:15,  3.90it/s] 45%|████▌     | 49/108 [00:10<00:16,  3.59it/s] 46%|████▋     | 50/108 [00:10<00:16,  3.52it/s] 47%|████▋     | 51/108 [00:11<00:15,  3.71it/s] 48%|████▊     | 52/108 [00:11<00:14,  3.78it/s] 49%|████▉     | 53/108 [00:11<00:14,  3.89it/s] 50%|█████     | 54/108 [00:11<00:14,  3.66it/s] 51%|█████     | 55/108 [00:12<00:15,  3.37it/s] 52%|█████▏    | 56/108 [00:12<00:14,  3.49it/s] 53%|█████▎    | 57/108 [00:13<00:28,  1.80it/s] 54%|█████▎    | 58/108 [00:14<00:31,  1.59it/s] 55%|█████▍    | 59/108 [00:15<00:32,  1.52it/s] 56%|█████▌    | 60/108 [00:16<00:34,  1.38it/s] 56%|█████▋    | 61/108 [00:17<00:41,  1.13it/s] 57%|█████▋    | 62/108 [00:18<00:49,  1.07s/it] 58%|█████▊    | 63/108 [00:20<00:52,  1.17s/it] 59%|█████▉    | 64/108 [00:21<00:58,  1.34s/it] 60%|██████    | 65/108 [00:23<01:04,  1.50s/it] 61%|██████    | 66/108 [00:25<01:05,  1.55s/it] 62%|██████▏   | 67/108 [00:27<01:09,  1.69s/it] 63%|██████▎   | 68/108 [00:28<01:03,  1.58s/it] 64%|██████▍   | 69/108 [00:29<00:56,  1.45s/it] 65%|██████▍   | 70/108 [00:32<01:02,  1.63s/it] 66%|██████▌   | 71/108 [00:32<00:48,  1.32s/it] 67%|██████▋   | 72/108 [00:33<00:41,  1.15s/it] 68%|██████▊   | 73/108 [00:34<00:36,  1.04s/it] 69%|██████▊   | 74/108 [00:34<00:30,  1.11it/s] 69%|██████▉   | 75/108 [00:36<00:33,  1.01s/it] 70%|███████   | 76/108 [00:36<00:29,  1.09it/s] 71%|███████▏  | 77/108 [00:37<00:24,  1.25it/s] 72%|███████▏  | 78/108 [00:37<00:21,  1.41it/s] 73%|███████▎  | 79/108 [00:38<00:21,  1.33it/s] 74%|███████▍  | 80/108 [00:39<00:18,  1.50it/s] 75%|███████▌  | 81/108 [00:39<00:18,  1.47it/s] 76%|███████▌  | 82/108 [00:40<00:15,  1.68it/s] 77%|███████▋  | 83/108 [00:40<00:16,  1.55it/s] 78%|███████▊  | 84/108 [00:41<00:17,  1.36it/s] 79%|███████▊  | 85/108 [00:42<00:16,  1.41it/s] 80%|███████▉  | 86/108 [00:43<00:19,  1.10it/s] 81%|████████  | 87/108 [00:45<00:21,  1.01s/it] 81%|████████▏ | 88/108 [00:46<00:22,  1.14s/it] 82%|████████▏ | 89/108 [00:48<00:24,  1.30s/it] 83%|████████▎ | 90/108 [00:48<00:19,  1.07s/it] 84%|████████▍ | 91/108 [00:49<00:14,  1.14it/s] 85%|████████▌ | 92/108 [00:49<00:11,  1.39it/s] 86%|████████▌ | 93/108 [00:50<00:09,  1.55it/s] 87%|████████▋ | 94/108 [00:50<00:07,  1.76it/s] 88%|████████▊ | 95/108 [00:50<00:06,  2.04it/s] 89%|████████▉ | 96/108 [00:51<00:05,  2.02it/s] 90%|████████▉ | 97/108 [00:51<00:05,  2.11it/s] 91%|█████████ | 98/108 [00:52<00:04,  2.01it/s] 92%|█████████▏| 99/108 [00:52<00:04,  1.97it/s] 93%|█████████▎| 100/108 [00:55<00:08,  1.10s/it] 94%|█████████▎| 101/108 [00:56<00:08,  1.25s/it] 94%|█████████▍| 102/108 [00:57<00:06,  1.08s/it] 95%|█████████▌| 103/108 [00:58<00:04,  1.08it/s] 96%|█████████▋| 104/108 [00:58<00:03,  1.24it/s] 97%|█████████▋| 105/108 [00:59<00:02,  1.43it/s] 98%|█████████▊| 106/108 [00:59<00:01,  1.64it/s] 99%|█████████▉| 107/108 [00:59<00:00,  1.75it/s][38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 5[0m
+100%|██████████| 108/108 [01:01<00:00,  1.13it/s]100%|██████████| 108/108 [01:01<00:00,  1.75it/s]
+finished
+{'CONVERGED': 432}
+Changed parameters ['_cost._ctx_net._net.0.weight', '_cost._ctx_net._net.0.bias', '_cost._ctx_net._net.2.weight', '_cost._ctx_net._net.2.bias', '_barrier.vhgm_net._net.0.weight', '_barrier.vhgm_net._net.0.bias', '_barrier.vhgm_net._net.2.weight', '_barrier.vhgm_net._net.2.bias', '_barrier.rdgm_net._net.0.weight', '_barrier.rdgm_net._net.0.bias', '_barrier.rdgm_net._net.2.weight', '_barrier.rdgm_net._net.2.bias']
+Frozen dynamics verified

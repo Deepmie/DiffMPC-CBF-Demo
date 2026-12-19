@@ -17,6 +17,7 @@ from typing import List, Tuple
 from datetime import datetime
 import os
 import shutil
+from tqdm import tqdm
 
 class EnvSeedSampler:
     def __init__(self, start_seed: int, size: int):
@@ -55,7 +56,7 @@ class Trainer:
             device: torch.device,
             train_log_path: str = './log/ct-br/train.txt',
             tensorboard_log_path: str = './log/ct-br/exp',
-            eval_gif_path: str = './log/ct-br/eval',
+            checkpoint_path: str = './log/ct-br/ckpt',
         ):
         self._env = env
         self._env_eval = env_eval
@@ -85,7 +86,9 @@ class Trainer:
         self._dtype = dtype
         self._device = device
         self._train_log_path = train_log_path
-        self._eval_gif_path = eval_gif_path
+        self._ckpt_path = checkpoint_path
+        if not os.path.exists(self._ckpt_path): os.mkdir(self._ckpt_path)
+        
         self._nx = mpc._nx
         self._nu = mpc._nu
         self._nb = mpc._nb
@@ -111,9 +114,7 @@ class Trainer:
     def train(self):
         self._mpc.train()
         _cw = self._mpc._ones(self._T+1); _cw[-1] = 10.0
-        lsply: float = 0.0
-        lsdym: float = 0.0
-        w1, w2 = self._loss_weight
+        w1, w2, w3 = self._loss_weight
 
         self._write_log('Start to Training! 😄')
         # set optim
@@ -132,10 +133,10 @@ class Trainer:
         self._env.reset_async(seeds)
         ids, obses, _, _, _, info = self._env.recv_step(self._bsz)
         buffer_nums: int = 0
-        dybuffer_nums: int = 0
         update_nums: int = 0
+        status: dict = dict()
 
-        for k in range(self._N):
+        for k in tqdm(range(self._N)):
             # get transitor data
             self._env.get_transitor_data_async()
             prefs, psirefs, nlefts, nrights, poses, headings, lengths, widths, masks = self._env.recv_transitor()
@@ -188,6 +189,14 @@ class Trainer:
             b_ls.append(self._mpc._barrier.forward(zeta_full[..., :self._nx], self._mpc.tcon(params['barrier'], 'full'))) # (b, T+1, nb)
             pref_ls.append(prefs) # (b, T+1, 2)
             psiref_ls.append(psirefs) # (b, T+1, 1)
+
+            for sts in sqp_status.detach().cpu().numpy().tolist():
+                name = SQPStatus(sts).name
+                if name not in status:
+                    status[name] = 1
+                else:
+                    status[name] += 1
+
             buffer_nums += 1
             
             if buffer_nums * self._bsz >= self._buffer_size:
@@ -196,14 +205,20 @@ class Trainer:
                 pref_ts = torch.concat(pref_ls, dim=0) # (bt, T+1, 2)
                 psiref_ts = torch.concat(psiref_ls, dim=0) # (bt, T+1, 1)
 
-                # policy backward
+                # objective
                 es, en, epsi = self._get_lateral_error(x_ts, pref_ts, psiref_ts)
                 obj_sums = (_cw.view(1, self._T+1, 1) * (
                     es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - self._vref).square()
                 )) # (bf, T+1, 1)
-                safe_sums = (torch.nn.functional.relu(-b_ts)).square() # (bf, T+1, nb)
+
+                # safety
+                bvc = b_ts[..., :self._nobs]
+                brd = b_ts[..., self._nobs:]
+                loss_vc = torch.relu(0.5 - bvc).square()
+                loss_rd = torch.relu(-brd).square()
+
                 valid = torch.cat(valid_ls)
-                loss_policy = w1 * obj_sums[valid].sum() + w2 * safe_sums[valid].sum(dim=-1).sum()
+                loss_policy = w1 * obj_sums[valid].sum() + w2 * loss_vc[valid].sum(dim=-1).sum() + w3 * loss_rd[valid].sum(dim=-1).sum()
                 optimizer.zero_grad()
                 loss_policy.backward()
                 optimizer.step()
@@ -213,12 +228,17 @@ class Trainer:
                 buffer_nums = 0
                 update_nums += 1
                 x_ls.clear(); b_ls.clear(); pref_ls.clear(); psiref_ls.clear(); valid_ls.clear() # delete other graphs
-                del es, en, epsi, obj_sums, safe_sums, loss_policy, x_ts, b_ts, pref_ts, psiref_ts, zeta, zeta_full, pad
+                del es, en, epsi, obj_sums, loss_vc, loss_rd, loss_policy, x_ts, b_ts, pref_ts, psiref_ts, zeta, zeta_full, pad
                 
                 if (update_nums + 1) % 10 == 0:
-                    lsply_el = self.eval()
+                    lsply_el, metrics = self.eval()
+                    self.save_ckpt()
                     self._write_log(f'Evaluate {update_nums}, policy: {lsply_el:4f}', mode='a')
                     self._writer.add_scalars('loss', {'policy': lsply_el}, update_nums)
+                    self._writer.add_scalars('eval', metrics, update_nums)
+        
+        print('finished')
+        print(status)
             
 
     def eval(self) -> Tuple[float, float]:
@@ -231,15 +251,15 @@ class Trainer:
     def _eval(self) -> Tuple[float, float]:
         _bsz: int = 1
         _cw = self._mpc_eval._ones(self._T+1); _cw[-1] = 10.0
-        w1, w2 = self._loss_weight
+        w1, w2, w3 = self._loss_weight
 
         x_ls: List[Tensor]      = []
         b_ls: List[Tensor]      = []
         pref_ls: List[Tensor]   = []
         psiref_ls: List[Tensor] = []
+        outcomes: List[Dict]    = []
 
         for seed in self._envseed_test:
-            print(f'start {seed}.')
             self._mpc_eval.reset()
             self._env_eval.reset_async([seed])
             ids, obses, _, _, _, info = self._env_eval.recv_step()
@@ -285,19 +305,42 @@ class Trainer:
                 psiref_ls.append(psirefs) # (b, T+1, 1)
                 if (terminateds | truncateds).item(): break
 
+            step = info[0]
+            outcomes.append(dict(
+                safe_arrive = float(bool(step['arrive_dest']) and not bool(step['crash']) and not bool(step["out_of_road"])),
+                crash       = float(bool(step['crash_vehicle'])),
+                out         = float(bool(step['out_of_road'])),
+                completion  = float(step['route_completion']),
+            ))
+
         x_ts = torch.concat(x_ls, dim=0) # (bt, T+1, nx)
         b_ts = torch.concat(b_ls, dim=0) # (bt, T+1, nb)
         pref_ts = torch.concat(pref_ls, dim=0) # (bt, T+1, 2)
         psiref_ts = torch.concat(psiref_ls, dim=0) # (bt, T+1, 1)
 
-        # compute policy
+        # objective
         es, en, epsi = self._get_lateral_error(x_ts, pref_ts, psiref_ts)
         obj_sums = (_cw.view(1, self._T+1, 1) * (
             es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - self._vref).square()
         )) # (bf, T+1, 1)
-        safe_sums = (torch.nn.functional.relu(-b_ts)).square() # (bf, T+1, nb)
-        loss_policy = w1 * obj_sums.mean() + w2 * safe_sums.sum(dim=-1).mean()
-        return loss_policy.item()
+
+        # safety
+        bvc = b_ts[..., :self._nobs]
+        brd = b_ts[..., self._nobs:]
+        loss_vc = torch.relu(0.5 - bvc).square()
+        loss_rd = torch.relu(-brd).square()
+        loss_policy = w1 * obj_sums.mean() + w2 * loss_vc.sum(dim=-1).mean() + w3 * loss_rd.sum(dim=-1).mean()
+
+        # metric
+        n = len(outcomes)
+        metrics = {key: sum(item[key] for item in outcomes) / n for key in outcomes[0]}
+        return loss_policy.item(), metrics
+
+    def save_ckpt(self):
+        ckpt = {
+            'state_dict': self._mpc.state_dict(),
+        }
+        torch.save(ckpt, os.path.join(self._ckpt_path, 'ckpt.pt'))
     
     def _get_lateral_error(self, xs: Tensor, prefs: Tensor, psirefs: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
         '''

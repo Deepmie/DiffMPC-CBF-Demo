@@ -1,0 +1,16 @@
+diff --git a/examples/metadrive-parallel/env/worker.py b/examples/metadrive-parallel/env/worker.py
+index c55337a..84525b4 100644
+--- a/examples/metadrive-parallel/env/worker.py
++++ b/examples/metadrive-parallel/env/worker.py
+@@ -99,7 +99,10 @@ def env_worker(
+                 if a >= 0.0:
+                     throttle = np.clip(mass * a / (4.0 * f_engine), 0.0, 1.0)
+                 else:
+-                    throttle = np.clip(mass * a / (4.0 * f_brake), -1.0, 0.0)
++                    # Non-reversing Bullet brake input is impulse per physics tick.
++                    # Preserve the existing mapping for reverse-enabled vehicles.
++                    physics_dt = 1.0 if ego.enable_reverse else float(env.config['physics_world_step_size'])
++                    throttle = np.clip(mass * a * physics_dt / (4.0 * f_brake), -1.0, 0.0)
+                 buffers['_actions_ctrl'][rank] = np.array([steer, throttle]) # (2, )
+ 
+             elif cmd == 'render':

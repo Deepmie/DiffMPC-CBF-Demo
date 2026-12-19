@@ -1,0 +1,199 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+a__in_0.1 0 0.023579744886725856 False False False
+a__epoch_99 0 0.023579744886725856 False False False
+a__in_0.2 0 0.023579744886725856 False False False
+a__in_0.3 0 0.023579744886725856 False False False
+a__in_0.4 0 0.023579744886725856 False False False
+a__in_0.8 0 0.023579744886725856 False False False
+a__in_0.9 0 0.023579744886725856 False False False
+a__in_0.7 0 0.023579744886725856 False False False
+a__in_0.5 0 0.023579744886725856 False False False
+a__in_0.6 0 0.023579744886725856 False False False
+a__ckpt_bst 0 0.023579744886725856 False False False
+a__latest 0 0.023579744886725856 False False False
+a__in_0.7 25 0.06795923116078795 False False False
+a__in_0.6 25 0.06795923116078795 False False False
+a__in_0.8 25 0.06795923116078795 False False False
+a__in_0.3 25 0.06795923116078795 False False False
+a__in_0.5 25 0.06795923116078795 False False False
+a__in_0.1 25 0.06795923116078795 False False False
+a__in_0.4 25 0.06795923116078795 False False False
+a__ckpt_bst 25 0.06795923116078795 False False False
+a__in_0.9 25 0.06795923116078795 False False False
+a__epoch_99 25 0.06795923116078795 False False False
+a__latest 25 0.06795923116078795 False False False
+a__in_0.2 25 0.06795923116078795 False False False
+a__in_0.8 50 0.17783751174706386 False False False
+a__in_0.4 50 0.17783772733059264 False False False
+a__in_0.6 50 0.17783754767765197 False False False
+a__in_0.9 50 0.1778374398858876 False False False
+a__in_0.5 50 0.1778376375041223 False False False
+a__in_0.3 50 0.17783781715706296 False False False
+a__in_0.1 50 0.1778379968100036 False False False
+a__epoch_99 50 0.17783806867117985 False False False
+a__in_0.2 50 0.17783788901823921 False False False
+a__in_0.7 50 0.17783754767765197 False False False
+a__latest 50 0.1777459965391004 False False False
+a__ckpt_bst 50 0.1778365775517725 False False False
+a__in_0.4 75 0.2906085826577217 False False False
+a__in_0.5 75 0.29060777325943393 False False False
+a__in_0.7 75 0.2906065853041878 False False False
+a__in_0.9 75 0.2906059805670361 False False False
+a__in_0.6 75 0.29060704912659596 False False False
+a__in_0.2 75 0.29061063987881597 False False False
+a__in_0.3 75 0.2906094712384978 False False False
+a__in_0.8 75 0.2906062917112237 False False False
+a__in_0.1 75 0.29061221055583786 False False False
+a__latest 75 0.29317593447948814 False False False
+a__epoch_99 75 0.2906138630112291 False False False
+a__ckpt_bst 75 0.29061101465794015 False False False
+a__in_0.8 100 0.39909542633212064 False False False
+a__in_0.4 100 0.397216983680229 False False False
+a__ckpt_bst 100 0.3991703877449 False False False
+a__in_0.5 100 0.399295335132675 False False False
+a__in_0.7 100 0.3992678950385176 False False False
+a__in_0.6 100 0.3992799123242695 False False False
+a__in_0.3 100 0.3993237353142752 False False False
+a__in_0.9 100 0.39924198265502453 False False False
+a__in_0.2 100 0.39933959235237926 False False False
+a__in_0.1 100 0.39935808267536005 False False False
+a__latest 100 0.4041450571308694 False False False
+a__epoch_99 100 0.39937770929169575 False False False
+a__in_0.9 125 0.508646039349663 False False False
+a__epoch_99 125 0.5095337947405892 False False False
+a__in_0.7 125 0.5083772322235228 False False False
+a__in_0.3 125 0.5099169361140184 False False False
+a__ckpt_bst 125 0.5092635830119301 False False False
+a__in_0.5 125 0.5100894223526942 False False False
+a__in_0.6 125 0.5082770275649602 False False False
+a__latest 125 0.515377354608205 False False False
+a__in_0.1 125 0.5096779249835667 False False False
+a__in_0.4 125 0.5100070858244876 False False False
+a__in_0.2 125 0.5098202452937031 False False False
+a__in_0.8 125 0.5092947853671596 False False False
+a__in_0.3 128 0.5233106066634415 True False False
+a__in_0.2 128 0.5232440559864413 True False False
+a__ckpt_bst 128 0.5227455303468346 True False False
+a__in_0.5 128 0.5223922140737531 True False False
+a__epoch_99 128 0.5230061239970738 True False False
+a__in_0.1 128 0.5231263821295336 True False False
+a__in_0.8 150 0.6228381333058611 False False False
+a__in_0.4 150 0.6237978376434811 False False False
+a__in_0.6 150 0.6225760355242393 False False False
+a__in_0.7 150 0.622352212102062 False False False
+a__latest 150 0.6283819514110599 False False False
+a__in_0.9 150 0.6221989073707743 False False False
+a__in_0.9 175 0.7322448157607714 False False False
+a__in_0.8 175 0.7328507018300303 False False False
+a__latest 175 0.7367300537101552 False False False
+a__in_0.4 175 0.7340976398816068 False False False
+a__in_0.7 175 0.7330582749653476 False False False
+a__in_0.6 175 0.7363388643818998 False False False
+a__in_0.6 187 0.7909873231375302 True False False
+a__latest 196 0.824207101026668 False True False
+a__in_0.7 197 0.8276275852319811 False True False
+a__in_0.4 197 0.8263117884963136 False True False
+a__in_0.9 200 0.8383652778292314 False False False
+a__in_0.8 200 0.8396356246343153 False False False
+a__in_0.8 225 0.9516371870530386 False False False
+a__in_0.9 225 0.9492583140968033 False False False
+a__in_0.8 232 0.9775593457889833 False False True
+a__in_0.9 232 0.9761777622368445 False False True
+FINISHED ['a__epoch_99', 'a__in_0.1', 'a__in_0.2', 'a__in_0.3', 'a__in_0.4', 'a__in_0.5', 'a__in_0.6', 'a__in_0.7', 'a__in_0.8', 'a__in_0.9', 'a__ckpt_bst', 'a__latest']

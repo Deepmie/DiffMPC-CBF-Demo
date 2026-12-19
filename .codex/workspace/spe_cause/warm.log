@@ -1,0 +1,38 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+warm0 0 0.023579744886725856 False False False
+warm0 25 0.06795923116078795 False False False
+warm0 50 0.17783806867117985 False False False
+warm0 75 0.29066926002510673 False False False
+warm0 100 0.3999361068808419 False False False
+warm0 125 0.5104612122124541 False False False
+warm0 128 0.5223890362621636 True False False
+TRAIN [{'epoch': 0, 'episode_len': 129, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.5223890362621636, 'sqp_sr': 1.0}] 10.371490862031337
+warm1 0 0.023579744886725856 False False False
+warm1 25 0.06795923116078795 False False False
+warm1 50 0.1778374398858876 False False False
+warm1 75 0.29060930454298833 False False False
+warm1 100 0.39988546959620336 False False False
+warm1 125 0.5146599973339653 False False False
+warm1 127 0.5221877897538983 True False False
+TRAIN [{'epoch': 0, 'episode_len': 129, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.5223890362621636, 'sqp_sr': 1.0}, {'epoch': 1, 'episode_len': 128, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.5221877897538983, 'sqp_sr': 1.0}] 10.424201953345527
+PARTS [10.423769848624186, 0.0004320341845326938, 7.053680872001912e-08]
+FULL DIFF 0.0007565504038372084
+DONE

@@ -1,0 +1,11 @@
+[22:41:37] Start to Training! 😄
+[22:41:41] Train 11, policy: 71945.796597
+[22:41:43] Train 23, policy: 15215.238491
+[22:41:46] Train 35, policy: 1338.283989
+[22:41:48] Train 47, policy: 26.096382
+[22:41:54] Train 59, policy: 23.454483
+[22:42:11] Train 71, policy: 649.492848
+[22:42:20] Train 83, policy: 13552.657285
+[22:42:29] Train 95, policy: 8520.735677
+[22:42:38] Train 107, policy: 3814.477943
+[22:42:39] Evaluate 9, policy: 132.705281

@@ -1,5 +1,6 @@
 from diffmpc_cbf import Cost, Dynamic, Barrier, SystemParams
 from diffmpc_cbf.utils import bmv
+from metadrive.constants import PGDrivableAreaProperty
 from typing import List, Dict, Tuple, Union, Optional, Any
 import torch
 from torch import Tensor
@@ -182,6 +183,7 @@ class MetaDriveBarrier(Barrier):
             eps: float,
             device: torch.device,
             dtype: torch.dtype,
+            road_margin: Optional[float] = None,
         ):
         '''
         Extra Arguments:
@@ -194,6 +196,7 @@ class MetaDriveBarrier(Barrier):
         self._L = L
         self._W = W
         self._eps = eps
+        self._road_margin = PGDrivableAreaProperty.LANE_LINE_WIDTH / 4.0 if road_margin is None else road_margin
         # self.dlt_net = DeltaNetwork(4).to(device, dtype)
         self.vhgm_net  = GammaNetwork(7, self._m).to(device, dtype)
         self.rdgm_net  = GammaNetwork(5, self._m).to(device, dtype)
@@ -251,10 +254,11 @@ class MetaDriveBarrier(Barrier):
         en = -s * pref_delta[:, 0: 1] + c * pref_delta[:, 1: 2] # (T+1, 1)
         epsi = torch.atan2(torch.sin(psiref_delta), torch.cos(psiref_delta)) # (T+1, 1)
         body = 0.5 * self._L * torch.sqrt(epsi.sin().square() + self._eps) + 0.5 * self._W * torch.sqrt(epsi.cos().square() + self._eps) # (T+1, 1)
+        edge = body + self._road_margin
         return torch.concat([
             hvc, # (T+1, nh)
-            nleft[t] - body - en, # (T+1, 1)
-            nright[t] - body + en, # (T+1, 1)
+            nleft[t] - edge - en, # (T+1, 1)
+            nright[t] - edge + en, # (T+1, 1)
         ], dim=-1) # (T+1, nh+2)
 
     def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:

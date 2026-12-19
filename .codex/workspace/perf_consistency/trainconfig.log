@@ -1,0 +1,13 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+END 129 {'overtake_vehicle_num': 0, 'velocity': 9.51287723613041, 'steering': 0.2507966458797455, 'acceleration': 0.3047057092189789, 'step_energy': 0.043333739696830915, 'episode_energy': 4.810764409369976, 'policy': 'EnvInputPolicy', 'navigation_command': 'left', 'navigation_forward': False, 'navigation_left': True, 'navigation_right': False, 'action': [np.float32(0.25079665), np.float32(0.3047057)], 'raw_action': (np.float32(0.25079665), np.float32(0.3047057)), 'crash_vehicle': True, 'crash_object': False, 'crash_building': False, 'crash_human': False, 'crash_sidewalk': False, 'out_of_road': False, 'arrive_dest': False, 'max_step': False, 'env_seed': 203, 'crash': True, 'step_reward': np.float64(0.9904669546515019), 'route_completion': np.float64(0.5234137134544536), 'cost': 1.0, 'episode_reward': np.float64(105.02638155632343), 'episode_length': 129}

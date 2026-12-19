@@ -1,0 +1,11 @@
+variant,seeds,clean,collision,out,timeout,sqp_fail,steps,brake_steps,mean_progress,201,202,203,204,205,206,207,208
+baseline,201-205,2,2,1,0,2,817,11,0.6519,out@78,crash@73,crash@128,success@278,success@260,,,
+first,201-205,1,2,2,0,2,946,15,0.8028,out@155,crash@73,crash@184,out@274,success@260,,,
+speed7,201-205,2,2,1,0,4,1076,23,0.7013,out@206,crash@91,success@309,success@374,crash@96,,,
+adaptive,201-205,1,0,4,0,9,947,88,0.6655,success@214,out@176,out@67,out@198,out@292,,,
+calibrated,201-205,1,0,4,0,9,806,181,0.5958,out@208,out@177,out@65,out@61,success@295,,,
+limits,201-205,0,2,3,0,4,891,31,0.7509,out@151,crash@75,crash@129,out@277,out@259,,,
+road,201-205,2,1,2,0,5,997,17,0.841,out@152,crash@72,success@235,out@278,success@260,,,
+baseline,206-208,0,1,2,0,0,260,1,0.4018,,,,,,out@75,crash@126,out@59
+first,206-208,0,1,2,0,0,261,1,0.404,,,,,,out@75,crash@126,out@60
+road,206-208,0,1,2,0,2,258,3,0.3995,,,,,,out@74,crash@125,out@59

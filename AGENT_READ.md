@@ -9,6 +9,11 @@ src/diffmpc_cbf
 
 examples
     metadrive-parallel # 目前的主要运行入口
+        experiment/
+            cr-br/ # 冻结了dyanmic的实验
+                main.py # 新的入口文件
+                trainer.py # 新的训练代码
+                perf.py # 可视化代码
         env/
             __init__.py # 初始化文件
             parallel.py # 并行环境的主代码

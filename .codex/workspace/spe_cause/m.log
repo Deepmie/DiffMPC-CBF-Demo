@@ -1,0 +1,199 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+m__CV 0 0.023579744886725856 False False False
+m__VR 0 0.023579744886725856 False False False
+m__out_0.5 0 0.023579744886725856 False False False
+m__out_0.75 0 0.023579744886725856 False False False
+m__out_0.1 0 0.023579744886725856 False False False
+m__C 0 0.023579744886725856 False False False
+m__out_0.05 0 0.023579744886725856 False False False
+m__V 0 0.023579744886725856 False False False
+m__R 0 0.023579744886725856 False False False
+m__out_0.01 0 0.023579744886725856 False False False
+m__CR 0 0.023579744886725856 False False False
+m__out_0.25 0 0.023579744886725856 False False False
+m__VR 25 0.06795923116078795 False False False
+m__out_0.01 25 0.06795923116078795 False False False
+m__out_0.25 25 0.06795923116078795 False False False
+m__CR 25 0.06795923116078795 False False False
+m__out_0.05 25 0.06795923116078795 False False False
+m__CV 25 0.06795923116078795 False False False
+m__out_0.1 25 0.06795923116078795 False False False
+m__R 25 0.06795923116078795 False False False
+m__out_0.75 25 0.06795923116078795 False False False
+m__V 25 0.06795923116078795 False False False
+m__out_0.5 25 0.06795923116078795 False False False
+m__C 25 0.06795923116078795 False False False
+m__out_0.25 50 0.17783717040647665 False False False
+m__out_0.75 50 0.17783670330883097 False False False
+m__out_0.5 50 0.1778368829617716 False False False
+m__out_0.01 50 0.1778374398858876 False False False
+m__out_0.05 50 0.1778374398858876 False False False
+m__out_0.1 50 0.17783717040647665 False False False
+m__VR 50 0.1778374398858876 False False False
+m__C 50 0.1778365775517725 False False False
+m__V 50 0.1778374398858876 False False False
+m__R 50 0.1778374398858876 False False False
+m__CR 50 0.1778365775517725 False False False
+m__CV 50 0.1778365775517725 False False False
+m__C 75 0.2906061363974448 False False False
+m__VR 75 0.2906113081434836 False False False
+m__out_0.1 75 0.2906058317191814 False False False
+m__out_0.05 75 0.2906058634029301 False False False
+m__out_0.01 75 0.2906056187508782 False False False
+m__V 75 0.29058882196676156 False False False
+m__out_0.5 75 0.2906070600605485 False False False
+m__CR 75 0.2906273196187132 False False False
+m__CV 75 0.2905891567095024 False False False
+m__out_0.25 75 0.2906062364601743 False False False
+m__R 75 0.290627510623202 False False False
+m__out_0.75 75 0.29060840031610696 False False False
+m__CV 100 0.39917605959855723 False False False
+m__out_0.05 100 0.3992179956720534 False False False
+m__VR 100 0.3991670852344908 False False False
+m__out_0.01 100 0.3992201841370702 False False False
+m__out_0.1 100 0.39921573379384934 False False False
+m__CR 100 0.3994034213556749 False False False
+m__C 100 0.39922664224760057 False False False
+m__R 100 0.3994045017034829 False False False
+m__out_0.25 100 0.3991997701305801 False False False
+m__out_0.75 100 0.3991652571926439 False False False
+m__V 100 0.3991824637163382 False False False
+m__out_0.5 100 0.3991799227944194 False False False
+m__out_0.01 125 0.5090140061563888 False False False
+m__CV 125 0.50857571582312 False False False
+m__VR 125 0.5092578873971915 False False False
+m__CR 125 0.5092168202467315 False False False
+m__out_0.05 125 0.5090484535354289 False False False
+m__out_0.1 125 0.5090735964704254 False False False
+m__out_0.25 125 0.5092052456501887 False False False
+m__V 125 0.5084784982052117 False False False
+m__R 125 0.5092137597062926 False False False
+m__C 125 0.5089162714630787 False False False
+m__out_0.75 125 0.5092533248281388 False False False
+m__out_0.5 125 0.5093046766926781 False False False
+m__R 128 0.5226015597414543 True False False
+m__CR 128 0.5226063034239086 True False False
+m__VR 128 0.5221589174660075 True False False
+m__out_0.75 128 0.5221544674070931 True False False
+m__out_0.5 128 0.522784814418153 True False False
+m__CV 150 0.6221192745828185 False False False
+m__V 150 0.6221166123176287 False False False
+m__out_0.05 150 0.6228501677797241 False False False
+m__out_0.01 150 0.6228358787440853 False False False
+m__C 150 0.6222004269724918 False False False
+m__out_0.25 150 0.6228612375578237 False False False
+m__out_0.1 150 0.6228597722333412 False False False
+m__out_0.1 175 0.7333116426852662 False False False
+m__CV 175 0.7321866549088675 False False False
+m__out_0.05 175 0.7331737324233182 False False False
+m__out_0.01 175 0.7331196100150195 False False False
+m__out_0.25 175 0.7334707389560968 False False False
+m__C 175 0.7324893714756782 False False False
+m__V 175 0.7327467118517024 False False False
+m__out_0.1 196 0.8246905975504719 False True False
+m__out_0.25 197 0.8275834887574746 False True False
+m__out_0.05 197 0.8282012674677227 False True False
+m__out_0.01 197 0.8272096786723626 False True False
+m__C 197 0.826803093909795 False True False
+m__CV 197 0.8268063973208023 False True False
+m__V 200 0.8388222010288884 False False False
+m__V 225 0.9502990515479169 False False False
+m__V 232 0.9767809010551404 False False True
+FINISHED ['m__C', 'm__V', 'm__R', 'm__CV', 'm__CR', 'm__VR', 'm__out_0.01', 'm__out_0.05', 'm__out_0.1', 'm__out_0.25', 'm__out_0.5', 'm__out_0.75']

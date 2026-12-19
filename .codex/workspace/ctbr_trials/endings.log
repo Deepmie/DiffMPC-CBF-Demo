@@ -1,0 +1,21 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 8[0m
+END ../ctbr_review/panel 201 step 78 maxspeederr 0 out True lane True yellow True white False sidewalk False crash False success False
+END ../ctbr_review/panel 202 step 73 maxspeederr 0.013714 out False lane True yellow False white False sidewalk False crash True success False
+END ../ctbr_review/panel 203 step 128 maxspeederr 9e-06 out False lane True yellow False white False sidewalk False crash True success False
+END ../ctbr_review/panel 204 step 278 maxspeederr 1.4e-05 out False lane True yellow False white False sidewalk False crash False success True
+END ../ctbr_review/panel 205 step 260 maxspeederr 6e-06 out False lane True yellow False white False sidewalk False crash False success True
+END newbase 206 step 75 maxspeederr 5e-06 out True lane True yellow True white False sidewalk False crash False success False
+END newbase 207 step 126 maxspeederr 0.14874 out False lane True yellow False white False sidewalk False crash True success False
+END newbase 208 step 59 maxspeederr 1e-06 out True lane True yellow True white False sidewalk False crash False success False
+END first 201 step 155 maxspeederr 7e-06 out True lane True yellow True white False sidewalk False crash False success False
+END first 202 step 73 maxspeederr 0.102884 out False lane True yellow False white False sidewalk False crash True success False
+END first 203 step 184 maxspeederr 4e-06 out False lane True yellow False white False sidewalk False crash True success False
+END first 204 step 274 maxspeederr 6e-06 out True lane True yellow True white False sidewalk False crash False success False
+END first 205 step 260 maxspeederr 1.4e-05 out False lane True yellow False white False sidewalk False crash False success True

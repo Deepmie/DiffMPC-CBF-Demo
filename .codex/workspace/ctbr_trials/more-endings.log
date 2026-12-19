@@ -1,0 +1,27 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 8[0m
+END limits 201 step 151 maxspeederr 0 out True lane True yellow True white False sidewalk False crash False success False
+END limits 202 step 75 maxspeederr 0.030064 out False lane True yellow False white False sidewalk False crash True success False
+END limits 203 step 129 maxspeederr 0.033024 out False lane True yellow False white False sidewalk False crash True success False
+END limits 204 step 277 maxspeederr 1.1e-05 out True lane True yellow True white False sidewalk False crash False success True
+END limits 205 step 259 maxspeederr 9e-06 out True lane True yellow True white False sidewalk False crash False success False
+END adaptive 201 step 214 maxspeederr 7e-06 out False lane True yellow False white False sidewalk False crash False success True
+END adaptive 202 step 176 maxspeederr 7e-06 out True lane True yellow True white False sidewalk False crash False success False
+END adaptive 203 step 67 maxspeederr 2e-06 out True lane True yellow True white False sidewalk False crash False success False
+END adaptive 204 step 198 maxspeederr 0.003345 out True lane True yellow True white False sidewalk False crash False success False
+END adaptive 205 step 292 maxspeederr 9e-06 out True lane True yellow True white False sidewalk False crash False success False
+END speed7 201 step 206 maxspeederr 3e-06 out True lane True yellow True white False sidewalk False crash False success False
+END speed7 202 step 91 maxspeederr 2e-06 out False lane True yellow False white False sidewalk False crash True success False
+END speed7 203 step 309 maxspeederr 7e-06 out False lane True yellow False white False sidewalk False crash False success True
+END speed7 204 step 374 maxspeederr 9e-06 out False lane True yellow False white False sidewalk False crash False success True
+END speed7 205 step 96 maxspeederr 0.005242 out False lane True yellow False white False sidewalk False crash True success False
+END box 201 step 78 maxspeederr 2e-06 out True lane True yellow True white False sidewalk False crash False success False
+END box 202 step 74 maxspeederr 0.024147 out False lane True yellow False white False sidewalk False crash True success False
+END box 203 step 76 maxspeederr 2e-06 out True lane True yellow True white False sidewalk False crash False success False
+END penalty 202 step 78 maxspeederr 1e-06 out True lane True yellow True white False sidewalk False crash False success False

@@ -1,0 +1,151 @@
+diff --git a/examples/metadrive-parallel/experiments/ct-br/trainer.py b/examples/metadrive-parallel/experiments/ct-br/trainer.py
+index b9ed9dc..30cb871 100644
+--- a/examples/metadrive-parallel/experiments/ct-br/trainer.py
++++ b/examples/metadrive-parallel/experiments/ct-br/trainer.py
+@@ -16,7 +16,7 @@ from system import *
+ from typing import List, Tuple
+ from datetime import datetime
+ import os
+-import shutil
++import json
+ from tqdm import tqdm
+ 
+ class EnvSeedSampler:
+@@ -87,7 +87,7 @@ class Trainer:
+         self._device = device
+         self._train_log_path = train_log_path
+         self._ckpt_path = checkpoint_path
+-        if not os.path.exists(self._ckpt_path): os.mkdir(self._ckpt_path)
++        os.makedirs(self._ckpt_path, exist_ok=True)
+         
+         self._nx = mpc._nx
+         self._nu = mpc._nu
+@@ -100,8 +100,6 @@ class Trainer:
+         self._n_total = self._N * (self._T + 1)
+         self._normalizer = dybuffer_size * (self._T + 1)
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
+         
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+         self._envseed_sampler = EnvSeedSampler(self._train_start_seed, self._num_scens)
+@@ -208,9 +206,12 @@ class Trainer:
+                 valid = torch.cat(valid_ls)
+                 loss_policy = w1 * obj_sums[valid].sum() + w2 * safe_sums[valid].sum(dim=-1).sum()
+                 optimizer.zero_grad()
+-                loss_policy.backward()
+-                optimizer.step()
+-                self._write_log(f'Train {k}, policy: {loss_policy:4f}', mode='a')
++                if valid.any() and loss_policy.requires_grad:
++                    loss_policy.backward()
++                    optimizer.step()
++                valid_n = int(valid.sum())
++                mean_loss = loss_policy.item() / (valid_n * (self._T + 1)) if valid_n else None
++                self._write_log(f'Train {k}, valid={valid_n}/{valid.numel()}, mean_policy={mean_loss}', mode='a')
+ 
+                 # release memory
+                 buffer_nums = 0
+@@ -218,21 +219,23 @@ class Trainer:
+                 x_ls.clear(); b_ls.clear(); pref_ls.clear(); psiref_ls.clear(); valid_ls.clear() # delete other graphs
+                 del es, en, epsi, obj_sums, safe_sums, loss_policy, x_ts, b_ts, pref_ts, psiref_ts, zeta, zeta_full, pad
+                 
+-                if (update_nums + 1) % 10 == 0:
+-                    lsply_el = self.eval()
+-                    self.save_ckpt()
++                if update_nums % 10 == 0 or k + 1 + self._buffer_size // self._bsz > self._N:
++                    lsply_el = self.eval(update_nums)
++                    self.save_ckpt(update_nums)
+                     self._write_log(f'Evaluate {update_nums}, policy: {lsply_el:4f}', mode='a')
+                     self._writer.add_scalars('loss', {'policy': lsply_el}, update_nums)
+             
+ 
+-    def eval(self) -> Tuple[float, float]:
++    def eval(self, update: int = 0) -> float:
+         self._mpc_eval.eval()
+-        with torch.no_grad():
+-            res = self._eval()
+-        self._mpc.train()
+-        return res
+-
+-    def _eval(self) -> Tuple[float, float]:
++        try:
++            with torch.no_grad():
++                return self._eval(update)
++        finally:
++            self._mpc.train()
++            self._mpc._dynamic.eval()
++
++    def _eval(self, update: int) -> float:
+         _bsz: int = 1
+         _cw = self._mpc_eval._ones(self._T+1); _cw[-1] = 10.0
+         w1, w2 = self._loss_weight
+@@ -242,7 +245,12 @@ class Trainer:
+         pref_ls: List[Tensor]   = []
+         psiref_ls: List[Tensor] = []
+ 
++        reports = []
+         for seed in self._envseed_test:
++            start = len(x_ls)
++            episode_return = 0.
++            failures = 0
++            vehicle_slack = []
+             self._mpc_eval.reset()
+             self._env_eval.reset_async([seed])
+             ids, obses, _, _, _, info = self._env_eval.recv_step()
+@@ -278,15 +286,24 @@ class Trainer:
+                 self._env_eval.step_async(actions)
+                 ids, obses, rewards, terminateds, truncateds, info = self._env_eval.recv_step()
+                 
+-                # get ego next state
+-                self._env_eval.get_ego_state_async()
+-                ego_states = self._env_eval.recv_egostate() # (b, nx)
++                episode_return += rewards.item()
++                failures += int(sqp_status.item() != SQPStatus.CONVERGED.value)
++                vehicle_slack.append(zeta_full[:, :self._mpc_eval._Tm, self._ntau:self._ntau+self._nobs].amax())
+ 
+                 x_ls.append(zeta_full[..., :self._nx]) # (b, T+1, nx)
+                 b_ls.append(self._mpc_eval._barrier.forward(zeta_full[..., :self._nx], self._mpc_eval.tcon(params['barrier'], 'full'))) # (b, T+1, nb)
+                 pref_ls.append(prefs) # (b, T+1, 2)
+                 psiref_ls.append(psirefs) # (b, T+1, 1)
+-                if (terminateds | truncateds).item(): break
++                if (terminateds | truncateds).item():
++                    break
++            last = info[0]
++            reports.append(dict(seed=seed, update=update, start=start, steps=k+1,
++                                timeout=bool(truncateds.item()),
++                                capped=not bool((terminateds | truncateds).item()),
++                                success=bool(last["arrive_dest"]), crash=bool(last["crash_vehicle"]),
++                                out=bool(last["out_of_road"]), completion=float(last["route_completion"]),
++                                reward=episode_return, sqp_failed=failures,
++                                slack_steps=int((torch.stack(vehicle_slack) > 1e-4).sum())))
+ 
+         x_ts = torch.concat(x_ls, dim=0) # (bt, T+1, nx)
+         b_ts = torch.concat(b_ls, dim=0) # (bt, T+1, nb)
+@@ -300,12 +317,24 @@ class Trainer:
+         )) # (bf, T+1, 1)
+         safe_sums = (torch.nn.functional.relu(-b_ts)).square() # (bf, T+1, nb)
+         loss_policy = w1 * obj_sums.mean() + w2 * safe_sums.sum(dim=-1).mean()
+-        return loss_policy.item()
+-
+-    def save_ckpt(self):
++        pred = w1 * obj_sums.squeeze(-1) + w2 * safe_sums.sum(-1)
++        for row in reports:
++            start = row.pop("start")
++            segment = slice(start, start + row["steps"])
++            row.update(predicted_loss=pred[segment].mean().item(),
++                       vehicle_penalty=safe_sums[segment, :, :self._nobs].sum(-1).mean().item(),
++                       predicted_overlap_steps=int((b_ts[segment, :, :self._nobs].amin((1, 2)) < 0).sum()))
++            self._write_log("Scenario " + json.dumps(row), mode="a")
++        for key in ("success", "crash", "out", "capped", "completion", "reward", "sqp_failed"):
++            self._writer.add_scalar("closed_loop/" + key, np.mean([r[key] for r in reports]), update)
++        return loss_policy.item()  # keep historical, step-weighted loss for comparison
++
++    def save_ckpt(self, update: int):
+         ckpt = {
+             'state_dict': self._mpc.state_dict(),
++            'update': update,
+         }
++        torch.save(ckpt, os.path.join(self._ckpt_path, f'update_{update}.pt'))
+         torch.save(ckpt, os.path.join(self._ckpt_path, 'ckpt.pt'))
+     
+     def _get_lateral_error(self, xs: Tensor, prefs: Tensor, psirefs: Tensor) -> Tuple[Tensor, Tensor, Tensor]:

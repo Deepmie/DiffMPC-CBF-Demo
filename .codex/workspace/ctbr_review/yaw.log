@@ -1,0 +1,42 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+delta _cost._ctx_net._net.0.weight 0.12023354462211562
+delta _cost._ctx_net._net.0.bias 0.09156691862914611
+delta _cost._ctx_net._net.2.weight 0.14398089515799914
+delta _cost._ctx_net._net.2.bias 0.038213175335267836
+delta _dynamic.res_net._net.0.weight 0.0
+delta _dynamic.res_net._net.0.bias 0.0
+delta _dynamic.res_net._net.2.weight 0.0
+delta _dynamic.res_net._net.2.bias 0.0
+delta _barrier.vhgm_net._net.0.weight 0.08988049757436005
+delta _barrier.vhgm_net._net.0.bias 0.04235243438635552
+delta _barrier.vhgm_net._net.2.weight 0.05430811740809862
+delta _barrier.vhgm_net._net.2.bias 0.01549119825852328
+delta _barrier.rdgm_net._net.0.weight 0.0968728699625077
+delta _barrier.rdgm_net._net.0.bias 0.05581764165853778
+delta _barrier.rdgm_net._net.2.weight 0.06407343815986798
+delta _barrier.rdgm_net._net.2.bias 0.01810296374569235
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+10 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.02987354881288433, 'velocity': 2.8555741310119656}
+20 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.04964258984048793, 'velocity': 5.71116113662721}
+30 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.08285969097094091, 'velocity': 8.563963890075716}
+40 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.12663792376590655, 'velocity': 9.763381004333946}
+50 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.1731871594479356, 'velocity': 9.96113492319215}
+60 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.22016101383782105, 'velocity': 9.983670312895805}
+70 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.2665276092264139, 'velocity': 9.557571721627173}
+80 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.31224711772441366, 'velocity': 9.576960160754792}
+90 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.35694334569766567, 'velocity': 9.597867568673662}
+100 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.40278383732901524, 'velocity': 9.814870649846709}
+110 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.4485978727303193, 'velocity': 9.772401813126065}
+120 [1] {'crash_vehicle': 0.0, 'crash': 0.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.49335244535561956, 'velocity': 9.47571802645206}
+126 [1] {'crash_vehicle': 1.0, 'crash': 1.0, 'out_of_road': 0.0, 'arrive_dest': 0.0, 'route_completion': 0.5204113153662335, 'velocity': 9.678655938792977}
+10.832999130969398

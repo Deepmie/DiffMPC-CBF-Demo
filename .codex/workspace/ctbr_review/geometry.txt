@@ -1,0 +1,27 @@
+max error 0.0
+112 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 3.962   6.5115 11.5813 12.6437  0.0611  0.      0.2514]
+113 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 2.9935  5.3399 11.3798 12.2282  0.0196  0.      0.2193]
+114 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 2.1069  4.0121 11.1587 11.759  -0.      0.      0.1976]
+115 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 1.4226  2.4529 10.8281 11.2259 -0.      0.      0.1851]
+116 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.8921  0.5919 10.4116 10.6166 -0.0221  0.0221  0.1805]
+117 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.5321  0.5333  9.8807  9.9134 -0.0366  0.0366  0.1831]
+118 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.3368  0.4775  9.1695  9.1852 -0.038   0.038   0.1861]
+119 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.2846  0.3679  8.3813  8.4204 -0.0466  0.0466  0.1872]
+120 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.3199  0.4002  7.4973  7.5537 -0.045   0.045   0.1869]
+121 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.3486  0.4283  6.5628  6.6162 -0.0439  0.0439  0.1867]
+122 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.3062  0.4189  5.6232  5.6822 -0.      0.      0.1865]
+123 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.2813  0.4112  4.6831  4.7694 -0.      0.      0.1864]
+124 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [0.2771 0.4087 3.7519 3.8511 0.     0.     0.1864]
+125 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [ 0.2468  0.3814  2.8118  2.9175 -0.      0.      0.1864]
+126 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [0.247  0.3623 1.8692 1.9896 0.     0.     0.1864]
+127 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [0.2889 0.3565 0.9308 1.0736 0.0024 0.     0.1866]
+128 hmin gapmin pre/gapnextPost | cbf min, Smax, psiErr [0.3266 0.2198 0.2198 0.1642 0.0186 0.     0.1868]
+actual geometry [ 5.35201065 -1.36255543  5.19623677  2.26034584  0.42423307  0.16420868] predicted geometry [ 5.29706989 -1.69844119  5.30228841  2.63900334  0.41224311  0.21975938]
+planned gaps [0.971 0.22  0.291 0.339 0.375 0.414 0.463 0.531 0.553 0.568 0.603 0.66
+ 0.741 1.717 2.74  3.766]
+term h [0.516 0.412 0.366 0.34  0.327 0.343 0.399 0.488 0.589 0.705 0.86  1.067
+ 1.333 1.673 2.059 2.507] slack [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.] r [0.03619 0.01881 0.01861 0.03905 0.06131 0.07262 0.06733 0.07968 0.11404
+ 0.1487  0.18338 0.23448 0.24907 0.30056]
+last gamma [0.21746704 0.21676843] first lower 0.008679233193703728
+slack nonzero [ 57  58  59  60  61  62  63  64  65  66  67  68  69  94 116 117 118 119
+ 120 121]

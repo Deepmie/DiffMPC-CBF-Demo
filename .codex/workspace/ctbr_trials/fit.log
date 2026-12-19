@@ -1,0 +1,14 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+0.0 0 [True, True, True, True, True, True, True, True, True, True, True] 255.7889 54.8947 -0.9569 6
+0.0 1 [True, True, True, True, True, True, True, True, True, True, True] 254.3426 54.8549 -0.9572 6
+0.0 2 [True, True, True, True, True, True, True, True, True, True, True] 252.9316 54.819 -0.9575 6
+0.0 3 [True, True, True, True, True, True, True, True, True, True, True] 251.5599 54.7934 -0.9578 6
+0.0 4 [True, True, True, True, True, True, True, False, True, True, True] 229.7077 54.7683 -0.9581 6
+0.0 5 [True, True, True, True, True, True, True, True, True, True, True] 248.9565 54.7435 -0.9584 6
+0.5 0 [True, True, True, True, True, True, True, True, True, True, True] 255.7889 54.8947 -0.9569 6
+0.5 1 [True, True, True, True, True, True, True, True, True, True, True] 254.3435 54.8547 -0.9572 6
+0.5 2 [True, True, True, True, True, True, True, True, True, True, True] 252.9319 54.8188 -0.9575 6
+0.5 3 [True, True, True, True, True, True, True, True, True, True, True] 251.5616 54.7932 -0.9578 6
+0.5 4 [True, True, True, True, True, True, True, False, True, True, True] 229.7099 54.7679 -0.9581 6
+0.5 5 [True, True, True, True, True, True, True, True, True, True, True] 248.9591 54.7427 -0.9584 6

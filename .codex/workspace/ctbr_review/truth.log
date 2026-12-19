@@ -1,0 +1,9 @@
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+128 {'overtake_vehicle_num': 0, 'velocity': 9.075411002771148, 'steering': 0.6321256160736084, 'acceleration': 0.47255614399909973, 'step_energy': 0.041227012822425683, 'episode_energy': 4.7646763385321265, 'policy': 'EnvInputPolicy', 'navigation_command': 'left', 'navigation_forward': False, 'navigation_left': True, 'navigation_right': False, 'action': [np.float64(0.6321256160736084), np.float64(0.47255614399909973)], 'raw_action': (np.float64(0.6321256160736084), np.float64(0.47255614399909973)), 'crash_vehicle': True, 'crash_object': False, 'crash_building': False, 'crash_human': False, 'crash_sidewalk': False, 'out_of_road': False, 'arrive_dest': False, 'max_step': False, 'env_seed': 203, 'crash': True, 'step_reward': np.float64(0.9498332616331608), 'route_completion': np.float64(0.5203449114367458), 'cost': 1.0, 'episode_reward': np.float64(104.36389989741868), 'episode_length': 128}

@@ -115,6 +115,17 @@ class ParallelEnv:
             self._conns[i].send(('ctrl2act', None))
             self._pending[i] = 'ctrl2act'
 
+    def render(self, config: Dict, env_ids: Optional[List[int]]=None):
+        if env_ids is None: env_ids = list(range(self._num))
+
+        if not self._pending.keys().isdisjoint(env_ids): # env not take the last action
+            raise RuntimeError('Some workers are busy.')
+
+        for j, i in enumerate(env_ids):
+            self._conns[i].send(('render', config))
+            self._pending[i] = 'render'
+
+
     def recv_step(self, min_ready: Optional[int]=None, timeout: Optional[float] = None) -> Optional[Tuple[ndarray, ndarray, ndarray, ndarray, ndarray, List]]:        
         env_ids: List[int] = list()
         infos: List[Dict] = list()
@@ -207,6 +218,28 @@ class ParallelEnv:
             del self._pending[i]
         
         return self._actions_ctrl.copy()
+
+    def recv_render(self, timeout: Optional[float] = None) -> Optional[List[ndarray]]:
+        env_ids: List[int] = list()
+        frames: List[ndarray] = list()
+        waiting: Set[Connection] = {self._conns[i] for i in self._pending.keys() if self._pending[i] == 'render'}
+        ready_conns: List[Connection] = list()
+
+        while waiting:
+            ready = wait(list(waiting), timeout=timeout)
+            if not ready: break
+            ready_conns.extend(ready)
+            waiting.difference_update(ready)
+
+        for conn in ready_conns:
+            i = self._conn_to_id[conn]
+            status, frame = conn.recv()
+            if status == 'error': raise RuntimeError(f'[rank{i}] {frame}')
+            
+            frames.append(frame)
+            env_ids.append(i)
+            del self._pending[i]
+        return frames
     
     def close(self, timeout: int=5):
         for conn, process in zip(self._conns, self._processes):
@@ -278,6 +311,7 @@ class ParallelEnv:
         self._lengths: ndarray
         self._widths: ndarray
         self._masks: ndarray
+        self._vids: ndarray
         self._ego_states: ndarray
         # actions
         self._controls: ndarray
@@ -303,6 +337,7 @@ class ParallelEnv:
             '_lengths':      ((self._num, self._nobs), np.float32),
             '_widths':       ((self._num, self._nobs), np.float32),
             '_masks':        ((self._num, self._nobs), np.float32),
+            '_vids':         ((self._num, self._nobs), np.dtype('<U80')),
 
             # ego state
             '_ego_states':   ((self._num, 4), np.float32),

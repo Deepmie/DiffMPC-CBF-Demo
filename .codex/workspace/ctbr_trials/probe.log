@@ -1,0 +1,18 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+statuses [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] hmin [2.10691678 1.42260625 0.89207361 0.5321045  0.33678102 0.28461537
+ 0.31989583 0.34864226 0.3061552  0.28131485 0.27709607 0.24683627
+ 0.24699078 0.28891689 0.32657027] max control difference 1.7615435117801503e-06
+tracking 7.1308174728737885
+margin 0 plans 0 loss 0.0 grad 0.0 cosine 0.0
+margin 0.25 plans 2 loss 1.9064594532083242e-05 grad 0.0012018309402171486 cosine -0.5909497287882366
+margin 0.5 plans 11 loss 1.1406162110733518 grad 2.2790029621013326 cosine -0.6399513396932734
+margin 1.0 plans 13 loss 25.671735717920267 grad 15.195249495391277 cosine -0.6935875899246811

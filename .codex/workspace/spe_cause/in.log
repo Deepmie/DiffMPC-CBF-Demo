@@ -1,0 +1,703 @@
+/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.4.3[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Assets version: 0.4.3[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+ckpt_bst 0 0.023579744886725856 False False False
+epoch_99 0 0.023579744886725856 False False False
+latest 0 0.023579744886725856 False False False
+in_0.3 0 0.023579744886725856 False False False
+in_0.2 0 0.023579744886725856 False False False
+in_0.4 0 0.023579744886725856 False False False
+repeat 0 0.023579744886725856 False False False
+in_0.9 0 0.023579744886725856 False False False
+in_0.7 0 0.023579744886725856 False False False
+in_0.1 0 0.023579744886725856 False False False
+in_0.6 0 0.023579744886725856 False False False
+in_0.5 0 0.023579744886725856 False False False
+in_0.8 0 0.023579744886725856 False False False
+in_0.2 25 0.06795923116078795 False False False
+in_0.1 25 0.06795923116078795 False False False
+epoch_99 25 0.06795923116078795 False False False
+in_0.3 25 0.06795923116078795 False False False
+in_0.5 25 0.06795923116078795 False False False
+in_0.6 25 0.06795923116078795 False False False
+in_0.8 25 0.06795923116078795 False False False
+repeat 25 0.06795923116078795 False False False
+latest 25 0.06795923116078795 False False False
+in_0.7 25 0.06795923116078795 False False False
+ckpt_bst 25 0.06795923116078795 False False False
+in_0.4 25 0.06795923116078795 False False False
+in_0.9 25 0.06795923116078795 False False False
+ckpt_bst 50 0.1778365775517725 False False False
+epoch_99 50 0.17783806867117985 False False False
+in_0.7 50 0.17783754767765197 False False False
+in_0.3 50 0.17783781715706296 False False False
+in_0.5 50 0.1778376375041223 False False False
+in_0.8 50 0.17783751174706386 False False False
+latest 50 0.1777459965391004 False False False
+repeat 50 0.1778374398858876 False False False
+in_0.9 50 0.1778374398858876 False False False
+in_0.4 50 0.17783772733059264 False False False
+in_0.1 50 0.1778379968100036 False False False
+in_0.6 50 0.17783754767765197 False False False
+in_0.2 50 0.17783788901823921 False False False
+in_0.4 75 0.29067540730719366 False False False
+in_0.6 75 0.29067911484946196 False False False
+in_0.1 75 0.2906705393932303 False False False
+latest 75 0.2912169189855673 False False False
+in_0.8 75 0.29068315136077044 False False False
+in_0.2 75 0.2906718814308075 False False False
+in_0.5 75 0.29067702689680724 False False False
+in_0.7 75 0.29068108395882003 False False False
+in_0.9 75 0.2906855101333646 False False False
+in_0.3 75 0.2906735200462923 False False False
+ckpt_bst 75 0.2907188159530404 False False False
+epoch_99 75 0.29066926002510673 False False False
+repeat 75 0.29068757335019635 False False False
+in_0.8 100 0.39997940720610936 False False False
+latest 100 0.40164283497315695 False False False
+repeat 100 0.39999348665712525 False False False
+in_0.5 100 0.39995547487338323 False False False
+ckpt_bst 100 0.4001402685886369 False False False
+in_0.2 100 0.3999453609269711 False False False
+in_0.1 100 0.3999386380136004 False False False
+in_0.3 100 0.3999428210429712 False False False
+in_0.4 100 0.39995026467741596 False False False
+in_0.6 100 0.3999657307705519 False False False
+epoch_99 100 0.3999361068808419 False False False
+in_0.9 100 0.3999918601985785 False False False
+in_0.7 100 0.39997272216397584 False False False
+in_0.6 125 0.5102219900395273 False False False
+repeat 125 0.5100371379816425 False False False
+in_0.2 125 0.5104049775349552 False False False
+in_0.3 125 0.5103649392031109 False False False
+in_0.9 125 0.5100339986225375 False False False
+epoch_99 125 0.5104612122124541 False False False
+in_0.4 125 0.5103148492131077 False False False
+in_0.8 125 0.5100756745923707 False False False
+in_0.5 125 0.5102697442071144 False False False
+ckpt_bst 125 0.5114750339337171 False False False
+latest 125 0.5175315767067791 False False False
+in_0.7 125 0.5101421425629317 False False False
+in_0.1 125 0.5104494120890612 False False False
+latest 126 0.5214770164824137 True False False
+in_0.4 128 0.5223134516523109 True False False
+in_0.5 128 0.5222814746199954 True False False
+repeat 128 0.5234137134544536 True False False
+in_0.8 128 0.5234525750956729 True False False
+in_0.7 128 0.5235181700157086 True False False
+in_0.1 128 0.5223873171958617 True False False
+in_0.6 128 0.5223799642530624 True False False
+epoch_99 128 0.5223890362621636 True False False
+ckpt_bst 128 0.5226938812280344 True False False
+in_0.9 128 0.5234106871063295 True False False
+in_0.3 128 0.5223455831841693 True False False
+in_0.2 128 0.5223693589052884 True False False
+FINISHED ['epoch_99', 'repeat', 'ckpt_bst', 'latest', 'in_0.1', 'in_0.2', 'in_0.3', 'in_0.4', 'in_0.5', 'in_0.6', 'in_0.7', 'in_0.8', 'in_0.9']
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+Traceback (most recent call last):
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe_cause/sweep.py", line 74, in <module>
+    group(env,names)
+          ^^^^^^^^^^^
+  File "/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe_cause/metadrive_parallel/env/parallel.py", line 268, in close
+    shm.unlink()
+  File "/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/shared_memory.py", line 243, in unlink
+    _posixshmem.shm_unlink(self._name)
+FileNotFoundError: [Errno 2] No such file or directory: '/psm_7b810e0e'
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 18 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_8243e3bf': [Errno 2] No such file or directory: '/psm_8243e3bf'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_d7320e82': [Errno 2] No such file or directory: '/psm_d7320e82'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_c1b0bd00': [Errno 2] No such file or directory: '/psm_c1b0bd00'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b03574f3': [Errno 2] No such file or directory: '/psm_b03574f3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_62209eb1': [Errno 2] No such file or directory: '/psm_62209eb1'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_dfe7b617': [Errno 2] No such file or directory: '/psm_dfe7b617'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_846f5826': [Errno 2] No such file or directory: '/psm_846f5826'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_52fedf5c': [Errno 2] No such file or directory: '/psm_52fedf5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0d0b8d7d': [Errno 2] No such file or directory: '/psm_0d0b8d7d'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f448fda3': [Errno 2] No such file or directory: '/psm_f448fda3'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_2126d340': [Errno 2] No such file or directory: '/psm_2126d340'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3af29109': [Errno 2] No such file or directory: '/psm_3af29109'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_04d210fb': [Errno 2] No such file or directory: '/psm_04d210fb'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7b810e0e': [Errno 2] No such file or directory: '/psm_7b810e0e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_0cf53f6c': [Errno 2] No such file or directory: '/psm_0cf53f6c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11b9467a': [Errno 2] No such file or directory: '/psm_11b9467a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f4a8974b': [Errno 2] No such file or directory: '/psm_f4a8974b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/home/deepmiemie/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_b97fec4c': [Errno 2] No such file or directory: '/psm_b97fec4c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))

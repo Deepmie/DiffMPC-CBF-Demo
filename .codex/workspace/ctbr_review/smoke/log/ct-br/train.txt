@@ -1,0 +1,5 @@
+[05:48:49] Start to Training! 😄
+[05:48:54] Train 11, valid=48/48, mean_policy=93.6794226525115
+[05:48:56] Scenario {"seed": 201, "update": 1, "steps": 4, "timeout": false, "capped": true, "success": false, "crash": false, "out": false, "completion": 0.036681213909883985, "reward": 0.2060711896046996, "sqp_failed": 0, "slack_steps": 0, "predicted_loss": 133.12938317250325, "vehicle_penalty": 0.0, "predicted_overlap_steps": 0}
+[05:48:56] Scenario {"seed": 203, "update": 1, "steps": 4, "timeout": false, "capped": true, "success": false, "crash": false, "out": false, "completion": 0.024467333713942396, "reward": 0.20817116554826498, "sqp_failed": 0, "slack_steps": 0, "predicted_loss": 132.96304470392846, "vehicle_penalty": 0.0, "predicted_overlap_steps": 0}
+[05:48:56] Evaluate 1, policy: 133.046214

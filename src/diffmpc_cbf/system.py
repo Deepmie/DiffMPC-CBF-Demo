@@ -123,7 +123,7 @@ class Barrier(ABC, nn.Module):
         ...
 
     @abstractmethod
-    def _get_gamma(self, x: Tensor, *args, **kwargs):
+    def _get_gamma(self, x: Tensor, *args, **kwargs) -> Tensor:
         ...
     
     @abstractmethod

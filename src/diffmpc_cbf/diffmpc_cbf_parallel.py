@@ -77,7 +77,7 @@ class ParallelDiffMPCBF(nn.Module):
         self._buffer_matrix(umin, umax)
         self.reset()
 
-    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, SQPStatus]:
+    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, Tensor]:
         '''
         Arguments:
             - x0[b, nx]: initial state
@@ -156,8 +156,8 @@ class ParallelDiffMPCBF(nn.Module):
         # params.insert('barrier', 'hid', None, None)
 
         # construct barrier constraint weight
-        gamma = self._barrier._get_gamma(x[:, :self._T], self._tcon(brpm)[0]) # (b, T, nb, m)
-        self._brwt: Optional[Tensor] = self._barrier.get_highorder_weight(gamma) # (b, nb, Tm, T+1)
+        self._gamma = self._barrier._get_gamma(x[:, :self._T], self._tcon(brpm)[0]) # (b, T, nb, m)
+        self._brwt: Optional[Tensor] = self._barrier.get_highorder_weight(self._gamma) # (b, nb, Tm, T+1)
         return params
 
     def _forward(self, retry: int, x0: Tensor, params: SystemParams, working: Tensor) -> Tuple[Tensor, Tensor]:
