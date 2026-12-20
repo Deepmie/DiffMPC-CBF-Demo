@@ -1,0 +1,35 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 122, 'episode_len': 232, 'safe_arrive': 1.0, 'crash': 0.0, 'out': 0.0, 'completion': 0.9789554100782596, 'sqp_sr': 1.0} 6.4700549753000764
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+split122 0 [0]
+split122 40 [0]
+split122 80 [0]
+split122 120 [0]
+split122 160 [0]
+split122 200 [0]
+loss components [6.469410723769611, 0.0001480429561146392, 0.0004962085743493572] 6.470054975300075
+delta norm 0.005646793429274447 max 0.0007227938700578584
+start 0 value 5.644830266923699 grad 0.666672830212063 dot -0.0013690185772316228
+start 1 value 0.0 grad 0.0 dot 0.0
+start 2 value 0.0 grad 0.0 dot 0.0
+middle 0 value 0.1445124607216649 grad 0.12709136375123103 dot -0.00024495574222846867
+middle 1 value 0.0001480429561146392 grad 0.0008867303326029152 dot 8.040755599618303e-07
+middle 2 value 1.9751399871060204e-06 grad 3.2323464854481977e-05 dot -1.8748048383168376e-08
+last 0 value 0.6800679961242476 grad 0.19459279893622655 dot -0.00013662271429523882
+last 1 value 0.0 grad 0.0 dot 0.0
+last 2 value 0.0004942334343622512 grad 0.0028563177900416013 dot -2.0637614284947484e-06

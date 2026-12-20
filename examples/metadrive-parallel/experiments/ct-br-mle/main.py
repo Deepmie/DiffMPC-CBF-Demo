@@ -5,8 +5,8 @@ frozen dynamic network, only train the cost & barrier.
 
 
 import sys
-sys.path.append('/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel')
-sys.path.append('/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel/experiments/ct-br-mle')
+sys.path.append('examples/metadrive-parallel')
+sys.path.append('examples/metadrive-parallel/experiments/ct-br-mle')
 
 from diffmpc_cbf import DmcfAdap
 from diffmpc_cbf.utils import *

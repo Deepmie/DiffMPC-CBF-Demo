@@ -1,0 +1,45 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 122, 'episode_len': 232, 'safe_arrive': 1.0, 'crash': 0.0, 'out': 0.0, 'completion': 0.9789554100782596, 'sqp_sr': 1.0} 6.4700549753000764
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+spe122 0 [0]
+spe122 40 [0]
+spe122 80 [0]
+spe122 120 [0]
+spe122 160 [0]
+spe122 200 [0]
+loss components [6.469410723769611, 0.0001480429561146392, 0.0004962085743493572] 6.470054975300075
+delta norm 0.005646793429274447 max 0.0007227938700578584
+grad 0.7856245561103262 dot -0.0017505970337553301
+grad 0.0008867303326029152 dot 8.040755599618303e-07
+grad 0.0028813337694691852 dot -2.0825094768779167e-06
+cosine track/safety 0.22689066659144627
+update max abs error 2.220446049250313e-16
+recorded {'epoch': 123, 'episode_len': 129, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.5223507927777705, 'sqp_sr': 0.9922480620155039} 10.381923025275393
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+spe123 0 [0]
+spe123 40 [0]
+spe123 80 [0]
+spe123 120 [0]
+loss components [10.381700448743436, 0.00022250544838134747, 7.108357660766733e-08] 10.381923025275393
