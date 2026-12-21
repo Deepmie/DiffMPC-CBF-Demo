@@ -3,7 +3,7 @@ from torch import Tensor
 import torch.nn as nn
 
 class ContextNetwork(nn.Module):
-    def __init__(self, context_dim, output_dim: int):
+    def __init__(self, context_dim: int, output_dim: int):
         super().__init__()
         self._net = nn.Sequential(
             nn.Linear(context_dim, 16),

@@ -77,7 +77,7 @@ class ParallelDiffMPCBF(nn.Module):
         self._buffer_matrix(umin, umax)
         self.reset()
 
-    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, SQPStatus]:
+    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, Tensor]:
         '''
         Arguments:
             - x0[b, nx]: initial state
@@ -156,8 +156,8 @@ class ParallelDiffMPCBF(nn.Module):
         # params.insert('barrier', 'hid', None, None)
 
         # construct barrier constraint weight
-        gamma = self._barrier._get_gamma(x[:, :self._T], self._tcon(brpm)[0]) # (b, T, nb, m)
-        self._brwt: Optional[Tensor] = self._barrier.get_highorder_weight(gamma) # (b, nb, Tm, T+1)
+        self._gamma = self._barrier._get_gamma(x[:, :self._T], self._tcon(brpm)[0]) # (b, T, nb, m)
+        self._brwt: Optional[Tensor] = self._barrier.get_highorder_weight(self._gamma) # (b, nb, Tm, T+1)
         return params
 
     def _forward(self, retry: int, x0: Tensor, params: SystemParams, working: Tensor) -> Tuple[Tensor, Tensor]:
@@ -428,7 +428,7 @@ class ParallelDiffMPCBF(nn.Module):
     def _update_zero_order_term(self, _zeta: Tensor, x0: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
         '''
         Arguments:
-            - _zeta[b, T, nze]
+            - _zeta[b, T+1, nze]
             - x0[b, nx]
             - dy[b, T, nx]
             - br[b, T+1, nb]
@@ -463,7 +463,7 @@ class ParallelDiffMPCBF(nn.Module):
     def _update_one_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
         '''
         Arguments:
-            - _zeta[b, T, nze]
+            - _zeta[b, T+1, nze]
             - ct[b, T+1, ntau]: 1-order cost
             - dy[b, T, nx, ntau]: 1-order dynamic
             - br[b, T+1, nb, nx]: 1-order barrier
@@ -498,7 +498,7 @@ class ParallelDiffMPCBF(nn.Module):
     def _update_two_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, dvneq: Tensor, mode: str='main'):
         '''
         Arguments:
-            - _zeta[b, T, nze]
+            - _zeta[b, T+1, nze]
             - ct[b, T+1, ntau, ntau]: 2-order cost
             - dy[b, T, nx, ntau, ntau]: 2-order dynamic
             - br[b, T+1, nb, nx, nx]: 2-order barrier
@@ -513,7 +513,7 @@ class ParallelDiffMPCBF(nn.Module):
         _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
 
         if self._two_order_mode == 'heading':
-            curv = self._dynamic.heading_curv(_zeta[..., :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
+            curv = self._dynamic.heading_curv(_zeta[:, :self._T, :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
             _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curv.permute(1, 0, 2, 3)
 
 

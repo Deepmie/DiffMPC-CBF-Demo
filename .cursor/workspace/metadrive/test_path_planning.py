@@ -1,5 +1,5 @@
-from env import *
-from transitor import Transitor
+from .env import *
+from .transitor import Transitor
 from metadrive.component.vehicle.vehicle_type import DefaultVehicle
 from metadrive.component.navigation_module.node_network_navigation import NodeNetworkNavigation
 from metadrive.component.road_network.node_road_network import NodeRoadNetwork

@@ -1,0 +1,14 @@
+{
+  "mpc": {
+    "steps": 110,
+    "crash": false,
+    "out": true,
+    "v": 9.792300746755812
+  },
+  "witness": {
+    "steps": 119,
+    "crash": false,
+    "out": false,
+    "v": 7.067247240980842
+  }
+}

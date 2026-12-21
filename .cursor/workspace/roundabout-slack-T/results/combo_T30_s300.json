@@ -1,0 +1,19 @@
+{
+  "name": "combo_T30_s300",
+  "T": 30,
+  "slack": [
+    300.0,
+    300.0
+  ],
+  "status": "out_of_road",
+  "steps": 129,
+  "crash": false,
+  "arrive": false,
+  "out_of_road": true,
+  "safe_arrive": false,
+  "completion": 0.5203630775081785,
+  "min_h": -0.031874498919177485,
+  "sqp_converge": 0.9534883720930233,
+  "video": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/combo_T30_s300.mp4",
+  "csv": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/combo_T30_s300.csv"
+}

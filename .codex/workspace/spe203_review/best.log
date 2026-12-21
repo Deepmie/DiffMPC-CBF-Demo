@@ -1,0 +1,28 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 95, 'episode_len': 110, 'safe_arrive': 0.0, 'crash': 0.0, 'out': 1.0, 'completion': 0.43809344322684673, 'sqp_sr': 1.0} 0.5379936584604647
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+best 0 0.02357641232467693
+best 30 0.08035173591956676
+best 60 0.21505662466180614
+best 90 0.3497696940054949
+end 110 110 0.43809344322684673 False False True []
+loss [0.14457126213584406, 0.3796733255095652, 0.01374907081505542] 0.5379936584604647
+grad norms and dot [(0.2395948617631519, -0.00017822517201908936), (0.015600430929951161, -5.811409520589751e-06), (0.01000052333910656, -4.539879532677947e-06)]
+cosines tensor([[1.0000, 0.0862, 0.5626],
+        [0.0862, 1.0000, 0.2305],
+        [0.5626, 0.2305, 1.0000]], device='cuda:0', dtype=torch.float64)

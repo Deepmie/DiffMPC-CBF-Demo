@@ -1,0 +1,178 @@
+diff --git a/examples/metadrive-parallel/experiments/ct-br-spe/env/reference.py b/examples/metadrive-parallel/experiments/ct-br-spe/env/reference.py
+new file mode 100644
+--- /dev/null
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/env/reference.py
+@@ -0,0 +1,42 @@
++"""Speed target from predicted occupancy along the current route."""
++import numpy as np
++
++
++def speed_target(route, traffic, dt, cruise, headway=1.5, buffer=2.):
++    """route rows contain arc length, x, y, heading. Return speed in m/s and diagnostics."""
++    if not (np.isfinite(headway) and headway > 0 and np.isfinite(buffer) and buffer >= 0):
++        raise ValueError("Expected a positive time headway and a nonnegative standstill gap")
++    pos, yaw, length, width, mask = traffic
++    empty = dict(slot=-1, node=-1, target=float(cruise))
++    if not np.any(mask):
++        return cruise, empty
++    # Project each obstacle centre onto the closest route sample and its tangent.
++    delta = pos[:, :, None, :] - route[None, None, :, 1:3]
++    idx = np.square(delta).sum(-1).argmin(-1)
++    ref = route[idx]
++    c, s = np.cos(ref[..., 3]), np.sin(ref[..., 3])
++    dx, dy = (pos - ref[..., 1:3]).transpose(2, 0, 1)
++    arc = ref[..., 0] + dx * c + dy * s
++    lat = dy * c - dx * s
++    angle = yaw[..., 0] - ref[..., 3]
++    ca, sa = np.abs(np.cos(angle)), np.abs(np.sin(angle))
++    # Body size in metres matches the SPE model (length 4.515, width 1.852).
++    half_s = (4.515 + length * ca + width * sa) / 2
++    half_n = (1.852 + length * sa + width * ca) / 2
++    conflict = ((np.cos(angle) >= .7) & (mask[None, :] > 0) & (arc > 0) & (arc <= route[-1, 0]) &
++                (np.abs(lat) <= half_n + .3))
++    times = dt * np.arange(len(pos))[:, None]
++    # Cross traffic already behind the nominal ego at this time is not a lead vehicle.
++    conflict &= arc >= times * cruise
++    bound = (arc - half_s - buffer) / (times + headway)
++    speeds = np.where(conflict, bound, np.inf)
++    i, j = np.unravel_index(speeds.argmin(), speeds.shape)
++    if speeds[i, j] >= cruise:
++        return cruise, empty
++    target = max(0., float(speeds[i, j]))
++    return target, dict(slot=int(j),
++                        node=int(i),
++                        target=target,
++                        arc=float(arc[i, j]),
++                        lat=float(lat[i, j]),
++                        gap=float(arc[i, j] - half_s[i, j]))
+diff --git a/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py b/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py
+@@ -1,3 +1,4 @@
++from .reference import speed_target
+ from metadrive.envs import MetaDriveEnv
+ from metadrive.component.vehicle.vehicle_type import BaseVehicle, DefaultVehicle
+ from metadrive.component.navigation_module.node_network_navigation import NodeNetworkNavigation
+@@ -33,12 +34,13 @@
+         parallel = self._env.engine.current_map.road_network.graph[start][end]
+         return unary_union([item.shapely_polygon for item in parallel])
+ 
+-    def _reachable_speed_profile(self, v0: float) -> np.ndarray:
++    def _reachable_speed_profile(self, v0: float, target=None) -> np.ndarray:
+         t = np.arange(self._T + 1, dtype=float) * self._delta_t
+-        if v0 <= self._vref:
+-            v = np.minimum(self._vref, v0 + self._aref * t) # (T+1, )
++        target = self._vref if target is None else target
++        if v0 <= target:
++            v = np.minimum(target, v0 + self._aref * t) # (T+1, )
+         else:
+-            v = np.maximum(self._vref, v0 - self._aref * t) # (T+1, )
++            v = np.maximum(target, v0 - self._aref * t) # (T+1, )
+         return np.maximum(v, 0.0) # (T+1, )
+ 
+     def _inside(self, pavement: BaseGeometry, q: ndarray) -> bool:
+@@ -95,6 +97,22 @@
+             prev = chosen
+         return lanes
+ 
++    @staticmethod
++    def _route_samples(lanes, start, distance):
++        points = []
++        idx = 0
++        s = start
++        for i in range(int(np.ceil(distance * 2)) + 1):
++            while s > lanes[idx].length and idx + 1 < len(lanes):
++                s -= lanes[idx].length
++                idx += 1
++            lane = lanes[idx]
++            if s > lane.length:
++                break
++            points.append((i * .5, *lane.position(max(s, 0.), 0.), lane.heading_theta_at(max(s, 0.))))
++            s += .5
++        return np.asarray(points)
++
+     def _path_planning(
+             self,
+             pref: ndarray,
+@@ -103,16 +121,35 @@
+             nright: ndarray,
+             vref: ndarray,
+             reachable: bool=True,
+-        ) -> Tuple[ndarray, ndarray]:
++            traffic=None,
++            mode: str="joint",
++            headway: float=1.5,
++            buffer: float=2.,
++        ) -> Tuple[ndarray, ndarray, ndarray, ndarray, ndarray]:
++        if mode not in ('base','speed','position','joint'):
++            raise ValueError(f'Unknown reference mode {mode!r}')
+         lanes = self._route_lanes(self._ego)
+         s, _    = lanes[0].local_coordinates(self._ego.position)
+         lane_i  = 0
+ 
++        target = self._vref
++        self.planner = dict(target=target, slot=-1, node=-1)
++        if reachable and mode != 'base' and traffic is not None and traffic[4].any():
++            distance = self._vref * (self._T*self._delta_t + headway) + buffer + 10.
++            route = self._route_samples(lanes, s, distance)
++            if len(route):
++                target, self.planner = speed_target(route, traffic, self._delta_t, self._vref, headway, buffer)
+         if reachable:
+-            vprof = self._reachable_speed_profile(float(self._ego.speed)) # (T+1, )
++            vprof = self._reachable_speed_profile(float(self._ego.speed), target)
+         else:
+             vprof = np.full(self._T+1, self._vref, dtype=float)
+             
++        # Single-channel variants deliberately break position/speed consistency for ablations.
++        speed = progress = vprof
++        if reachable and mode == 'position':
++            speed = self._reachable_speed_profile(float(self._ego.speed))
++        if reachable and mode == 'speed':
++            progress = self._reachable_speed_profile(float(self._ego.speed))
+         for i in range(self._T + 1):
+             lane = lanes[lane_i]
+             while s > lane.length and lane_i + 1 < len(lanes):
+@@ -124,8 +161,8 @@
+             psiref[i, 0] = lane.heading_theta_at(s_clip)
+             pavement = self._carriageway(lane)
+             nleft[i, 0], nright[i, 0] = self._clearance(pref[i], psiref[i, 0], pavement)
+-            vref[i, 0] = vprof[i]
+-            s += vprof[i] * self._delta_t
++            vref[i, 0] = speed[i]
++            s += progress[i] * self._delta_t
+         return pref, psiref, nleft, nright, vref
+ 
+     def _predict_traffic_info(
+diff --git a/examples/metadrive-parallel/experiments/ct-br-spe/env/worker.py b/examples/metadrive-parallel/experiments/ct-br-spe/env/worker.py
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/env/worker.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/env/worker.py
+@@ -1,3 +1,4 @@
++import os
+ from multiprocessing.connection import Connection
+ from multiprocessing.shared_memory import SharedMemory
+ from .transitor import EnvTransitor
+@@ -77,8 +78,10 @@
+                 mask    = buffers['_masks'][rank]
+                 vid     = buffers['_vids'][rank]
+                 
+-                pref, psiref, nleft, nright, vref = transitor._path_planning(pref, psiref, nleft, nright, vref)
+-                pos, heading, length, width, mask = transitor._predict_traffic_info(pos, heading, length, width, mask, vid)
++                transitor._predict_traffic_info(pos, heading, length, width, mask, vid)
++                transitor._path_planning(pref, psiref, nleft, nright, vref,
++                    traffic=(pos, heading, length, width, mask), mode=os.getenv('PLANNER','joint'),
++                    headway=float(os.getenv('HEADWAY','1.5')), buffer=float(os.getenv('BUFFER','2.0')))
+                 result = 'ready'
+ 
+             elif cmd == 'get_ego_state':
+diff --git a/examples/metadrive-parallel/experiments/ct-br-spe/main.py b/examples/metadrive-parallel/experiments/ct-br-spe/main.py
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/main.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/main.py
+@@ -64,7 +64,7 @@
+     
+     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
+     dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, device, dtype)
++    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, device, dtype)
+     umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+     umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
+     

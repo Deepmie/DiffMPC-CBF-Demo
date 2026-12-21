@@ -42,15 +42,15 @@ class MetaDriveCost(Cost):
         px, py, psi, v, a, delta = [tau[:, i:i+1] for i in range(self._ntau)]
         t: Tensor       = params.get('t')
         hid: Tensor     = params.get('hid') # (T+1, 4)
-        prefs: Tensor   = params.get('pref') # (b, T+1, 2)
-        psirefs: Tensor = params.get('psiref') # (b, T+1, 1)
-        vref: Tensor    = params.get('vref') # float
+        prefs: Tensor   = params.get('pref') # (T+1, 2)
+        psirefs: Tensor = params.get('psiref') # (T+1, 1)
+        vref: Tensor    = params.get('vref') # (T+1, 1)
 
         # caculate error
-        c, s = torch.cos(psirefs), torch.sin(psirefs) # (b, T+1, 1)
-        p_delta = torch.concat([px, py], dim=-1) - prefs # (b, T+1, 2)
-        es = c * p_delta[..., 0: 1] + s * p_delta[..., 1: 2]
-        en = -s * p_delta[..., 0: 1] + c * p_delta[..., 1: 2]
+        c, s = torch.cos(psirefs), torch.sin(psirefs) # (T+1, 1)
+        p_delta = torch.concat([px, py], dim=-1) - prefs # (T+1, 2)
+        es = c * p_delta[:, 0: 1] + s * p_delta[:, 1: 2]
+        en = -s * p_delta[:, 0: 1] + c * p_delta[:, 1: 2]
         epsi = torch.atan2(torch.sin(psi - psirefs), torch.cos(psi - psirefs))
 
         x = torch.concat([

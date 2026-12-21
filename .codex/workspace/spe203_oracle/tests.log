@@ -1,0 +1,15 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+test_all_invalid_no_optimizer_step (test_fixes.Fixes.test_all_invalid_no_optimizer_step) ...   0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [00:00<00:00, 307.70it/s]
+ok
+test_ellipse_can_miss_a_corner (test_fixes.Fixes.test_ellipse_can_miss_a_corner) ... ok
+test_equal_speed_single_interval (test_fixes.Fixes.test_equal_speed_single_interval) ... ok
+test_invalid_dt (test_fixes.Fixes.test_invalid_dt) ... ok
+test_mask_and_zero_range (test_fixes.Fixes.test_mask_and_zero_range) ... ok
+test_missing_navigation (test_fixes.Fixes.test_missing_navigation) ... ok
+test_relative_velocity_final_interval_and_rotation (test_fixes.Fixes.test_relative_velocity_final_interval_and_rotation) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.145s
+
+OK
