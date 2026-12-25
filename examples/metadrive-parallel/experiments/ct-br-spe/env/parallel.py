@@ -198,7 +198,7 @@ class ParallelEnv:
             del self._pending[i]
         
         return self._ego_states.copy()
-
+    
     def recv_ctrl2act(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:        
         env_ids: List[int] = list()
         infos: List[Dict] = list()

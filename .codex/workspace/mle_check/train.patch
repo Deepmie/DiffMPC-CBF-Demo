@@ -1,0 +1,318 @@
+--- a/examples/metadrive-parallel/experiments/ct-br-mle/main.py
++++ b/examples/metadrive-parallel/experiments/ct-br-mle/main.py
+@@ -18,6 +18,8 @@
+ from system import *
+ import matplotlib.pyplot as plt
+ import random
++from pathlib import Path
++from datetime import datetime
+ from math import pi
+ from copy import deepcopy
+ 
+@@ -69,59 +71,65 @@
+         seeds = seeds,
+     )
+     
+-    cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
+-    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
+-    umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+-    umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
+-    
+-    # build MPC solver
+-    mpc = DmcfAdap(
+-        nx             = nx,
+-        nu             = nu,
+-        nb             = nb,
+-        T              = T,
+-        m              = 2,
+-        max_batch_size = batch_size,
+-        cost           = cost,
+-        dynamic        = dynamic,
+-        barrier        = barrier,
+-        umin           = umin,
+-        umax           = umax,
+-        two_order_mode = 'heading',
+-        device         = device,
+-        dtype          = dtype,
+-        slack_weight   = slack_weight,
+-    )
+-    
+-    # build Trainer
+-    trainer = Trainer(
+-        env = env,
+-        mpc = mpc,
+-        delta_t = delta_t,
+-        N = 500,
+-        batch_size = batch_size,
+-        num_epoch = 200,
+-        lr = 5e-4,
+-        loss_weight = [1.0, 0.5, 0.5],
+-        buffer_size = 48,
+-        dybuffer_size = 24,
+-        vref = vref,
+-        aref = aref,
+-        gamma = 0.2,
+-        eval_nums = 500,
+-        train_start_seed = train_start_seed,
+-        num_scens = num_scens,
+-        test_start_seed = test_start_seed,
+-        num_scens_test = num_scens_test,
+-        dtype = dtype,
+-        device = device,
+-        tensorboard_log_path = f'./log/ct-br-mle/{EXPNAME}',
+-    )
++    trainer = None
+     try:
++        cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
++        dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
++        barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
++        umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
++        umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
++
++        # build MPC solver
++        mpc = DmcfAdap(
++            nx             = nx,
++            nu             = nu,
++            nb             = nb,
++            T              = T,
++            m              = 2,
++            max_batch_size = batch_size,
++            cost           = cost,
++            dynamic        = dynamic,
++            barrier        = barrier,
++            umin           = umin,
++            umax           = umax,
++            slack_weight   = slack_weight,
++            two_order_mode = 'heading',
++            device         = device,
++            dtype          = dtype,
++        )
++
++        run_dir = Path('log/ct-br-mle') / EXPNAME / datetime.now().strftime('%Y%m%d-%H%M%S-%f')
++        print(f'Training output: {run_dir}')
++        # build Trainer
++        trainer = Trainer(
++            env = env,
++            mpc = mpc,
++            delta_t = delta_t,
++            N = 500,
++            batch_size = batch_size,
++            num_epoch = 200,
++            lr = 5e-4,
++            loss_weight = [1.0, 0.5, 0.5],
++            buffer_size = 48,
++            dybuffer_size = 24,
++            vref = vref,
++            aref = aref,
++            gamma = 0.2,
++            eval_nums = 500,
++            train_start_seed = train_start_seed,
++            num_scens = num_scens,
++            test_start_seed = test_start_seed,
++            num_scens_test = num_scens_test,
++            dtype = dtype,
++            device = device,
++            train_log_path = str(run_dir / 'train.txt'),
++            tensorboard_log_path = str(run_dir / 'events'),
++            checkpoint_path = str(run_dir / 'ckpt'),
++        )
+         trainer.train()
+     finally:
+-        trainer._writer.close()
++        if trainer is not None:
++            trainer._writer.close()
+         env.close()
+     # lstot_el, lsply_el, lsdym_el = trainer.eval()
+     # print(f'total: {lstot_el}, policy: {lsply_el}, dynamic: {lsdym_el}')
+--- a/examples/metadrive-parallel/experiments/ct-br-mle/trainer.py
++++ b/examples/metadrive-parallel/experiments/ct-br-mle/trainer.py
+@@ -17,7 +17,7 @@
+ from typing import List, Tuple
+ from datetime import datetime
+ import os
+-import shutil
++import math
+ from tqdm import tqdm
+ 
+ 
+@@ -79,8 +79,7 @@
+         self._device = device
+         self._train_log_path = train_log_path
+         self._ckpt_path = checkpoint_path
+-        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
+-        os.mkdir(self._ckpt_path)
++        os.makedirs(self._ckpt_path, exist_ok=False)
+ 
+         self._nx = mpc._nx
+         self._nu = mpc._nu
+@@ -93,9 +92,6 @@
+         self._n_total = self._N * (self._T + 1)
+         self._normalizer = dybuffer_size * (self._T + 1)
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
+-        
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+         self._labels = [f'vec{i}' for i in range(self._nobs)] + ['left', 'right']
+         # frozen dynamic
+@@ -104,6 +100,7 @@
+ 
+     def train(self):
+         self._mpc.train()
++        self._mpc._dynamic.eval()
+         _cw = self._mpc._ones(self._T+1); _cw[-1] = 10.0 # (T+1, )
+         w1, w2, w3 = self._loss_weight
+ 
+@@ -112,10 +109,11 @@
+         optimizer = torch.optim.Adam(list(self._mpc._cost.parameters()) + list(self._mpc._barrier.parameters()), lr=self._lr)
+         optimizer.zero_grad()
+         loss_bst = float('inf')
++        best_score = None
+         outcomes: List[Dict] = []
+ 
+         for epoch in range(self._num_epoch):
+-            valid_ts: Tensor  = self._mpc._zeros(self._N, self._bsz).to(torch.bool) # (N, b)
++            valid_ts: Tensor  = torch.zeros(self._N, self._bsz, dtype=torch.bool, device=self._device)
+             x_ts: Tensor      = self._mpc._zeros(self._N, self._bsz, self._T+1, self._nx) # (N, b, T+1, nx)
+             b_ts: Tensor      = self._mpc._zeros(self._N, self._bsz, self._T+1, self._nb) # (N, b, T+1, nb)
+             pref_ts: Tensor   = self._mpc._zeros(self._N, self._bsz, self._T+1, 2) # (N, b, T+1, 2)
+@@ -167,19 +165,21 @@
+ 
+                 # push data into buffer
+                 valid: Tensor = (sqp_status == SQPStatus.CONVERGED.value) # (b, )
+-                vids: Tensor = ids[valid.detach().cpu().numpy()] # (bv, )
+-                x  = zeta_full[..., :self._nx] # (b, T+1, nx)
+-                br = self._mpc._barrier.forward(x, self._mpc.tcon(params['barrier'], 'full')) # (b, T+1, nb)
+-
+-                valid_ts[k, vids]   = valid.clone()
+-                x_ts[k, vids]       = x[vids].clone()
+-                b_ts[k, vids]       = br[vids].clone()
+-                pref_ts[k, vids]    = prefs
+-                psiref_ts[k, vids]  = psirefs
+-                vref_ts[k, vids]    = vrefs
+-                mask_ts[k, vids]    = masks
+-                episode_lens[ids]   += 1
+-                converged_nums[ids] += valid
++                # zeta and params use local batch rows. Only buffer indices use global ids.
++                active = torch.as_tensor(ids, dtype=torch.long, device=self._device)
++                keep_ids = active[valid]
++                valid_ts[k, active] = valid
++                if keep_ids.numel():
++                    x = zeta_full[..., :self._nx]
++                    br = self._mpc._barrier.forward(x, self._mpc.tcon(params['barrier'], 'full'))
++                    x_ts[k, keep_ids] = x[valid]
++                    b_ts[k, keep_ids] = br[valid]
++                    pref_ts[k, keep_ids] = prefs[valid]
++                    psiref_ts[k, keep_ids] = psirefs[valid]
++                    vref_ts[k, keep_ids] = vrefs[valid]
++                    mask_ts[k, keep_ids] = masks[valid]
++                episode_lens[active] += 1
++                converged_nums[active] += valid.to(converged_nums.dtype)
+                 for i, item in zip(ids, info): steps[i] = item
+ 
+                 dones = (terminateds | truncateds).flatten() # (b, )
+@@ -199,7 +199,7 @@
+ 
+             outcomes.append(dict(
+                 epoch       = int(epoch),
+-                episode_len = float(episode_lens.mean()),
++                episode_len = float(episode_lens.to(self._dtype).mean()),
+                 safe_arrive = safe_arrive / len(steps),
+                 crash       = crash / len(steps),
+                 out         = out / len(steps),
+@@ -207,10 +207,12 @@
+                 sqp_sr      = float((converged_nums / episode_lens).mean().detach().cpu().item()),
+             ))
+ 
++            if not valid_ts.any():
++                raise RuntimeError(f'Epoch {epoch} has no converged steps: {outcomes[-1]}')
+             # objective
+             es, en, epsi = self._get_lateral_error(x_ts, pref_ts, psiref_ts)
+             objs = _cw.view(1, 1, self._T+1, 1) * (es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - vref_ts).square()) # (N, b, T+1, 1)
+-            loss_track = (objs.sum(dim=(0, 2, 3)) / episode_lens).mean()
++            loss_track = self._valid_mean(objs.mean(dim=(2, 3)), valid_ts)
+ 
+             # safety
+             bvc = b_ts[..., :self._nobs] # (N, b, T+1, nh)
+@@ -218,8 +220,8 @@
+             mk  = mask_ts # (N, b, nh)
+             rkvc = self._step_risk(bvc, margin=0.5, mask=mk)
+             rkrd = self._step_risk(brd, margin=0.2)
+-            loss_vc = self._get_risk_loss(rkvc, beta=0.7, topk=0.1)
+-            loss_rd = self._get_risk_loss(rkrd, beta=0.7, topk=0.1)
++            loss_vc = self._get_risk_loss(rkvc, valid_ts, beta=0.7, topk=0.1)
++            loss_rd = self._get_risk_loss(rkrd, valid_ts, beta=0.7, topk=0.1)
+             loss_policy = w1 * loss_track + w2 * loss_vc + w3 * loss_rd
+ 
+             # save best weight
+@@ -227,9 +229,15 @@
+             lstk = loss_track.detach().item()
+             lsvc = loss_vc.detach().item()
+             lsrd = loss_rd.detach().item()
+-            rkvc_mean = rkvc.mean().detach().item()
+-            rkrd_mean = rkrd.mean().detach().item()
++            rkvc_mean = self._valid_mean(rkvc, valid_ts).detach().item()
++            rkrd_mean = self._valid_mean(rkrd, valid_ts).detach().item()
+             
++            if not math.isfinite(lsply):
++                raise FloatingPointError(f'Non-finite loss in epoch {epoch}')
++            score = tuple(outcomes[-1][name] for name in ('safe_arrive', 'completion', 'sqp_sr'))
++            if best_score is None or score > best_score:
++                best_score = score
++                self.save_ckpt(epoch, optimizer, outcomes[-1], lsply, path='best_rollout.pt')
+             if lsply < loss_bst:
+                 loss_bst = lsply
+                 self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path='best_training.pt')
+@@ -239,7 +247,10 @@
+             
+             optimizer.zero_grad()
+             loss_policy.backward()
++            torch.nn.utils.clip_grad_norm_(self._mpc.parameters(), float('inf'), error_if_nonfinite=True)
+             optimizer.step()
++            self.save_ckpt(epoch, optimizer, path='latest.pt')
++            self._write_log(f'{outcomes[-1]}, converged per scenario: {converged_nums.tolist()}', mode='a')
+             self._write_log(f'Train {epoch}, policy: {lsply:4f}, track: {lstk:4f}, veh: {lsvc:4f}, road: {lsrd:4f}', mode='a')
+ 
+             self._writer.add_scalars('train/loss', {'policy': lsply, 'track': lstk, 'veh': lsvc, 'road': lsrd}, epoch)
+@@ -251,7 +262,6 @@
+             self._writer.add_scalars('train/completion', {'completion': outcomes[epoch]['completion']}, epoch)
+             self._writer.add_scalars('train/sqp_sr', {'sqp_sr': outcomes[epoch]['sqp_sr']}, epoch)
+         
+-        self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'latest.pt')
+ 
+     def save_ckpt(self, epoch: int, optimizer: Optional[torch.optim.Optimizer]=None, metrics: Optional[Dict]=None, eval_loss: Optional[float]=None, path: str = 'ckpt.pt'):
+         ckpt = {
+@@ -313,15 +323,23 @@
+             risk = risk * mask.unsqueeze(2)
+         return risk[:, :, 1:].amax(dim=(2, 3))  # (N, b)
+ 
+-    def _get_risk_loss(self, risk_step: Tensor, episode_lens: Tensor, beta: float=0.7, topk: float = 0.1) -> Tensor:
+-        '''
+-        Arguments:
+-            - risk_step (N, b)
+-            - episode_len (b)
+-        '''
+-        risk_mean = risk_step.mean(dim=0) # (b, )
+-        risk_topk = torch.stack([risk_step[:, i].topk(max(1, int(episode_lens[i].item())), largest=True).values.mean() for i in range(episode_lens.shape[0])]) # (b, )
+-        return ((1.0 - beta) * risk_mean + beta * risk_topk).mean()
++    @staticmethod
++    def _valid_mean(values: Tensor, valid: Tensor) -> Tensor:
++        counts = valid.sum(dim=0)
++        per_env = values.masked_fill(~valid, 0).sum(dim=0) / counts.clamp_min(1)
++        return per_env[counts > 0].mean()
++
++    def _get_risk_loss(self, risk_step: Tensor, valid: Tensor, beta: float=0.7, topk: float=0.1) -> Tensor:
++        # Equal weight per scenario, independent of episode duration and padding.
++        losses = []
++        for risk, keep in zip(risk_step.T, valid.T):
++            values = risk[keep]
++            if values.numel():
++                k = max(1, math.ceil(topk * values.numel()))
++                losses.append((1 - beta) * values.mean() + beta * values.topk(k).values.mean())
++        if not losses:
++            raise ValueError('No valid SQP steps')
++        return torch.stack(losses).mean()
+ 
+     @property
+     def _timenow(self) -> str: return datetime.now().strftime('%H:%M:%S')

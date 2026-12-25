@@ -1,0 +1,17 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+201 random 0 45 large 4 crash False out False
+208 random 0 45 large 2 crash False out False
+209 random 0 45 large 3 crash False out False
+train 45 large 4 brake 13
+val 45 large 2 brake 1
+test 45 large 3 brake 11
+best 3 0.5389647427193551 {'val': {1: {'n': 45, 'position_m': 0.004246787634521029, 'p95_m': 0.010467142235808843, 'yaw_deg': 0.07439676169783555, 'speed_mae': 0.028883866313436455, 'large_angle_m': 0.011277788956636206}, 5: {'n': 41, 'position_m': 0.07696313269737756, 'p95_m': 0.3079910618227191, 'yaw_deg': 1.289890152233685, 'speed_mae': 0.12289921185882227}, 15: {'n': 31, 'position_m': 0.15992278786257638, 'p95_m': 0.20308623955193628, 'yaw_deg': 1.577443657384453, 'speed_mae': 0.21424196055370798}}, 'test': {1: {'n': 45, 'position_m': 0.00531985545914642, 'p95_m': 0.014538181261090776, 'yaw_deg': 0.08372147621964886, 'speed_mae': 0.015029229358573997, 'large_angle_m': 0.014564487203410914}, 5: {'n': 41, 'position_m': 0.09585661828045088, 'p95_m': 0.4493908484647658, 'yaw_deg': 1.9066860248284387, 'speed_mae': 0.07075068106453097}, 15: {'n': 31, 'position_m': 0.1829647178524522, 'p95_m': 0.45669329057193625, 'yaw_deg': 2.5960052140290104, 'speed_mae': 0.15214628584799017}}}

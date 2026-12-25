@@ -1,0 +1,40 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+201 idm 0 124 large 24 crash False out True
+201 noisy 0 78 large 9 crash False out True
+201 random 0 145 large 39 crash True out False
+202 idm 0 206 large 17 crash False out False
+202 noisy 0 43 large 0 crash False out True
+202 random 0 283 large 73 crash False out True
+203 idm 0 225 large 32 crash False out True
+203 noisy 0 79 large 5 crash False out True
+203 random 0 320 large 83 crash False out False
+204 idm 0 274 large 17 crash False out False
+204 noisy 0 36 large 0 crash False out True
+204 random 0 52 large 7 crash False out True
+205 idm 0 234 large 23 crash False out True
+205 noisy 0 247 large 35 crash False out True
+205 random 0 320 large 92 crash False out False
+206 idm 0 73 large 9 crash False out True
+206 noisy 0 73 large 9 crash False out True
+206 random 0 29 large 5 crash False out True
+207 idm 0 305 large 40 crash False out False
+207 noisy 0 80 large 8 crash False out True
+207 random 0 39 large 7 crash False out True
+208 idm 0 120 large 35 crash False out True
+208 noisy 0 57 large 0 crash False out True
+208 random 0 49 large 6 crash False out True
+209 idm 0 75 large 0 crash True out False
+209 noisy 0 81 large 1 crash True out False
+209 random 0 61 large 8 crash False out True
+210 idm 0 120 large 37 crash False out True
+210 noisy 0 48 large 0 crash False out True
+210 random 0 42 large 2 crash False out True

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "ckpt_inscribed_s10",
+    "ellipse": "inscribed",
+    "slack": [
+      10.0,
+      10.0
+    ],
+    "load_ckpt": true,
+    "k": 180,
+    "status": "out_of_road",
+    "sqp": "CONVERGED",
+    "v": 1.0,
+    "acc": 2.799999999999998,
+    "h_left": -14015.769408197373,
+    "h_right": 14090.997559774807,
+    "h_veh": 1.0,
+    "completion": 1248.4122819149577,
+    "steps": 181
+  }
+]

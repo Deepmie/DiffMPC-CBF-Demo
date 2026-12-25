@@ -1,0 +1,34 @@
+base n 1807 valid 1733 discrepancy [9.42747088e-08 1.17056138e-07 1.20058398e-07 4.76597462e-07]
+ctrl saturation [83  0]
+valid MAE dx,dy,deg,v [0.0102 0.0573 1.3051 0.0712] {'n': 1733.0, 'mae': 0.0701, 'bias': 0.0487, 'p95optimistic': 0.3381, 'danger': 52.0, 'miss': 30.0, 'false_alarm': 2.0}
+steer<5 MAE dx,dy,deg,v [0.0026 0.0124 0.5075 0.0048] {'n': 914.0, 'mae': 0.0134, 'bias': 0.009, 'p95optimistic': 0.0818, 'danger': 2.0, 'miss': 1.0, 'false_alarm': 0.0}
+steer>20 MAE dx,dy,deg,v [0.0451 0.2064 3.4861 0.2726] {'n': 291.0, 'mae': 0.2605, 'bias': 0.1994, 'p95optimistic': 0.5146, 'danger': 39.0, 'miss': 27.0, 'false_alarm': 0.0}
+danger MAE dx,dy,deg,v [0.0343 0.1678 2.9887 0.2142] {'n': 52.0, 'mae': 0.2544, 'bias': 0.2517, 'p95optimistic': 0.5152, 'danger': 52.0, 'miss': 30.0, 'false_alarm': 0.0}
+all MAE dx,dy,deg,v [0.0103 0.0585 1.3284 0.0718] {'n': 1807.0, 'mae': 0.0711, 'bias': 0.0489, 'p95optimistic': 0.3403, 'danger': 63.0, 'miss': 34.0, 'false_alarm': 2.0}
+curvature veering MAE on same geometry after substituting pred component
+yaw only 0.037856119075973804 0.09457762882351098
+pos only 0.05472660116243672 0.1702031144211578
+geometry change at next step MAE, 95pct, max 0.0009580997949923422 [0.00600055 0.02969938]
+pred15 safe but actual1<thr 0 10
+pred15 safe but actual1<thr 0.2 28
+actuation speed err 0.06526 0.14549
+206 65 v,vy,yaw,prevsteer [ 1.0001e+01 -1.9000e-02 -1.5000e-02 -2.0000e-03] a,d [-0.005 -0.086] pred [ 0.999 -0.05  -0.019 10.001] actual [ 9.990e-01 -1.400e-02 -8.000e-03  9.971e+00] h 0.51 0.452
+206 66 v,vy,yaw,prevsteer [ 9.971 -0.374 -0.244 -0.086] a,d [ 0.048 -0.24 ] pred [ 0.987 -0.139 -0.054  9.976] actual [ 0.994 -0.049 -0.029  9.876] h 0.438 0.298
+206 67 v,vy,yaw,prevsteer [ 9.876 -0.664 -0.451 -0.24 ] a,d [ 0.223 -0.373] pred [ 0.964 -0.216 -0.084  9.899] actual [ 0.981 -0.079 -0.048  9.736] h 0.375 0.164
+206 68 v,vy,yaw,prevsteer [ 9.736 -0.845 -0.591 -0.373] a,d [ 0.489 -0.486] pred [ 0.932 -0.283 -0.11   9.785] actual [ 0.965 -0.098 -0.061  9.567] h 0.337 0.049
+206 69 v,vy,yaw,prevsteer [ 9.567 -0.937 -0.671 -0.486] a,d [ 0.783 -0.576] pred [ 0.896 -0.334 -0.13   9.645] actual [ 0.947 -0.107 -0.068  9.379] h 0.31 -0.05
+206 70 v,vy,yaw,prevsteer [ 9.379 -0.975 -0.711 -0.576] a,d [ 1.096 -0.638] pred [ 0.863 -0.367 -0.142  9.489] actual [ 0.927 -0.111 -0.071  9.182] h 0.273 -0.137
+slow n 2431 valid 2355 discrepancy [1.39325792e-07 9.41616133e-08 1.18933640e-07 4.65587039e-07]
+ctrl saturation [51 28]
+valid MAE dx,dy,deg,v [0.0036 0.0226 0.779  0.0308] {'n': 2355.0, 'mae': 0.0275, 'bias': -0.0012, 'p95optimistic': 0.0848, 'danger': 65.0, 'miss': 24.0, 'false_alarm': 8.0}
+steer<5 MAE dx,dy,deg,v [0.0015 0.0066 0.3381 0.0025] {'n': 1405.0, 'mae': 0.0091, 'bias': -0.0009, 'p95optimistic': 0.0232, 'danger': 18.0, 'miss': 5.0, 'false_alarm': 0.0}
+steer>20 MAE dx,dy,deg,v [0.0244 0.1241 2.3976 0.2146] {'n': 207.0, 'mae': 0.1022, 'bias': 0.0302, 'p95optimistic': 0.2936, 'danger': 18.0, 'miss': 9.0, 'false_alarm': 1.0}
+danger MAE dx,dy,deg,v [0.0103 0.0689 1.5789 0.0971] {'n': 65.0, 'mae': 0.0891, 'bias': 0.0765, 'p95optimistic': 0.2875, 'danger': 65.0, 'miss': 24.0, 'false_alarm': 0.0}
+all MAE dx,dy,deg,v [0.0037 0.0233 0.7904 0.0313] {'n': 2431.0, 'mae': 0.0278, 'bias': -0.0008, 'p95optimistic': 0.0848, 'danger': 67.0, 'miss': 24.0, 'false_alarm': 8.0}
+curvature veering MAE on same geometry after substituting pred component
+yaw only 0.02193884504131291 0.0516527992787878
+pos only 0.02165268596904291 0.06877253559652136
+geometry change at next step MAE, 95pct, max 0.0005789128827874533 [0.00199257 0.23376141]
+pred15 safe but actual1<thr 0 0
+pred15 safe but actual1<thr 0.2 19
+actuation speed err 0.02466 0.07333

@@ -1,0 +1,5 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+complete noncollision 259
+old pos 1/5/15 [0.00455708 0.13987298 1.55831382] margin 15 1.066953156438278
+new pos 1/5/15 [0.00031666 0.00583903 0.03873724] margin 15 0.02237140690515726

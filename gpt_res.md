@@ -1,411 +1,506 @@
-USER MESSAGE:
+我认为你的方案是合理的，而且建议将**动力学模型预训练独立成一个完整的实验阶段**。预训练完成后冻结动力学网络，再进行 Cost Network 和 Barrier Network 的训练。
 
-让我来推测现在的方案为什么不好，有没有可能是path planing导致的？因为mpc尝试tracking的路线其实并没有考虑障碍车辆，因此实际上规划出来的路径和安全约束天然就冲突。
+不过，采样方案上我有一个比较重要的建议：**不要完全依赖 MetaDrive 内置的 IDMPolicy 进行采样。** 需要有意识地覆盖 MPC 在紧急避障时可能产生的控制动作。
 
-或许可以修改路径规划器？你可以尝试验证我的这个思路是不是合理的，因为总感觉你提出的这几个方案工程量大，也没有改到点子上，同时我尝试了单独提升slack weight和预测时域在直车道上其实会让其安全到达，或者改变行为，这说明其实slack和track其实冲突性有点过强，现在。
+下面是我建议的第一版实验方案。
 
+# 1. 实验总体设计
 
-AGENT MESSAGE:
+| 项目 | 建议配置 |
+|---|---|
+| 实验场景 | Seed 201–210 |
+| 车辆模型 | 与当前 MLE 实验保持一致 |
+| 控制周期 | 0.1 s |
+| 采样策略 | IDMPolicy + 控制扰动 + 随机控制 |
+| 数据规模 | 初期 5–10 万条状态转移 |
+| 网络结构 | Residual MLP |
+| 训练方式 | Offline Supervised Learning |
+| 预测时域 | 1、3、5、10、15 steps |
+| 优化器 | AdamW |
+| 训练目标 | 单步动力学精度、多步递推精度、控制响应精度 |
 
-你的推测得到了实验支持。而且经过这次验证，**我认为修改 Path Planning 应当成为目前优先级最高的实验方向。**
+整个过程分为三个阶段。
 
-之前我把更多注意力放在了 CBF 约束与 Slack 的设计上，忽略了一个更直接的问题：上层规划器正在持续生成一条要求 MPC 驶向碰撞区域的参考轨迹。
-
-这次我实际修改了规划器，固定神经网络权重、Slack 权重、预测时域以及求解器，重新进行了闭环实验。
-
-**原本第 119 步碰撞的 seed 203，成功在第 303 步安全到达。整个过程没有重新训练。**
-
-[完整实验报告](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/REPORT.md) · [代码修改补丁](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/planner.patch)
-
----
-
-## 一、原来的 Path Planning 确实存在根本性的冲突
-
-当前实验的规划逻辑可以简化为：
-
-```python
-vprof = self._reachable_speed_profile(ego.speed)
-
-for i in range(T + 1):
-    pref[i] = lane.position(s, 0.0)
-    psiref[i] = lane.heading_theta_at(s)
-    vref[i] = vprof[i]
-
-    s += vprof[i] * delta_t
+```text
+Stage 1   MetaDrive 数据采集
+                    ↓
+Stage 2   Residual Dynamics 监督学习
+                    ↓
+Stage 3   多步预测与控制响应验证
+                    ↓
+          冻结 Dynamics Network
+                    ↓
+          接入 DiffMPC-CBF
 ```
 
-整个过程完全没有考虑障碍车辆。
+# 2. 数据采集方案
 
-甚至在原来的 `worker.py` 中，执行顺序也是先生成参考轨迹，再进行障碍物预测。
+## 2.1 采样策略
 
-这意味着，MPC 同时收到了两个相互矛盾的要求。
-
-- Tracking Cost 要求车辆在指定时间到达指定位置。
-- CBF 要求车辆避免进入障碍车辆所在的区域。
-
-当指定位置本身就在障碍物内部时，这两个目标天然发生冲突。
-
-我提取了 seed 203 的 k=102 状态，直接检查参考轨迹本身。
-
-| 指标 | 原始规划器 | 修改后规划器 |
-|---|---:|---:|
-| 当前自车速度 | 9.46 m/s | 9.46 m/s |
-| 未来 1.5 秒要求前进距离 | 14.91 m | 11.56 m |
-| 末端参考速度 | 10.00 m/s | 5.71 m/s |
-| 参考轨迹最小车辆 h | **−0.530** | **+0.325** |
-| 参考车身与卡车矩形投影间隙 | **−0.28 m** | **+2.84 m** |
-
-也就是说，原来的参考轨迹自己已经发生了预测碰撞。
-
-![原始参考轨迹与修改后参考轨迹，以及闭环速度对比](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/comparison.png)
-
-图中上半部分：
-
-- 红色为原始参考轨迹及末端车身。
-- 绿色为修改后的参考轨迹及末端车身。
-- 深蓝色为卡车预测轨迹及末端车身。
-
-可以看到，两条参考轨迹沿着相同的车道中心线前进，区别在于要求车辆何时到达这些位置。
-
-仅仅改变这个时间关系，就已经消除了参考轨迹与该卡车之间的碰撞。
-
----
-
-## 二、我做了一个更严格的因果验证
-
-为了确定效果是否真的来自 Tracking，我额外设计了一组固定状态实验。
-
-在 k=102，严格保持以下内容不变：
-
-- 自车状态；
-- 障碍物预测；
-- SQP 热启动；
-- 全部 Barrier 输入；
-- Gamma 网络输出；
-- Slack 权重；
-- MPC 预测时域。
-
-只修改传给 Cost 的参考信息。
-
-### 实验结果
-
-| 修改内容 | 首控加速度 | 预测最小 h | 卡车 Slack 总量 |
-|---|---:|---:|---:|
-| 原始参考 | +0.967 | −0.424 | 0.433 |
-| 只修改参考速度 | +0.468 | −0.061 | 0.235 |
-| 只修改参考位置和航向 | −1.276 | −0.022 | 0.465 |
-| **同时修改位置、航向和速度** | **−2.463** | **+0.547** | **约 0** |
-
-全部求解均收敛。
-
-[严格对照实验数据](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/isolate.csv)
-
-结果说明，原来持续加速的控制器，在安全约束完全相同的情况下，仅改变跟踪目标，就主动选择了制动。
-
-还有一个值得关注的发现：
-
-**只降低参考速度，MPC 竟然仍然选择加速。**
-
-这是因为它仍然需要追赶原来按照 10 m/s 生成的位置参考。位置误差，特别是终端位置误差，继续推动自车向前行驶。
-
-因此，后续如果修改规划器，一定要同步修改 `pref` 和 `vref`，并且根据新的采样位置更新 `psiref`。
-
----
-
-## 三、这也直接解释了 Slack 和 Tracking 为什么冲突这么严重
-
-我将上面得到的两条控制序列分别代入新旧两个目标函数，重新计算内层 MPC 代价。
-
-| 控制方案 | 原始参考下的代价 | 修改参考后的代价 |
-|---|---:|---:|
-| 原来的加速方案 | **6.35** | 218.91 |
-| 新的制动方案 | 201.20 | **19.77** |
-
-这个结果可能是本次实验中最有价值的发现。
-
-原本，安全制动需要付出约 201 的代价，而继续加速只需要付出 6.35。
-
-修改参考轨迹后，两种方案的优先顺序直接反转。
-
-整个过程中，Slack 权重始终保持：
+我检查了当前代码，你已经在 [env/config.py](/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel/experiments/ct-br-mle/env/config.py) 中预留了 IDMPolicy 的接口。
 
 ```python
-slack_weight = [10, 10]
-```
-
-这也与你在直车道上观察到的现象一致。
-
-提高 Slack 权重能够让控制器更加重视约束，提高预测时域能够使控制器更早观察到未来冲突。这两种方法都可能改变优化器的选择。
-
-而修改参考规划器，可以从源头减少两个优化目标之间的冲突。
-
----
-
-## 四、我具体是如何修改规划器的？
-
-我刻意选择了一个工程量比较小的方案，保留现有车道拓扑、动力学模型和 MPC 结构。
-
-主要增加了一个约 40 行的 [reference.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/drive/env/reference.py)。
-
-### 1. 首先预测障碍车辆
-
-调整原来的执行顺序。
-
-```python
-transitor._predict_traffic_info(...)
-
-transitor._path_planning(
-    ...,
-    traffic=(pos, heading, length, width, mask)
+config = get_config(
+    num_scenarios=10,
+    start_seed=201,
+    use_policy=True,
 )
 ```
 
-### 2. 将障碍物预测位置投影到参考车道
+但是，MetaDrive 内置 IDMPolicy 的默认目标速度为 30 km/h，即约 8.33 m/s，而且正常驾驶过程中很少主动执行极端转向动作。
 
-计算障碍车辆相对于自车未来行驶路线的：
+如果全部使用它采样，很可能导致网络在正常行驶时非常准确，真正需要避障时却表现不佳。
 
-- 纵向距离；
-- 横向距离；
-- 相对航向；
-- 车身投影尺寸；
-- 预计发生冲突的时间。
+因此建议采用三种采样策略。
 
-筛选可能影响当前行驶路线的同向车辆及合流车辆。
+| 采样方式 | 比例 | 目的 |
+|---|---:|---|
+| 原始 IDMPolicy | 30% | 正常驾驶、跟车、转弯 |
+| IDMPolicy + Noise | 50% | 扩展正常驾驶附近的状态分布 |
+| 随机控制序列 | 20% | 大转角、急刹车、转向饱和等极端工况 |
 
-### 3. 根据未来占用情况生成目标速度
+如果已有此前 MPC 的训练轨迹，也建议将其作为额外数据加入，因为它们最符合未来实际部署时的控制分布。
 
-对于每个可能发生冲突的障碍物及预测时刻，计算一个速度上限：
+### IDMPolicy + Noise
+
+设 IDMPolicy 产生的控制为 \(u_t^{IDM}\)，加入具有时间连续性的扰动。
 
 \[
-v_{\mathrm{limit}}^{i,j}=
-\frac{
-s_{\mathrm{obs}}^{i,j}
--L_{\mathrm{projected}}^{i,j}
--d_0
-}{
-t_i+\tau
+u_t=\operatorname{clip}
+\left(u_t^{IDM}+\epsilon_t,u_{\min},u_{\max}\right)
+\]
+
+\[
+\epsilon_t=\rho\epsilon_{t-1}
++\sqrt{1-\rho^2}\sigma\xi_t
+\]
+
+其中 \(\xi_t\sim\mathcal N(0,I)\)。
+
+```python
+rho = 0.85
+
+sigma = np.array([
+    1.5,                 # acceleration, m/s²
+    np.deg2rad(10.0),    # steering, rad
+])
+
+noise = (
+    rho * noise
+    + np.sqrt(1 - rho**2)
+    * sigma * np.random.randn(2)
+)
+
+u = np.clip(u_idm + noise, umin, umax)
+```
+
+这里的 `u_idm` 需要先转换到 MPC 的控制量空间。
+
+另外，建议随机设置 IDM 的目标速度，例如 20、30、36、45 km/h，使数据覆盖当前 MPC 的 10 m/s 目标速度及其附近工况。
+
+### Random Control
+
+直接在 MPC 的控制范围内采样。
+
+\[
+a\in[-5,2.8]\ \mathrm{m/s^2}
+\]
+
+\[
+\delta\in[-40^\circ,40^\circ]
+\]
+
+建议每隔 3–5 个控制步生成一个新的随机目标控制量，中间通过线性插值过渡，并保留部分突然转向、反向转向的样本。
+
+这样能够同时覆盖平稳运动和快速动态响应。
+
+---
+
+## 2.2 特别注意控制量的一致性
+
+这是数据采集过程中最容易出现问题的地方。
+
+MetaDrive 内置策略输出的是
+
+```python
+action = [steering, throttle_brake]
+```
+
+而你的 MPC 使用的是
+
+```python
+control = [acceleration, delta]
+```
+
+两者不能直接混用。
+
+根据当前 [worker.py](/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel/experiments/ct-br-mle/env/worker.py#L93) 的转换逻辑，可以使用以下逆映射。
+
+```python
+steer = np.clip(action[0], -1., 1.)
+throttle = np.clip(action[1], -1., 1.)
+
+delta = steer * np.deg2rad(ego.max_steering)
+
+if throttle >= 0:
+    a = 4 * f_engine * throttle / mass
+else:
+    a = 4 * f_brake * throttle / (mass * physics_dt)
+```
+
+这里的 `physics_dt` 是 MetaDrive 物理仿真步长，当前为 0.02 s，区别于 MPC 的 0.1 s。
+
+我更推荐将 IDM 作为外部动作生成器，经过逆映射、扰动和 MPC 控制范围裁剪之后，统一调用现有的 `ctrl2act` 执行动作。此时环境自身应关闭自动 IDM 接管。
+
+这样可以保证采样过程中使用的控制接口与以后 MPC 使用的接口完全一致。
+
+**尤其不要使用实际速度差分 \((v_{t+1}-v_t)/\Delta t\) 作为加速度控制输入。** 它是车辆执行控制后的结果，会引入未来信息。
+
+# 3. 数据集设计
+
+## 3.1 状态与控制量
+
+建议沿用上一次实验效果较好的七维状态。
+
+\[
+\boxed{
+x_t=[p_x,p_y,\psi,v,v_y,r,\delta_{t-1}]
 }
 \]
 
-其中：
+\[
+\boxed{
+u_t=[a_t,\delta_t]
+}
+\]
 
-- \(s_{\mathrm{obs}}\) 为沿路线方向的障碍物中心距离；
-- \(L_{\mathrm{projected}}\) 为两车纵向投影半长之和；
-- \(d_0\) 为静止间距，实验取 2 m；
-- \(\tau\) 为跟车时距，实验取 1.0 或 1.5 s。
+| 变量 | 含义 |
+|---|---|
+| \(p_x,p_y\) | 世界坐标位置 |
+| \(\psi\) | 航向角 |
+| \(v\) | 速度大小 |
+| \(v_y\) | 车体坐标系横向速度 |
+| \(r\) | 横摆角速度 |
+| \(\delta_{t-1}\) | 上一时刻实际执行转角 |
 
-然后取所有有效速度上限的最小值。
+其中横向速度可以这样获取。
+
+```python
+psi = ego.heading_theta
+vx_world, vy_world = ego.velocity
+
+vy = (
+    -np.sin(psi) * vx_world
+    + np.cos(psi) * vy_world
+)
+
+yaw_rate = ego.body.getAngularVelocity()[2]
+```
+
+建议额外保存原始世界坐标速度向量，便于后续重新构造数据集。
+
+## 3.2 数据存储结构
+
+每个 episode 独立保存。
+
+```python
+episode = {
+    "seed": seed,
+    "states": states,        # (T+1, 7)
+    "controls": controls,    # (T, 2)
+    "actions": actions,      # (T, 2)
+    "terminated": terminated,
+    "crash": crash,
+    "out": out,
+}
+```
+
+注意以下几点。
+
+- 保留完整连续轨迹，后续可以构建多步训练样本。
+- 排除受到碰撞冲量影响的状态转移。
+- 保留出界之前的大转角、高风险样本。
+- 不允许训练窗口跨越 episode。
+- 摄取不同随机扰动种子的轨迹，避免反复采集相同的确定性 IDM 数据。
+
+# 4. 动力学残差建模
+
+我建议第一版直接沿用之前验证过的形式。
+
+## 4.1 基础动力学模型
+
+使用车体坐标系中的惯性运动作为基础模型。
 
 \[
-v_{\mathrm{target}}=
-\operatorname{clip}
+v_x=\sqrt{\max(v^2-v_y^2,\varepsilon)}
+\]
+
+\[
+f_{\mathrm{base}}=
+\begin{bmatrix}
+v_x\Delta t\\
+v_y\Delta t\\
+r\Delta t\\
+v+a\Delta t\\
+v_y\\
+r
+\end{bmatrix}
+\]
+
+这里假设车辆处于正常前进工况。
+
+## 4.2 监督学习标签
+
+首先将真实位置变化投影到当前车辆坐标系。
+
+\[
+\begin{bmatrix}
+\Delta x_b\\
+\Delta y_b
+\end{bmatrix}
+=
+R(-\psi_t)
+\begin{bmatrix}
+p_{x,t+1}-p_{x,t}\\
+p_{y,t+1}-p_{y,t}
+\end{bmatrix}
+\]
+
+构造真实状态转移标签。
+
+\[
+y_t=
+\begin{bmatrix}
+\Delta x_b\\
+\Delta y_b\\
+\operatorname{wrap}(\psi_{t+1}-\psi_t)\\
+v_{t+1}\\
+v_{y,t+1}\\
+r_{t+1}
+\end{bmatrix}
+\]
+
+最终网络学习
+
+\[
+\boxed{
+y_t^{\mathrm{res}}
+=
+y_t-f_{\mathrm{base}}(x_t,u_t)
+}
+\]
+
+预测时
+
+\[
+\hat y_t
+=
+f_{\mathrm{base}}(x_t,u_t)
++
+f_\theta(x_t,u_t)
+\]
+
+再通过旋转矩阵恢复世界坐标系的位置，并令下一时刻的历史转角为当前执行转角。
+
+该设计的好处是模型不需要学习道路位置、地图形状以及全局航向角与动力学之间无关的关系。
+
+# 5. 神经网络设计
+
+建议直接复用上一次实验的网络规模。
+
+```python
+class ResidualDynamics(nn.Module):
+
+    def __init__(self):
+        super().__init__()
+
+        self.net = nn.Sequential(
+            nn.Linear(16, 48),
+            nn.SiLU(),
+            nn.Linear(48, 48),
+            nn.SiLU(),
+            nn.Linear(48, 6),
+        )
+```
+
+输入特征使用之前验证过的 16 维特征。
+
+```python
+features = torch.stack([
+    v, vy, r, delta_prev, a, delta,
+    vy * r,
+    vy.square(),
+    r * v,
+    delta * v,
+    a * delta,
+    a.abs(),
+    delta.abs(),
+    v.square(),
+    delta - 0.1 * vy,
+    delta_prev - delta,
+], dim=-1)
+```
+
+输入和残差输出分别进行标准化。
+
+\[
+\tilde z=\frac{z-\mu_z}{\sigma_z}
+\]
+
+\[
+\tilde y^{res}=
+\frac{y^{res}-\mu_y}{\sigma_y}
+\]
+
+归一化参数只使用训练集计算，并通过 `register_buffer` 与模型一起保存。
+
+由于后面需要接入 SQP，激活函数建议保持 SiLU。正式接入前，可以将绝对值特征替换为平滑近似，并重新验证控制梯度。
+
+具体实现可以直接参考之前的 [transition.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_gap/transition.py)。
+
+# 6. Loss 与训练流程
+
+我建议第一版不要加入太多复杂的 Loss。
+
+## 阶段一：单步监督学习
+
+\[
+\mathcal L_{\mathrm{one}}
+=
+\operatorname{SmoothL1}
 \left(
-\min_{i,j}v_{\mathrm{limit}}^{i,j},
-0,v_{\mathrm{cruise}}
+f_\theta(\tilde z_t),
+\tilde y_t^{res}
 \right)
 \]
 
-### 4. 重新生成一致的位置和速度参考
-
-复用原有的 `_reachable_speed_profile()`，只需要将固定的巡航速度替换为动态目标速度。
-
 ```python
-vprof = self._reachable_speed_profile(
-    ego.speed,
-    target
+loss = F.smooth_l1_loss(
+    pred_residual,
+    target_residual,
+    beta=0.2,
 )
-
-for i in range(T + 1):
-    pref[i] = lane.position(s, 0.0)
-    psiref[i] = lane.heading_theta_at(s)
-    vref[i] = vprof[i]
-
-    s += vprof[i] * self._delta_t
 ```
 
-具体实现：
+推荐初始超参数。
 
-- [reference.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/drive/env/reference.py)
-- [transitor.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/drive/env/transitor.py#L116)
-- [worker.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/drive/env/worker.py#L106)
+| 参数 | 数值 |
+|---|---:|
+| Batch size | 512 |
+| Learning rate | 0.003 |
+| Weight decay | \(10^{-5}\) |
+| Epoch | 50–100 |
+| Optimizer | AdamW |
+| Scheduler | CosineAnnealingLR |
+| Early stopping patience | 10 |
 
----
+## 阶段二：多步递推微调
 
-## 五、真实 MetaDrive 闭环实验结果
-
-此次实验使用你目前已经修改过的 Barrier 实现，包括速度单位修正和椭圆半轴扩大 \(\sqrt{2}\) 的设计。
-
-所有组均使用：
-
-```python
-epoch = 199
-T = 15
-delta_t = 0.1
-slack_weight = [10, 10]
-vref = 10.0
-aref = 2.5
-```
-
-### Seed 203
-
-| 实验方案 | 跟车时距 | 步数 | 完成度 | 结果 |
-|---|---:|---:|---:|---|
-| 原规划器 | — | 119 | 47.31% | 碰撞 |
-| 只修改速度 | 1.0 s | 105 | 41.20% | 出界 |
-| 只修改位置和航向 | 1.0 s | 248 | 97.56% | **安全到达** |
-| 联合修改 | 1.0 s | 236 | 80.20% | 碰撞 |
-| 只修改速度 | 1.5 s | 105 | 41.29% | 出界 |
-| 只修改位置和航向 | 1.5 s | 307 | 97.92% | **安全到达** |
-| **联合修改** | **1.5 s** | **303** | **97.67%** | **安全到达** |
-
-[闭环实验汇总](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/rollouts.csv)
-
-这里有三个值得关注的现象。
-
-### ① 位置参考的重要性可能超过速度参考
-
-两组只修改位置与航向的实验均成功到达，两组只修改速度的实验均出界。
-
-这与之前的单状态优化实验相互印证。
-
-### ② 联合修改后，控制器确实学会了主动减速吗？
-
-准确地说，是规划器提供了更合理的跟踪目标，使已有控制器表现出了主动减速行为。
-
-在联合修改、跟车时距 1.5 s 的实验中：
-
-| 时刻 | 自车速度 | 行为 |
-|---:|---:|---|
-| 79 | 9.69 m/s | 开始调整参考 |
-| 86 | — | 开始明显制动 |
-| 95 | 8.53 m/s | 持续减速 |
-| 104 | 5.86 m/s | 为前方卡车让行 |
-| 115 | 3.64 m/s | 降至冲突区域最低速度 |
-| 118 | 3.82 m/s | 通过原碰撞时刻 |
-| 180 | 7.20 m/s | 重新加速 |
-| 230 | 9.77 m/s | 接近巡航速度 |
-| 302 | — | 安全到达 |
-
-我还专门验证了卡车运动轨迹。新旧实验从 k=79 到原碰撞前 k=118，卡车的位置、朝向和速度逐步完全一致。
-
-因此，这次效果提升可以排除之前那种改变交通车辆启动时机带来的影响。
-
-### ③ Loss 再次表现出与成功率不一致的问题
-
-| 实验 | 总 Loss | 结果 |
-|---|---:|---|
-| 原规划器 | 0.923 | 碰撞 |
-| 联合修改，1.0 s | **0.310** | 碰撞 |
-| 联合修改，1.5 s | 0.716 | 成功 |
-| 只修改位置，1.5 s | 2.456 | 成功 |
-
-不同参考下的跟踪误差基准已经发生变化，所以这些 Loss 不适合直接用于比较策略优劣。尤其不能根据最低 Loss 选择最终规划方案。
-
----
-
-## 六、这个方案还有哪些局限？
-
-目前还不能认为问题已经彻底解决。
-
-我额外测试了相邻的两个场景。
-
-| Seed | 原规划器 | 修改后的联合规划器 |
-|---|---|---|
-| 202 | 第 75 步碰撞 | 第 75 步碰撞 |
-| 203 | 第 119 步碰撞 | **第 303 步安全到达** |
-| 204 | 第 279 步安全到达 | 第 279 步安全到达 |
-
-202 的问题主要涉及环岛入口横穿车辆，当前基于同向跟车和合流的筛选规则没有触发。这三个场景不足以估计整体成功率。
-
-另外，我重新测试了之前的理想直路静止障碍物实验。
-
-| 初始中心距离 | 规划方案 | 结果 |
-|---:|---|---|
-| 22 m | 原规划器 | 第 17 步碰撞 |
-| 22 m | 新规划器，参考减速度 2.5 | 第 25 步碰撞 |
-| 22 m | 新规划器，参考减速度 4.5 | 停车，余量约 2.20 m |
-| 34 m | 新规划器，参考减速度 2.5 | 停车，余量约 2.20 m |
-
-这揭示了另一个很具体的问题。
-
-你目前使用统一的 `aref=2.5` 限制参考加速和参考减速。
-
-初速 10 m/s 时，按照当前离散模型，参考减速度为 2.5 m/s² 需要约 20.5 m 才能停车，而 22 m 中心距离对应的实际车身净距只有约 16.87 m。
-
-因此，即使规划器已经意识到需要停车，生成的参考轨迹也可能在制动完成前进入障碍物区域。
-
-我建议将参考加速度和参考减速度独立设计。
-
----
-
-## 七、我现在更推荐的下一步实验路径
-
-结合这次实验，我会重新调整研究顺序。
-
-### 第一阶段：只研究 Reference Planning
-
-冻结全部神经网络，暂时保持现有 MPC-CBF 结构不变。
-
-按顺序研究：
-
-1. 同向车辆的动态跟车参考。
-2. 合流车辆的提前减速参考。
-3. 横穿车辆的冲突时间窗口判断。
-4. 独立的参考加速度和参考减速度。
-5. 冲突解除后的平滑速度恢复。
-
-这些都可以在现有 `transitor.py` 附近完成。
-
-### 第二阶段：重新研究 Slack 和预测时域
-
-在参考轨迹本身已经合理的基础上进行消融。
-
-| 实验 | Planning | Slack 线性系数 | T |
-|---|---|---:|---:|
-| A | 原始 | 10 | 15 |
-| B | 动态参考 | 10 | 15 |
-| C | 动态参考 | 30 | 15 |
-| D | 动态参考 | 10 | 25 |
-| E | 动态参考 | 30 | 25 |
-
-这样更容易判断究竟是规划器改善了效果，还是安全约束强度与预测时域改善了效果。
-
-### 第三阶段：恢复神经网络训练
-
-我现在反而更倾向于让网络学习规划器中的一些参数，例如：
+当单步模型收敛后，再考虑加入多步损失。
 
 \[
-\theta_{\mathrm{plan}}=
-[\tau,d_0,a_{\mathrm{ref}},b_{\mathrm{ref}}]
+\hat x_{t+j+1}
+=
+f_{\mathrm{dyn}}(\hat x_{t+j},u_{t+j})
 \]
 
-让网络根据交通状态决定：
+\[
+\mathcal L_{\mathrm{roll}}
+=
+\frac1H
+\sum_{j=1}^{H}
+\operatorname{SmoothL1}
+\left(
+W(\hat x_{t+j}-x_{t+j})
+\right)
+\]
 
-- 应当保持多大的跟车间距；
-- 应当何时开始减速；
-- 应当采用多大的参考减速度；
-- 应当何时恢复巡航。
+其中航向角误差需要进行 wrap，\(W\) 用于平衡不同物理量的尺度。
 
-这可能比让 Cost Network 单独学习如何通过调整跟踪权重来实现避障更直接。如果需要通过 MPC 反向传播训练这些参数，还需要将对应的参考生成过程实现为可微计算。
+最终
+
+\[
+\mathcal L=
+\mathcal L_{\mathrm{one}}
++\lambda\mathcal L_{\mathrm{roll}}
+\]
+
+建议从 \(H=5,\lambda=0.1\) 开始尝试，学习率降低到 \(3\times10^{-4}\)。
+
+不过，如果单步训练得到的多步递推精度已经足够好，可以直接跳过第二阶段。
+
+**第一版暂时不建议加入 Barrier Loss、Tracking Loss 或直接针对最低余量的 Loss。** 先让动力学网络尽可能准确地描述物理运动，保持各个网络的职责独立。
+
+# 7. 数据集划分与验收标准
+
+尽管你只研究这 10 个场景，我仍然建议第一版按照场景划分。
+
+| 数据集 | Seed |
+|---|---|
+| Training | 201–207 |
+| Validation | 208 |
+| Testing | 209–210 |
+
+不要随机打乱所有状态转移后直接划分数据集，否则相邻状态极其相似，容易得到过于乐观的验证结果。
+
+最终确定模型结构之后，可以进行十折交叉验证，再使用全部十个场景的数据训练最终部署模型。
+
+## 建议验收标准
+
+以下是结合上次实验结果给出的初步目标，并非硬性理论要求。
+
+| 指标 | 第一版目标 |
+|---|---:|
+| 单步位置 MAE | < 0.01 m |
+| 单步航向 MAE | < 0.2° |
+| 单步速度 MAE | < 0.05 m/s |
+| 5 步位置 MAE | < 0.05 m |
+| 15 步位置 MAE | < 0.15 m |
+| 15 步最低道路余量 MAE | < 0.10 m |
+| 大转角下一步道路余量 MAE | < 0.03 m |
+
+另外，必须单独统计以下工况。
+
+- \(|\delta|>20^\circ\)
+- \(|\delta_t-\delta_{t-1}|>10^\circ\)
+- 高速转弯
+- 紧急制动
+- 转向方向发生反转
+
+最后再使用少量相同初始状态、不同控制动作的分叉仿真，检查网络对控制输入扰动的响应是否准确。
+
+这对于未来接入 SQP 尤其重要。
 
 ---
 
-## 八、工作区交付
+# 8. 建议的实验目录
 
-全部修改均保存在独立工作区，原实验代码和日志未修改。
+可以新建一个独立实验，例如 `dyn-pretrain`。
 
-- [完整工作区](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan)
-- [规划器代码补丁](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/planner.patch)
-- [实验报告](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/REPORT.md)
-- [逐步实验数据](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/steps.csv)
-- [实验复现脚本](/workspace/DiffMPC-CBF-Demo/.codex/workspace/spe203_plan/reproduce.sh)
+```text
+dyn-pretrain/
+├── env/
+│   ├── config.py
+│   └── collector.py
+├── collect.py
+├── dataset.py
+├── dynamic.py
+├── trainer.py
+├── main.py
+├── evaluate.py
+└── config.py
+```
 
-六项规划器回归测试均已通过，补丁也通过了适用性检查。工作区默认使用联合规划、1.5 s 跟车时距，该参数是根据本次开发场景选择的，尚未完成大规模验证。
+其中 `dynamic.py` 最好直接按照后续 DiffMPC 使用的接口设计，避免预训练完成后重新编写一套动力学方程。
 
-**总结一下，我认为你这次提出的方向非常值得继续研究。**
+---
 
-之前我们一直在研究，当 Tracking 和 Safety 发生冲突时，如何让 Safety 获得更高的优先级。
+**我的最终建议是，你目前的方案完全可以开始实施。**
 
-而这次实验说明，还有一个更加直接的研究方向，就是让上层规划器生成本身具有避障意图的参考轨迹，让 Tracking 本身也推动控制器完成安全行为。
+第一版就做最简单的组合。
 
-这样一来，MPC 负责动力学约束下的参考跟踪，CBF 负责处理剩余的安全风险，两者之间的目标冲突就有机会显著降低。
+> IDM 混合扰动采样 + 七维车辆状态 + 惯性模型残差 + 16-48-48-6 MLP + 单步 SmoothL1Loss。
+
+暂时不需要引入 RNN、Transformer、复杂的轮胎动力学或者额外的安全性损失。此前实验已经证明这个规模的模型具有很强的拟合潜力。
+
+这一阶段最重要的是**数据覆盖范围、控制量映射一致性以及多步预测能力**。这三点做好之后，再考虑进一步增加模型复杂度。

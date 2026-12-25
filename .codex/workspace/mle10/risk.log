@@ -1,0 +1,28 @@
+base
+201 True ('>>>', '1O0_0_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 0.0 1.0 6.0 1.0 0.0
+202 False ('1O1_2_', '1O1_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 9.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+203 False ('1O2_2_', '1O2_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+204 False ('1O2_2_', '1O2_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+205 True ('1O2_1_', '1O2_2_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 9.0 2.0 2.0 2.0 2.0 4.0 1.0 0.001
+206 True ('>>>', '1O0_0_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 5.0 1.0 0.0 0.0 1.0 5.0 2.0 0.0001
+207 False ('1O2_2_', '1O2_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+208 True ('1O3_1_', '1O0_0_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 7.0 7.0 6.0 7.0 7.0 2.0 1.0 1.482
+209 False ('1O0_2_', '1O0_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+210 False ('1O0_2_', '1O0_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+Valid steps and weighted road loss sum
+out True 441 8 1.4831100146808767
+out False 1292 6 0.04776823281387234
+slow
+201 False ('1O0_2_', '1O0_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+202 False ('1O1_2_', '1O1_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 9.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+203 False ('1O2_1_', '1O2_2_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 3.0 4.0 2.0 0.0 0.0
+204 False ('1O2_2_', '1O2_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 9.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0
+205 False ('1O2_2_', '1O2_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 10.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+206 False ('1O1_2_', '1O1_3_', 1) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 9.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+207 False ('1O2_2_', '1O2_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 5.0 0.0 0.0 3.0 3.0 2.0 0.0 0.0
+208 False ('1O0_2_', '1O0_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+209 False ('1O0_2_', '1O0_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+210 False ('1O0_2_', '1O0_3_', 0) n, negative h, negative future h, 20cm, 30cm, missed, crossed, penalty 2.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+Valid steps and weighted road loss sum
+out True 0 0 0
+out False 2355 3 0.0002238474908381838

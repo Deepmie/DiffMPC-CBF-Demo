@@ -1,0 +1,52 @@
+test 96 common 86 [('initial', 89), ('joint', 87), ('split', 88), ('masked', 89), ('guarded', 89)]
+all initial 86 track,road risk,veh risk,min road,min veh,min veh median,violations [1.6431240e+00 0.0000000e+00 1.2081000e-02 1.4861710e+00 1.9055117e+01
+ 2.0478790e+00 0.0000000e+00 0.0000000e+00]
+all joint 86 track,road risk,veh risk,min road,min veh,min veh median,violations [1.7224480e+00 0.0000000e+00 1.1988000e-02 1.4848080e+00 1.9058078e+01
+ 2.1244130e+00 0.0000000e+00 0.0000000e+00]
+all split 86 track,road risk,veh risk,min road,min veh,min veh median,violations [1.6119180e+00 0.0000000e+00 1.2016000e-02 1.4846650e+00 1.9051484e+01
+ 2.0784370e+00 0.0000000e+00 0.0000000e+00]
+all masked 86 track,road risk,veh risk,min road,min veh,min veh median,violations [1.7214720e+00 0.0000000e+00 1.1986000e-02 1.4840290e+00 1.9060048e+01
+ 2.1278740e+00 0.0000000e+00 0.0000000e+00]
+all guarded 86 track,road risk,veh risk,min road,min veh,min veh median,violations [1.6119860e+00 0.0000000e+00 1.2016000e-02 1.4846510e+00 1.9051489e+01
+ 2.0784950e+00 0.0000000e+00 0.0000000e+00]
+ref_warning initial 26 track,road risk,veh risk,min road,min veh,min veh median,violations [3.071579 0.       0.039961 2.606736 0.574779 0.302844 0.       0.      ]
+ref_warning joint 26 track,road risk,veh risk,min road,min veh,min veh median,violations [3.374022 0.       0.039652 2.600725 0.607394 0.309775 0.       0.      ]
+ref_warning split 26 track,road risk,veh risk,min road,min veh,min veh median,violations [3.008199 0.       0.039744 2.601406 0.57457  0.306839 0.       0.      ]
+ref_warning masked 26 track,road risk,veh risk,min road,min veh,min veh median,violations [3.377977 0.       0.039646 2.600877 0.607655 0.309812 0.       0.      ]
+ref_warning guarded 26 track,road risk,veh risk,min road,min veh,min veh median,violations [3.008371 0.       0.039747 2.601403 0.574587 0.306834 0.       0.      ]
+conflict 53 common 50 [('initial', 52), ('joint', 51), ('split', 52), ('masked', 52), ('guarded', 52)]
+all initial 50 track,road risk,veh risk,min road,min veh,min veh median,violations [4.819535e+00 3.940000e-04 1.389400e-01 1.910085e+00 1.699000e-01
+ 1.120760e-01 0.000000e+00 0.000000e+00]
+all joint 50 track,road risk,veh risk,min road,min veh,min veh median,violations [4.753841e+00 4.270000e-04 1.400860e-01 1.908398e+00 1.681770e-01
+ 1.116710e-01 0.000000e+00 0.000000e+00]
+all split 50 track,road risk,veh risk,min road,min veh,min veh median,violations [4.792418e+00 4.110000e-04 1.392730e-01 1.909038e+00 1.694720e-01
+ 1.125250e-01 0.000000e+00 0.000000e+00]
+all masked 50 track,road risk,veh risk,min road,min veh,min veh median,violations [4.765198e+00 4.170000e-04 1.398470e-01 1.908699e+00 1.685510e-01
+ 1.108220e-01 0.000000e+00 0.000000e+00]
+all guarded 50 track,road risk,veh risk,min road,min veh,min veh median,violations [4.792908e+00 4.110000e-04 1.392660e-01 1.909054e+00 1.694960e-01
+ 1.125250e-01 0.000000e+00 0.000000e+00]
+body initial 14 track,road risk,veh risk,min road,min veh,min veh median,violations [1.3459424e+01 1.4010000e-03 9.1867000e-02 4.0094000e-01 2.1206800e-01
+ 2.1227200e-01 0.0000000e+00 0.0000000e+00]
+body joint 14 track,road risk,veh risk,min road,min veh,min veh median,violations [1.3285361e+01 1.5170000e-03 9.5037000e-02 3.9919300e-01 2.0606100e-01
+ 2.0255000e-01 0.0000000e+00 0.0000000e+00]
+body split 14 track,road risk,veh risk,min road,min veh,min veh median,violations [1.3391335e+01 1.4620000e-03 9.3121000e-02 4.0008600e-01 2.0972300e-01
+ 2.0671000e-01 0.0000000e+00 0.0000000e+00]
+body masked 14 track,road risk,veh risk,min road,min veh,min veh median,violations [1.3318872e+01 1.4850000e-03 9.4389000e-02 3.9961700e-01 2.0721100e-01
+ 2.0567000e-01 0.0000000e+00 0.0000000e+00]
+body guarded 14 track,road risk,veh risk,min road,min veh,min veh median,violations [1.3392553e+01 1.4610000e-03 9.3097000e-02 4.0011800e-01 2.0976300e-01
+ 2.0677300e-01 0.0000000e+00 0.0000000e+00]
+ellipse initial 36 track,road risk,veh risk,min road,min veh,min veh median,violations [1.459578e+00 2.000000e-06 1.572470e-01 2.496975e+00 1.535010e-01
+ 6.789700e-02 0.000000e+00 0.000000e+00]
+ellipse joint 36 track,road risk,veh risk,min road,min veh,min veh median,violations [1.436027e+00 2.000000e-06 1.576060e-01 2.495312e+00 1.534440e-01
+ 6.708100e-02 0.000000e+00 0.000000e+00]
+ellipse split 36 track,road risk,veh risk,min road,min veh,min veh median,violations [1.448395e+00 3.000000e-06 1.572210e-01 2.495852e+00 1.538190e-01
+ 6.830500e-02 0.000000e+00 0.000000e+00]
+ellipse masked 36 track,road risk,veh risk,min road,min veh,min veh median,violations [1.438769e+00 2.000000e-06 1.575250e-01 2.495564e+00 1.535170e-01
+ 6.738700e-02 0.000000e+00 0.000000e+00]
+ellipse guarded 36 track,road risk,veh risk,min road,min veh,min veh median,violations [1.448601e+00 3.000000e-06 1.572210e-01 2.495862e+00 1.538370e-01
+ 6.830500e-02 0.000000e+00 0.000000e+00]
+initial 117 out [206, 208] crash [] SQP 85
+joint 117 out [206, 208] crash [] SQP 93
+split 117 out [206, 208] crash [] SQP 87
+masked 117 out [206, 208] crash [] SQP 93
+guarded 117 out [206, 208] crash [] SQP 87

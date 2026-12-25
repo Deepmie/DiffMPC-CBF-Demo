@@ -1,0 +1,11 @@
+initial 96 ok 85 means tensor([ 1.5427,  1.0188, 20.5822,  0.1299,  0.0244,  0.3077, -0.0822,  9.4557,
+         9.9558], device='cuda:0', dtype=torch.float64)
+best 96 ok 95 means tensor([ 1.0312e+00,  9.9033e-01,  2.2751e+01,  1.6220e-01,  2.2389e-02,
+         6.5754e-01, -1.1199e-01,  9.3139e+00,  9.9894e+00], device='cuda:0',
+       dtype=torch.float64)
+vh 96 ok 93 means tensor([ 1.2112,  0.9951, 22.8493,  0.1210,  0.0235,  0.4548, -0.0989,  9.3226,
+         9.9641], device='cuda:0', dtype=torch.float64)
+cost 96 ok 86 means tensor([ 1.4587,  1.0399, 20.3496,  0.1284,  0.0242,  0.3577, -0.0868,  9.4489,
+         9.9691], device='cuda:0', dtype=torch.float64)
+rd 96 ok 85 means tensor([ 1.3746,  1.0330, 19.7863,  0.1284,  0.0241,  0.4322, -0.0826,  9.4642,
+         9.9845], device='cuda:0', dtype=torch.float64)

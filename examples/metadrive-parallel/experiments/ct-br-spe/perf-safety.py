@@ -132,6 +132,7 @@ def main(seed: int = 42):
     vref: float = 10.0
     aref: float = 2.5
     eps: float  = 1e-3
+    road_margin: float = 0.15
     delta_t: float = 5 * 0.02
     loss_weight = [1.0, 0.5, 0.5]
 
@@ -148,7 +149,7 @@ def main(seed: int = 42):
     
     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
     dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, device, dtype)
+    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
     umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
     umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
     
@@ -193,7 +194,7 @@ def main(seed: int = 42):
     env.reset_async([env_seed])
     ids, obses, _, _, _, info = env.recv_step()
 
-    for k in tqdm(range(500)):
+    for k in tqdm(range(200)):
         env.get_transitor_data_async()
         prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = env.recv_transitor()
         prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = np2ts(prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks, device=device, dtype=dtype)

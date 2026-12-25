@@ -159,14 +159,14 @@ class MetaDriveDynamic(Dynamic):
         return wt.unsqueeze(-1) * direct.unsqueeze(-1) * direct.unsqueeze(-2)
 
 
-    def _get_hidden(self, x: Tensor, params: Dict) -> Tensor:
+    def _get_hidden(self, tau: Tensor, params: Dict) -> Tensor:
         '''
         Arguments:
-            - x[b, T, nx]: init state
+            - x[b, T, ntau]: init state
             - params: some parameters of dynamic equation
         '''
         # NOTE: tau -> x, drop `u`
-        res: Tensor = self.res_net(x) # (b, T, nx)
+        res: Tensor = self.res_net(tau) # (b, T, nx)
         return res
         
 

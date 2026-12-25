@@ -1,0 +1,5 @@
+[16:23:29] Start to Training! 😄
+[16:23:32] {'epoch': 0, 'episode_len': 4.0, 'safe_arrive': 0.0, 'crash': 0.0, 'out': 0.0, 'completion': 0.02928967899080411, 'sqp_sr': 1.0}, converged per scenario: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+[16:23:32] Train 0, policy: 0.363333, track: 0.363333, veh: 0.000000, road: 0.000000
+[16:23:34] {'epoch': 1, 'episode_len': 4.0, 'safe_arrive': 0.0, 'crash': 0.0, 'out': 0.0, 'completion': 0.029289762655552533, 'sqp_sr': 1.0}, converged per scenario: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+[16:23:34] Train 1, policy: 0.362003, track: 0.362003, veh: 0.000000, road: 0.000000

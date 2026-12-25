@@ -1,0 +1,6 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+train 3264 large 534 brake 826
+val 226 large 41 brake 9
+test 425 large 48 brake 39
+original recipe on new data {1: {'n': 425, 'position_m': 0.002959092515582601, 'p95_m': 0.008338741297503588, 'yaw_deg': 0.052618590553102716, 'speed_mae': 0.026671116340281457, 'large_angle_m': 0.004218819900979601}, 5: {'n': 401, 'position_m': 0.05951311367025384, 'p95_m': 0.20080143835051695, 'yaw_deg': 0.8543058729378205, 'speed_mae': 0.10431885050241811}, 15: {'n': 341, 'position_m': 0.3943391600685718, 'p95_m': 1.1293861816752806, 'yaw_deg': 2.442833423341454, 'speed_mae': 0.2317437284954939}}

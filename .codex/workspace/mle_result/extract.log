@@ -1,0 +1,13 @@
+spe203+10 [('completion', 79), ('crash', 79), ('episode_len', 79), ('policy', 79), ('road', 79), ('track', 79), ('veh', 79), ('out', 79), ('rd_mean', 79), ('veh_mean', 79), ('safe_arrive', 79), ('sqp_sr', 79)]
+exp [('completion', 200), ('crash', 200), ('episode_len', 200), ('policy', 200), ('out', 200), ('safe_arrive', 200), ('sqp_sr', 200)]
+initial.pt 0 1.6400347395136388 {'epoch': 0, 'episode_len': 197.9, 'safe_arrive': 0.8, 'crash': 0.0, 'out': 0.2, 'completion': 0.8639633068898289, 'sqp_sr': 0.9154896140098572}
+['_cost._ctx_net._base', '_cost._ctx_net._net.0.weight', '_cost._ctx_net._net.0.bias', '_cost._ctx_net._net.2.weight', '_cost._ctx_net._net.2.bias', '_dynamic.res_net._net.0.weight', '_dynamic.res_net._net.0.bias', '_dynamic.res_net._net.2.weight', '_dynamic.res_net._net.2.bias', '_barrier.vhgm_net._net.0.weight', '_barrier.vhgm_net._net.0.bias', '_barrier.vhgm_net._net.2.weight', '_barrier.vhgm_net._net.2.bias', '_barrier.rdgm_net._net.0.weight', '_barrier.rdgm_net._net.0.bias', '_barrier.rdgm_net._net.2.weight', '_barrier.rdgm_net._net.2.bias']
+best_training.pt 68 0.5974135221426671 {'epoch': 68, 'episode_len': 172.1999969482422, 'safe_arrive': 0.5, 'crash': 0.0, 'out': 0.5, 'completion': 0.7526152648143241, 'sqp_sr': 0.9459196925163269}
+epoch_19.pt 19 1.2253156705184967 {'epoch': 19, 'episode_len': 179.10000610351562, 'safe_arrive': 0.7, 'crash': 0.0, 'out': 0.3, 'completion': 0.817101363212957, 'sqp_sr': 0.9330798983573914}
+epoch_29.pt 29 1.1444558429413336 {'epoch': 29, 'episode_len': 174.60000610351562, 'safe_arrive': 0.6, 'crash': 0.0, 'out': 0.4, 'completion': 0.7875146578116812, 'sqp_sr': 0.9345508813858032}
+epoch_39.pt 39 1.268917538785278 {'epoch': 39, 'episode_len': 160.60000610351562, 'safe_arrive': 0.4, 'crash': 0.0, 'out': 0.6, 'completion': 0.6860832876315844, 'sqp_sr': 0.9471420645713806}
+epoch_49.pt 49 0.9952476520071171 {'epoch': 49, 'episode_len': 170.1999969482422, 'safe_arrive': 0.5, 'crash': 0.0, 'out': 0.5, 'completion': 0.7739311198690441, 'sqp_sr': 0.9389036297798157}
+epoch_59.pt 59 0.9140769837295238 {'epoch': 59, 'episode_len': 174.40000915527344, 'safe_arrive': 0.5, 'crash': 0.0, 'out': 0.5, 'completion': 0.7574813388318561, 'sqp_sr': 0.9566518664360046}
+epoch_69.pt 69 0.7296396876245997 {'epoch': 69, 'episode_len': 174.5, 'safe_arrive': 0.4, 'crash': 0.1, 'out': 0.5, 'completion': 0.7660617627701763, 'sqp_sr': 0.9552613496780396}
+epoch_9.pt 9 1.8718143636484554 {'epoch': 9, 'episode_len': 169.90000915527344, 'safe_arrive': 0.6, 'crash': 0.0, 'out': 0.4, 'completion': 0.7475852670002769, 'sqp_sr': 0.9311708807945251}
+latest.pt 77 None None

@@ -137,8 +137,7 @@ class EnvTransitor:
             mask: ndarray,
             vid: ndarray,
         ) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
-        self._traffic = list(self._env.engine.traffic_manager.traffic_vehicles)
-        self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self._ego.position)))
+        self._traffic = self._scene_traffic()
         chosen = self._traffic[:self._nobs]
 
         # default value far from ego
@@ -176,6 +175,12 @@ class EnvTransitor:
     # after reset, before other methods.
     def init_object(self):
         self._ego: BaseVehicle = self._env.agent
-        self._traffic: List[BaseVehicle] = list(self._env.engine.traffic_manager.traffic_vehicles)
+        self._traffic: List[BaseVehicle] = self._scene_traffic()
         self._navi: NodeNetworkNavigation = self._ego.navigation
         self._network: NodeRoadNetwork = self._navi.map.road_network
+
+    def _scene_traffic(self) -> List[BaseVehicle]:
+        ego = self._env.agent
+        vehicles = [v for v in self._env.engine.traffic_manager.vehicles if v is not ego]
+        vehicles.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(ego.position)))
+        return vehicles

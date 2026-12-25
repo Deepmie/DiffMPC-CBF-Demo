@@ -13,8 +13,9 @@ def env_worker(
         config: Dict,
         T: int,
         delta_t: float,
-        vref: float,
+        vrefv: float,
         nobs: int,
+        arefv: float,
         seed: int,
     ):
     from metadrive import MetaDriveEnv
@@ -25,7 +26,7 @@ def env_worker(
 
     try:
         env = MetaDriveEnv(config)
-        transitor = EnvTransitor(env, T, delta_t, vref, nobs)
+        transitor = EnvTransitor(env, T, delta_t, vrefv, nobs, arefv)
         
         while True:
             cmd, data = conn.recv() # parent --> child
@@ -34,7 +35,7 @@ def env_worker(
                 # full reconstruct env
                 if env is not None: env.close()
                 env = MetaDriveEnv(config)
-                transitor = EnvTransitor(env, T, delta_t, vref, nobs)
+                transitor = EnvTransitor(env, T, delta_t, vrefv, nobs, arefv)
                 obs, info = env.reset(seed=seed)
                 buffers['_obses'][rank] = obs
                 buffers['_rewards'][rank] = 0.0
@@ -69,6 +70,7 @@ def env_worker(
                 psiref  = buffers['_psirefs'][rank]
                 nleft   = buffers['_nlefts'][rank]
                 nright  = buffers['_nrights'][rank]
+                vref    = buffers['_vrefs'][rank]
                 pos     = buffers['_poses'][rank]
                 heading = buffers['_headings'][rank]
                 length  = buffers['_lengths'][rank]
@@ -76,7 +78,7 @@ def env_worker(
                 mask    = buffers['_masks'][rank]
                 vid     = buffers['_vids'][rank]
                 
-                pref, psiref, nleft, nright = transitor._path_planning(pref, psiref, nleft, nright)
+                pref, psiref, nleft, nright, vref = transitor._path_planning(pref, psiref, nleft, nright, vref)
                 pos, heading, length, width, mask = transitor._predict_traffic_info(pos, heading, length, width, mask, vid)
                 result = 'ready'
 

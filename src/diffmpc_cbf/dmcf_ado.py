@@ -24,7 +24,7 @@ class DmcfAdo(nn.Module):
         umin: Tensor, # (nu, )
         umax: Tensor,
         metric_weight: List[float] = [10.0, 5.0],
-        slack_weight: List[float] = [float('inf'), float('inf')],
+        slack_weight: List[float] = [1e3, 1e3],
         min_iter_nums: int = 2,
         max_iter_nums: int = 80,
         max_reg_nums: int = 8,

@@ -196,9 +196,9 @@ class MetaDriveBarrier(Barrier):
             W: float,
             eps: float,
             delta_t: float,
+            road_margin: float,
             device: torch.device,
             dtype: torch.dtype,
-            road_margin: Optional[float] = None,
         ):
         '''
         Extra Arguments:
@@ -212,7 +212,7 @@ class MetaDriveBarrier(Barrier):
         self._W = W
         self._eps = eps
         self._delta_t = delta_t
-        self._road_margin = PGDrivableAreaProperty.LANE_LINE_WIDTH / 4.0 if road_margin is None else road_margin
+        self._road_margin = road_margin
         # self.dlt_net = DeltaNetwork(4).to(device, dtype)
         self.vhgm_net  = GammaNetwork(11, self._m).to(device, dtype)
         self.rdgm_net  = GammaNetwork(7, self._m).to(device, dtype)

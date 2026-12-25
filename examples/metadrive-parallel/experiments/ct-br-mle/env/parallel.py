@@ -19,6 +19,7 @@ class ParallelEnv:
         delta_t: float, # time step
         vref: float,
         nobs: int,
+        aref: float,
         seeds: List[int],
     ):
         self._num = num
@@ -27,6 +28,7 @@ class ParallelEnv:
         self._delta_t = delta_t
         self._vref = vref
         self._nobs = nobs
+        self._aref = aref
         self._processes: List[SpawnProcess] = list()
         self._conns: List[Connection] = list()
         self._shms: List[SharedMemory] = list()
@@ -52,6 +54,7 @@ class ParallelEnv:
                     delta_t,
                     vref,
                     nobs,
+                    aref,
                     seeds[rank],
                 ),
             )
@@ -176,7 +179,7 @@ class ParallelEnv:
             del self._pending[i]
 
         env_ids.sort()
-        return self._prefs.copy()[env_ids], self._psirefs.copy()[env_ids], self._nlefts.copy()[env_ids], self._nrights.copy()[env_ids], \
+        return self._prefs.copy()[env_ids], self._psirefs.copy()[env_ids], self._nlefts.copy()[env_ids], self._nrights.copy()[env_ids], self._vrefs.copy()[env_ids], \
         self._poses.copy()[env_ids], self._headings.copy()[env_ids], self._lengths.copy()[env_ids], self._widths.copy()[env_ids], self._masks.copy()[env_ids]
 
     def recv_egostate(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:        
@@ -229,7 +232,7 @@ class ParallelEnv:
 
     def recv_render(self, timeout: Optional[float] = None) -> Optional[List[ndarray]]:
         env_ids: List[int] = list()
-        frames: List[ndarray] = list()
+        pairs: List[Tuple[int, ndarray]] = list()
         waiting: Set[Connection] = {self._conns[i] for i in self._pending.keys() if self._pending[i] == 'render'}
         ready_conns: List[Connection] = list()
 
@@ -244,9 +247,12 @@ class ParallelEnv:
             status, frame = conn.recv()
             if status == 'error': raise RuntimeError(f'[rank{i}] {frame}')
             
-            frames.append(frame)
-            env_ids.append(i)
+            pairs.append((i, frame))
             del self._pending[i]
+
+        pairs.sort(key=lambda x: x[0])
+        env_ids = [i for i, _ in pairs]
+        frames = [frame for _, frame in pairs]
         return frames
     
     def close(self, timeout: int=5):
@@ -313,6 +319,7 @@ class ParallelEnv:
         self._psirefs: ndarray
         self._nlefts: ndarray
         self._nrights: ndarray
+        self._vrefs: ndarray
         # predict traffic info
         self._poses: ndarray
         self._headings: ndarray
@@ -338,6 +345,7 @@ class ParallelEnv:
             '_psirefs':     ((self._num, self._T+1, 1), np.float32),
             '_nlefts':      ((self._num, self._T+1, 1), np.float32),
             '_nrights':     ((self._num, self._T+1, 1), np.float32),
+            '_vrefs':       ((self._num, self._T+1, 1), np.float32),
 
             # predict traffic info
             '_poses':        ((self._num, self._T+1, self._nobs, 2), np.float32),

@@ -1,0 +1,19 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Traceback (most recent call last):
+  File "/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_check/tmpycdl4zmi/test_batch.py", line 69, in <module>
+    if __name__=='__main__':test()
+                            ^^^^^^
+  File "/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_check/tmpycdl4zmi/test_batch.py", line 58, in test
+    try:tr.train()
+        ^^^^^^^^^^
+  File "/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_check/tmpycdl4zmi/mle/trainer.py", line 174, in train
+    valid_ts[k, vids]   = valid.clone()
+    ~~~~~~~~^^^^^^^^^
+RuntimeError: shape mismatch: value tensor of shape [10] cannot be broadcast to indexing result of shape [9]
+Traceback (most recent call last):
+  File "/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_check/live.py", line 11, in <module>
+    subprocess.run([sys.executable,'test_batch.py'],cwd=path,check=True)
+  File "/workspace/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/DiffMPC-CBF-Demo/.venv/bin/python', 'test_batch.py']' returned non-zero exit status 1.

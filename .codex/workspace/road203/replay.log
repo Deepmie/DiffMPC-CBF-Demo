@@ -1,0 +1,330 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+122 [ 96.55762482 -19.3237381   -0.1022289    8.98910555] ('1O0_1_', '1O1_0_', 2) (np.float64(85.69385077173243), np.float64(2.648321584085206)) 25.835048675537102 3.5 1.0471975511965976 -2.0943951023931966 -1.047197551196599 vehicle 4.515 1.852
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fad00> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9533048272132874 LPoint3f(96.88441, -18.700492, 0.5468778) LPoint3f(96.89141, -18.717788, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb000> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9533048272132874 LPoint3f(96.88441, -18.700492, 0.5468778) LPoint3f(96.89141, -18.717788, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb030> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9533048272132874 LPoint3f(96.88441, -18.700492, 0.5468778) LPoint3f(96.89141, -18.717788, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713faf10> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9533048272132874 LPoint3f(96.88441, -18.700492, 0.5468778) LPoint3f(96.89141, -18.717788, 1.5)
+123 [ 9.74556732e+01 -1.93046398e+01 -3.05986557e-02  8.94854629e+00] ('1O0_1_', '1O1_0_', 2) (np.float64(85.69385077173243), np.float64(2.648321584085206)) 25.835048675537102 3.5 1.0471975511965976 -2.0943951023931966 -1.047197551196599 vehicle 4.515 1.852
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb090> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9486575126647949 LPoint3f(95.37465, -19.418285, 0.551535) LPoint3f(95.381904, -19.435968, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fabb0> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9486575126647949 LPoint3f(95.37465, -19.418285, 0.551535) LPoint3f(95.381904, -19.435968, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb060> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9486575126647949 LPoint3f(95.37465, -19.418285, 0.551535) LPoint3f(95.381904, -19.435968, 1.5)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb000> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.9486575126647949 LPoint3f(95.37465, -19.418285, 0.551535) LPoint3f(95.381904, -19.435968, 1.5)
+124 [ 9.83445435e+01 -1.92134895e+01  4.60591047e-02  8.89767263e+00] ('1O0_1_', '1O1_0_', 2) (np.float64(85.69385077173243), np.float64(2.648321584085206)) 25.835048675537102 3.5 1.0471975511965976 -2.0943951023931966 -1.047197551196599 vehicle 4.515 1.852
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb000> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.3849887251853943 LPoint3f(96.726005, -18.370142, 0.5676765) LPoint3f(96.8914, -18.717788, 0.5676765)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fb030> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.3849887251853943 LPoint3f(96.726005, -18.370142, 0.5676765) LPoint3f(96.8914, -18.717788, 0.5676765)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fad00> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.3849887251853943 LPoint3f(96.726005, -18.370142, 0.5676765) LPoint3f(96.8914, -18.717788, 0.5676765)
+T:q(pos 96.0337 -19.0844 0.5 hpr 25.4438 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713fabb0> LVecBase3f(0.9320298, 0.0375, 1)
+VEHICLE ROAD_LINE_BROKEN_SINGLE_WHITE -0.3849887251853943 LPoint3f(96.726005, -18.370142, 0.5676765) LPoint3f(96.8914, -18.717788, 0.5676765)
+125 [ 99.2170639  -19.05066872   0.12620334   8.80719336] ('1O0_1_', '1O1_0_', 2) (np.float64(85.69385077173243), np.float64(2.648321584085206)) 25.835048675537102 3.5 1.0471975511965976 -2.0943951023931966 -1.047197551196599 vehicle 4.515 1.852
+126 [100.06378937 -18.81881142   0.20849475   8.68309702] ('1O0_1_', '1O1_0_', 2) (np.float64(85.69385077173243), np.float64(2.648321584085206)) 25.835048675537102 3.5 1.0471975511965976 -2.0943951023931966 -1.047197551196599 vehicle 4.515 1.852
+T:q(pos 101.238 -20.1166 0.5 hpr 32.6959 0 0)
+ <panda3d.bullet.BulletBoxShape object at 0x7f9d713faf10> LVecBase3f(2.0815746, 0.0375, 1)
+VEHICLE ROAD_LINE_SOLID_SINGLE_WHITE -0.011350284330546856 LPoint3f(102.64872, -19.180076, 1.4997618) LPoint3f(102.64259, -19.170526, 1.5)
+{'start': 127, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 100.06378936767578, 'y': -18.818811416625977, 'psi': 0.20849475384261407, 'v': 8.683097024341963}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 126, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 100.06275939941406, 'y': -18.81981658935547, 'psi': 0.20795266740272833, 'v': 8.629456967141598}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 126, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': True, 'crash': False, 'x': 100.0460433959961, 'y': -18.827190399169922, 'psi': 0.207449596272812, 'v': 7.9417188785540125}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 125, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 100.05374145507812, 'y': -18.827035903930664, 'psi': 0.2041302322901375, 'v': 8.538171068789671}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 125, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 99.95844268798828, 'y': -18.863332748413086, 'psi': 0.20744813153421315, 'v': 7.183660617233501}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 124, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 100.0279312133789, 'y': -18.843515396118164, 'psi': 0.1966641933321549, 'v': 8.407152530496838}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 124, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 99.78206634521484, 'y': -18.914379119873047, 'psi': 0.21061156743506348, 'v': 6.335335247224975}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 123, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.98234558105469, 'y': -18.868654251098633, 'psi': 0.18815326312047986, 'v': 8.253815222901286}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 123, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 99.51472473144531, 'y': -18.965335845947266, 'psi': 0.21481856300906177, 'v': 5.497931688374587}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 122, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.98234558105469, 'y': -18.868654251098633, 'psi': 0.18815326312047986, 'v': 8.253815222901286}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 122, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 99.21540832519531, 'y': -18.982629776000977, 'psi': 0.23138302551519097, 'v': 4.80429917302301}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 121, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.98234558105469, 'y': -18.868654251098633, 'psi': 0.18815326312047986, 'v': 8.253815222901286}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 121, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 98.86398315429688, 'y': -18.986783981323242, 'psi': 0.24654466791712082, 'v': 4.105403643538472}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 120, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.98234558105469, 'y': -18.868654251098633, 'psi': 0.18815326312047986, 'v': 8.253815222901286}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 120, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 98.46060943603516, 'y': -18.974796295166016, 'psi': 0.2595343692920373, 'v': 3.3727035192412655}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 119, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.95501708984375, 'y': -18.884052276611328, 'psi': 0.18530567812491228, 'v': 8.216152297070717}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 119, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 97.96380615234375, 'y': -18.95492935180664, 'psi': 0.2648525688308707, 'v': 2.518231621795063}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 118, 'steer': 1, 'throttle': None, 'k': 126, 'white': True, 'crash': False, 'x': 99.8659439086914, 'y': -18.920555114746094, 'psi': 0.17921436292162873, 'v': 8.112233026433167}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 118, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 97.2982177734375, 'y': -18.934423446655273, 'psi': 0.2552638573260406, 'v': 1.51998447931917}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 117, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': False, 'x': 99.66820526123047, 'y': -18.964420318603516, 'psi': 0.17207615909383467, 'v': 7.91243180934166}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 117, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 96.3782730102539, 'y': -18.919652938842773, 'psi': 0.21095191942237523, 'v': 0.3653505897417286}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 116, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': False, 'x': 99.35271453857422, 'y': -18.977920532226562, 'psi': 0.1685261653607597, 'v': 7.6298760223120725}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 116, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 95.31110382080078, 'y': -18.888858795166016, 'psi': 0.11424335233583705, 'v': 0.12407559318026377}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 115, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': False, 'x': 98.9754409790039, 'y': -18.70755958557129, 'psi': 0.2005964838397114, 'v': 7.313853372240223}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 115, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 94.34465789794922, 'y': -18.67060089111328, 'psi': 0.038894801930334566, 'v': 0.10157618144251879}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 114, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': False, 'x': 98.63301849365234, 'y': -17.976579666137695, 'psi': 0.2862036639222545, 'v': 7.038409703962079}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 114, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 93.46006774902344, 'y': -18.221843719482422, 'psi': 0.02351491347707224, 'v': 0.059949378051859556}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 113, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': False, 'x': 98.19398498535156, 'y': -16.787141799926758, 'psi': 0.42214046070760425, 'v': 6.757471898856571}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 113, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 92.43850708007812, 'y': -17.584991455078125, 'psi': 0.04105196241329878, 'v': 0.011939345269425453}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 112, 'steer': 1, 'throttle': None, 'k': 126, 'white': False, 'crash': True, 'x': 97.59821319580078, 'y': -15.452645301818848, 'psi': 0.5267402404201569, 'v': 5.9716341143349645}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+{'start': 112, 'steer': 1, 'throttle': -1.0, 'k': 126, 'white': False, 'crash': False, 'x': 91.29031372070312, 'y': -16.949602127075195, 'psi': 0.06399376362378639, 'v': 0.01182388888782756}

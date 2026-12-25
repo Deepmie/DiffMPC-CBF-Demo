@@ -1,0 +1,16 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+only fix shapes and args track,vc,rd,policy,weighted safety % 9.9037267 0.0040368 0.0490922 9.9302912 0.2675099
+masked, per-scene, ceil top10% track,vc,rd,policy,weighted safety % 0.6537665 0.0266741 0.1618305 0.7480188 12.6002596
+invalid slots 3267 false road contribution to raw sum 0.8890983658388467
+201 81 81 0 0.0 0.0
+202 209 204 0 0.0 0.0
+203 253 247 0 0.0 0.0
+204 292 289 0 0.0 0.0
+205 226 225 3 0.00385341 0.002381
+206 76 71 0 0.0 0.0
+207 276 275 18 0.01066764 0.006592
+208 78 64 7 1.55675334 0.961965
+209 162 145 0 0.0 0.0
+210 154 132 4 0.04703083 0.029062
+padding, gradients, invalid-only, per-scene reduction OK

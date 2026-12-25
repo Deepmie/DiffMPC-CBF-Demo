@@ -1,0 +1,13 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+{'yaw_offset': 0, 'acc': 1.3817752703155708, 'steer': -0.26104067976940987, 'psi1_veh0': 3.7026426383169984, 'psi1_veh1': 31.016232282077198, 'psi1_veh2': 26.686674131046374, 'status': 'CONVERGED'}
+{'yaw_offset': 1e-08, 'acc': 1.3817752351896693, 'steer': -0.2610406944167268, 'psi1_veh0': 3.702642663487584, 'psi1_veh1': 31.01623243569557, 'psi1_veh2': 26.68667461625705, 'status': 'CONVERGED'}
+{'yaw_offset': -1e-08, 'acc': 1.3817753054417423, 'steer': -0.2610406651221203, 'psi1_veh0': 3.7026426131465264, 'psi1_veh1': 31.016232128458626, 'psi1_veh2': 26.68667364583513, 'status': 'CONVERGED'}
+{'yaw_offset': 1e-06, 'acc': 1.381771757706127, 'steer': -0.2610421444993665, 'psi1_veh0': 3.7026451553701456, 'psi1_veh1': 31.01624764513079, 'psi1_veh2': 26.6867226537006, 'status': 'CONVERGED'}
+{'yaw_offset': -1e-06, 'acc': 1.3817787829222798, 'steer': -0.2610392150401092, 'psi1_veh0': 3.702640121270356, 'psi1_veh1': 31.016216921412394, 'psi1_veh2': 26.68662561146604, 'status': 'CONVERGED'}
+{'yaw_offset': 0.0001, 'acc': 1.3814239947633113, 'steer': -0.26118715592712105, 'psi1_veh0': 3.70289437551002, 'psi1_veh1': 31.01778043026158, 'psi1_veh2': 26.691541634311534, 'status': 'CONVERGED'}
+{'yaw_offset': -0.0001, 'acc': 1.3821265163431404, 'steer': -0.26089420999546703, 'psi1_veh0': 3.702390965502829, 'psi1_veh1': 31.01470802277774, 'psi1_veh2': 26.6818373714531, 'status': 'CONVERGED'}
+{'yaw_offset': 0.001, 'acc': 1.3782611980267505, 'steer': -0.2625057311493993, 'psi1_veh0': 3.7051629195557183, 'psi1_veh1': 31.03280642623966, 'psi1_veh2': 26.736752113981936, 'status': 'CONVERGED'}
+{'yaw_offset': -0.001, 'acc': 1.385286391259059, 'steer': -0.2595762668951757, 'psi1_veh0': 3.7001287954988378, 'psi1_veh1': 31.002047057369907, 'psi1_veh2': 26.63967046236388, 'status': 'CONVERGED'}
+{'yaw_offset': 0.01, 'acc': 1.3465163450082733, 'steer': -0.2757227495581189, 'psi1_veh0': 3.728148659721775, 'psi1_veh1': 31.306642809764668, 'psi1_veh2': 27.344241151117643, 'status': 'CONVERGED'}
+{'yaw_offset': -0.01, 'acc': 1.4167446038641724, 'steer': -0.24642295502711992, 'psi1_veh0': 3.677782541328966, 'psi1_veh1': 30.96483266545414, 'psi1_veh2': 26.3357959519836, 'status': 'CONVERGED'}

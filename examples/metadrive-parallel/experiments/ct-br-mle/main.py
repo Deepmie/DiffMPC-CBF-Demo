@@ -35,11 +35,19 @@ def main(seed: int = 42):
     nobs: int = nb - 2
     T: int    = 15
     m: int    = 2
-    L: float  = 4.51
+    batch_size: int = 1
+    L_body = 4.515 
+    L_wb   = 2.46894
+    lr     = 1.4166
+    yaw_gain = 0.55
     W: float  = 1.852
     vref: float = 10.0
+    aref: float = 2.5
     eps: float  = 1e-3
     delta_t: float = 5 * 0.02
+    road_margin: float = 0.15
+    slack_weight = [1e3, 1e3]
+
     train_start_seed: int = 203
     num_scens: int = 10
     test_start_seed: int = train_start_seed
@@ -47,6 +55,7 @@ def main(seed: int = 42):
     batch_size: int = num_scens
     num_process: int = batch_size
     seeds: List[int] = [train_start_seed+i for i in range(num_scens)]
+    EXPNAME = f'spe{train_start_seed}+{num_scens}'
 
     env = ParallelEnv(
         num = num_process,
@@ -56,14 +65,15 @@ def main(seed: int = 42):
         delta_t = delta_t,
         vref = vref,
         nobs = nobs,
+        aref = aref,
         seeds = seeds,
     )
     
     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
-    dynamic = MetaDriveDynamic(nx, nu, T, L, delta_t, eps, device, dtype)
-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L, W, eps, device, dtype)
-    umin    = torch.tensor([-5.0, -pi/4], device=device, dtype=dtype)
-    umax    = torch.tensor([ 5.0,  pi/4], device=device, dtype=dtype)
+    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
+    umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+    umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
     
     # build MPC solver
     mpc = DmcfAdap(
@@ -81,6 +91,7 @@ def main(seed: int = 42):
         two_order_mode = 'heading',
         device         = device,
         dtype          = dtype,
+        slack_weight   = slack_weight,
     )
     
     # build Trainer
@@ -90,12 +101,13 @@ def main(seed: int = 42):
         delta_t = delta_t,
         N = 500,
         batch_size = batch_size,
-        num_epoch = 200,
+        num_epoch = 30,
         lr = 5e-4,
         loss_weight = [1.0, 0.5, 0.5],
         buffer_size = 48,
         dybuffer_size = 24,
         vref = vref,
+        aref = aref,
         gamma = 0.2,
         eval_nums = 500,
         train_start_seed = train_start_seed,
@@ -104,6 +116,7 @@ def main(seed: int = 42):
         num_scens_test = num_scens_test,
         dtype = dtype,
         device = device,
+        tensorboard_log_path = f'./log/ct-br-mle/{EXPNAME}',
     )
     try:
         trainer.train()

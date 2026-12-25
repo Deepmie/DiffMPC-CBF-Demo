@@ -73,7 +73,7 @@ class Dynamic(ABC, nn.Module):
         return super().to(device, dtype)
 
     @abstractmethod
-    def _get_hidden(self, x: Tensor, *args, **kwargs):
+    def _get_hidden(self, tau: Tensor, *args, **kwargs):
         ...
 
     def heading_curv(self, tau: Tensor, dveq: Tensor) -> Tensor:

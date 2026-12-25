@@ -1,0 +1,13 @@
+rect overlaps by future step, protected envelope [ 0  2  3  4  5  6  7  8  9 10 11 12 13 11 11] [21 22 24 25 26 27 29 30 33 35 36 37 35 36 35]
+total rectangle hits 14
+seed 201 overlap 0 hard 0 h0<0 on ref 0
+seed 202 overlap 0 hard 7 h0<0 on ref 0
+seed 203 overlap 0 hard 31 h0<0 on ref 16
+seed 204 overlap 0 hard 0 h0<0 on ref 0
+seed 205 overlap 0 hard 0 h0<0 on ref 0
+seed 206 overlap 0 hard 0 h0<0 on ref 0
+seed 207 overlap 14 hard 15 h0<0 on ref 2
+seed 208 overlap 0 hard 0 h0<0 on ref 0
+seed 209 overlap 0 hard 0 h0<0 on ref 0
+seed 210 overlap 0 hard 0 h0<0 on ref 0
+offset of ref at t=0 [0.05583545 0.71230751 1.61060864 1.86735075]

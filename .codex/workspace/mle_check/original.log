@@ -1,0 +1,7 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+Trainer.__init__() missing 1 required positional argument: 'aref'
+TypeError can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.
+RuntimeError The expanded size of the tensor (1) must match the existing size (3) at non-singleton dimension 2.  Target sizes: [10, 16, 1].  Tensor sizes: [10, 3]
+RuntimeError mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Int
+TypeError Trainer._get_risk_loss() missing 1 required positional argument: 'episode_lens'
