@@ -1,0 +1,103 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 777.3577270507812 107.35770416259766 False 40.0 0.02 5
+replayed 201 190
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 777.3577270507812 107.35770416259766 False 40.0 0.02 5
+replayed 201 81
+branch 201 1 15
+branch 201 8 15
+branch 201 9 15
+branch 201 15 15
+branch 201 20 15
+branch 201 22 15
+branch 201 28 15
+branch 201 31 15
+branch 201 36 15
+branch 201 39 15
+branch 201 44 15
+branch 201 47 15
+branch 201 51 15
+branch 201 53 15
+branch 201 59 15
+branch 201 63 15
+branch 201 68 15
+branch 201 72 15
+branch 201 75 15
+branch 201 80 1
+branch 201 0 15
+branch 201 2 15
+branch 201 3 15
+branch 201 4 15
+branch 201 5 15
+branch 201 6 15
+branch 201 7 15
+branch 201 10 15
+branch 201 11 15
+branch 201 12 15
+branch 201 13 15
+branch 201 14 15
+branch 201 16 15
+branch 201 17 15
+branch 201 18 15
+branch 201 19 15
+branch 201 21 15
+branch 201 23 15
+branch 201 24 15
+branch 201 25 15
+branch 201 26 15
+branch 201 27 15
+branch 201 29 15
+branch 201 30 15
+branch 201 32 15
+branch 201 33 15
+branch 201 34 15
+branch 201 35 15
+branch 201 37 15
+branch 201 38 15
+branch 201 40 15
+branch 201 41 15
+branch 201 42 15
+branch 201 43 15
+branch 201 45 15
+branch 201 46 15
+branch 201 48 15
+branch 201 49 15
+branch 201 50 15
+branch 201 52 15
+branch 201 54 15
+branch 201 55 15
+branch 201 56 15
+branch 201 57 15
+branch 201 58 15
+branch 201 60 15
+branch 201 61 15
+branch 201 62 15
+branch 201 64 15
+branch 201 65 15
+branch 201 66 15
+branch 201 67 15
+branch 201 69 15
+branch 201 70 15
+branch 201 71 15
+branch 201 73 15
+branch 201 74 15
+branch 201 76 5
+branch 201 77 4
+branch 201 78 3
+branch 201 79 2

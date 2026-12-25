@@ -1,0 +1,13 @@
+warm 253 unconverged 42 longest streak 12
+excluded steps with nonzero vehicle, road risk [3, 1]
+cold 76 unconverged 19 longest streak 18
+excluded steps with nonzero vehicle, road risk [15, 16]
+cold_scaled 77 unconverged 6 longest streak 5
+excluded steps with nonzero vehicle, road risk [0, 0]
+warm_scaled 124 unconverged 5 longest streak 2
+excluded steps with nonzero vehicle, road risk [3, 1]
+cold1 120 unconverged 13 longest streak 10
+excluded steps with nonzero vehicle, road risk [0, 2]
+warm_scaled_m30 123 unconverged 2 longest streak 1
+excluded steps with nonzero vehicle, road risk [0, 1]
+identical plans 253 253 True

@@ -1,0 +1,26 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 199, 'episode_len': 118, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.47099184824856216, 'sqp_sr': 0.9915254237288136} 0.8752517139848629
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+from102v5 0 0.02357642130732396
+from102v5 30 0.08036609018952412
+from102v5 60 0.21529067651287564
+from102v5 90 0.346521512950607
+from102v5 120 0.4587981588341227
+from102v5 150 0.5276080452594462
+end 171 169 0.597870399054591 False True False [['976e39b1-16b5-4d6b-8571-9df66001aea6', '0d3075fd-18ba-4841-a8ff-06ad874f8a28', -0.004556894302368164]]
+loss [0.1464772435060957, 0.3666546946511117, 0.003410810193328757] 0.5165427483505362

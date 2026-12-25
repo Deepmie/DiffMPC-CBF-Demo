@@ -1,0 +1,86 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 786.32373046875 116.32371520996094 False 40.0 0.02 5
+replayed 208 171
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 786.32373046875 116.32371520996094 False 40.0 0.02 5
+replayed 208 78
+branch 208 3 15
+branch 208 7 15
+branch 208 11 15
+branch 208 14 15
+branch 208 18 15
+branch 208 19 15
+branch 208 22 15
+branch 208 26 15
+branch 208 30 15
+branch 208 33 15
+branch 208 36 15
+branch 208 39 15
+branch 208 42 15
+branch 208 45 15
+branch 208 47 15
+branch 208 51 15
+branch 208 54 15
+branch 208 66 13
+branch 208 74 4
+branch 208 75 3
+branch 208 0 15
+branch 208 1 15
+branch 208 2 15
+branch 208 4 15
+branch 208 5 15
+branch 208 6 15
+branch 208 8 15
+branch 208 9 15
+branch 208 10 15
+branch 208 12 15
+branch 208 13 15
+branch 208 15 15
+branch 208 16 15
+branch 208 17 15
+branch 208 20 15
+branch 208 21 15
+branch 208 23 15
+branch 208 24 15
+branch 208 25 15
+branch 208 27 15
+branch 208 28 15
+branch 208 29 15
+branch 208 31 15
+branch 208 32 15
+branch 208 34 15
+branch 208 35 15
+branch 208 37 15
+branch 208 38 15
+branch 208 40 15
+branch 208 41 15
+branch 208 43 15
+branch 208 44 15
+branch 208 46 15
+branch 208 48 15
+branch 208 49 15
+branch 208 50 15
+branch 208 52 15
+branch 208 53 15
+branch 208 67 11
+branch 208 71 7
+branch 208 72 6
+branch 208 73 5
+branch 208 76 2
+branch 208 77 1

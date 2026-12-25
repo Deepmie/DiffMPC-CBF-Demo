@@ -1,0 +1,395 @@
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/pretrain_dynamic_v2.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/pretrain_dynamic_v2.py
+new file mode 100644
+--- /dev/null
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/pretrain_dynamic_v2.py
+@@ -0,0 +1,36 @@
++"""Run collection once, then train any number of offline models in fresh folders."""
++import argparse
++from pathlib import Path
++import torch
++from predy.collect import collect
++from predy.offline import train
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument('stage', choices=['collect', 'train', 'both'])
++    parser.add_argument('--data', type=Path, required=True)
++    parser.add_argument('--out', type=Path)
++    parser.add_argument('--modes', nargs='+', choices=['idm','noisy','random','mpc'],
++                        default=['idm','noisy','random'])
++    parser.add_argument('--seeds', type=int, nargs='+', choices=range(201,211), default=list(range(201,211)))
++    parser.add_argument('--repeats', type=int, default=1)
++    parser.add_argument('--steps', type=int, default=320)
++    parser.add_argument('--epochs', type=int, default=100)
++    parser.add_argument('--seed', type=int, default=42)
++    parser.add_argument('--device', default='cuda:0' if torch.cuda.is_available() else 'cpu')
++    a = parser.parse_args()
++    if min(a.repeats, a.steps, a.epochs) < 1:
++        parser.error('Steps, repeats and epochs must be positive')
++    if len(set(a.seeds)) != len(a.seeds) or len(set(a.modes)) != len(a.modes):
++        parser.error('Duplicate seed or mode')
++    if a.stage != 'collect' and (a.out is None or a.out.exists() or a.out == a.data):
++        parser.error('Choose a fresh --out directory separate from --data')
++    if a.stage != 'train':
++        collect(a.data,a.seeds,a.modes,a.repeats,a.steps,a.seed,a.device)
++    if a.stage != 'collect':
++        train(a.data,a.out,a.epochs,a.seed,a.device)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/collect.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/collect.py
+new file mode 100644
+--- /dev/null
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/collect.py
+@@ -0,0 +1,117 @@
++"""Collect contiguous MetaDrive transitions. An episode ends at reset or first contact."""
++from pathlib import Path
++import numpy as np
++from metadrive import MetaDriveEnv
++from metadrive.policy.idm_policy import IDMPolicy
++from env.config import get_config
++
++DT = 0.1
++LOW = np.array([-5., -np.deg2rad(40.)])
++HIGH = np.array([2.8, np.deg2rad(40.)])
++
++
++def state(car):
++    psi = car.heading_theta
++    vx, vy = car.velocity
++    return np.array([*car.position, psi, car.speed, -np.sin(psi)*vx + np.cos(psi)*vy,
++                     car.body.getAngularVelocity()[2], car.steering*np.deg2rad(car.max_steering)])
++
++
++def limits(car, physics_dt):
++    if car.enable_reverse:
++        raise ValueError('This dataset assumes forward driving with brake, not reverse.')
++    return (4*car.config['max_engine_force']/car.MASS,
++            4*car.config['max_brake_force']/(car.MASS*physics_dt),
++            np.deg2rad(car.max_steering))
++
++
++def to_action(u, factors):
++    engine, brake, angle = factors
++    a, delta = np.clip(u, LOW, HIGH)
++    return np.clip([delta/angle, a/(engine if a >= 0 else brake)], -1., 1.).astype(np.float32)
++
++
++def control(action, factors):
++    engine, brake, angle = factors
++    steer, throttle = np.clip(np.asarray(action, dtype=float), -1., 1.)
++    return np.array([throttle*(engine if throttle >= 0 else brake), steer*angle])
++
++
++def episode(env, seed, repeat, mode, steps, random_seed, sampler=None):
++    rng = np.random.default_rng(random_seed)
++    env.reset(seed=seed)
++    car = env.agent
++    physics_dt = env.config['physics_world_step_size']
++    if not np.isclose(physics_dt * env.config['decision_repeat'], DT):
++        raise ValueError('Expected 0.1 s control period.')
++    factors = limits(car, physics_dt)
++    policy = IDMPolicy(car, int(rng.integers(2**31)))
++    policy.NORMAL_SPEED = [36, 30, 42, 24][repeat % 4]
++    policy.reset()
++    if sampler is not None:
++        sampler.reset(env)
++    noise = np.zeros(2)
++    start = int(rng.integers(18, 49))
++    knots = np.arange(0, steps+5, 4)
++    targets = rng.uniform(LOW, HIGH, size=(len(knots), 2))
++    states, controls, actions, flags, status = [state(car)], [], [], [], []
++    try:
++        for step in range(steps):
++            u = np.clip(control(policy.act(), factors), LOW, HIGH)
++            code = -1
++            if mode == 'noisy' and step >= start:
++                noise = .85*noise + np.sqrt(1-.85**2)*rng.normal(size=2)*[1.5, np.deg2rad(10)]
++                u += noise
++            elif mode == 'random' and step >= start:
++                u = np.array([np.interp(step-start, knots, seq) for seq in targets.T])
++            elif mode == 'mpc':
++                proposal, code = sampler.act(states[-1])
++                # On nonconvergence, execute the IDM proposal and keep its actual label.
++                if proposal is not None:
++                    u = proposal
++            if not np.isfinite(u).all():
++                raise ValueError((seed, step, u))
++            action = to_action(u, factors)
++            _, _, term, trunc, info = env.step(action)
++            applied = np.array([car.steering, car.throttle_brake])
++            if not np.allclose(action, applied, atol=1e-6, rtol=0):
++                raise RuntimeError('External control overridden by environment policy.')
++            controls.append(control(applied, factors))
++            actions.append(applied)
++            states.append(state(car))
++            crash = bool(info['crash'])
++            flags.append([crash, info['out_of_road'], info['arrive_dest'], term, trunc])
++            status.append(code)
++            if term or trunc or crash:
++                break
++    finally:
++        policy.destroy()
++    return dict(seed=seed, repeat=repeat, mode=mode, random_seed=random_seed, dt=DT,
++                states=np.stack(states), controls=np.stack(controls), actions=np.stack(actions),
++                crash=np.array(flags, bool)[:, 0], out=np.array(flags, bool)[:, 1],
++                arrive=np.array(flags, bool)[:, 2], terminated=np.array(flags, bool)[:, 3],
++                truncated=np.array(flags, bool)[:, 4], sqp_status=np.asarray(status))
++
++
++def collect(path, seeds, modes, repeats, steps, random_seed, device):
++    path = Path(path)
++    path.mkdir(parents=True, exist_ok=False)
++    env = MetaDriveEnv(get_config(10, 201, False))
++    sampler = None
++    if 'mpc' in modes:
++        from .mpc_sampler import Sampler
++        sampler = Sampler(device)
++    try:
++        for seed in seeds:
++            for repeat in range(repeats):
++                for mode in modes:
++                    sub = np.random.SeedSequence([random_seed, seed, repeat,
++                             ('idm','noisy','random','mpc').index(mode)]).generate_state(1)[0]
++                    data = episode(env, seed, repeat, mode, steps, int(sub),
++                                   sampler if mode == 'mpc' else None)
++                    np.savez_compressed(path/f'{seed}_{mode}_{repeat:03d}.npz', **data)
++                    d = np.rad2deg(np.abs(data['controls'][:, 1]))
++                    print(seed, mode, repeat, len(d), 'large', (d>20).sum(),
++                          'crash', data['crash'].any(), 'out', data['out'].any(), flush=True)
++    finally:
++        env.close()
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/offline.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/offline.py
+new file mode 100644
+--- /dev/null
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/offline.py
+@@ -0,0 +1,158 @@
++"""One-step residual fitting and held-out open-loop evaluation."""
++from copy import deepcopy
++from pathlib import Path
++import json
++import numpy as np
++import torch
++from torch import nn
++from system import MetaDriveDynamic
++from .collect import DT
++
++
++class LearnedDynamic(MetaDriveDynamic):
++    """Evaluate the residual at each SQP candidate, including warm-start reconstruction."""
++    def _define_dynamic_equation(self, tau, params):
++        return super()._define_dynamic_equation(tau, {'hid': self._get_hidden(tau, {})})
++
++    def heading_curv(self, tau, dveq):
++        # Cost Hessian only. The old bicycle heading curvature does not apply here.
++        return tau.new_zeros((*tau.shape, tau.shape[-1]))
++
++
++def make_dynamic(device):
++    return LearnedDynamic(7, 2, 15, 2.46894, 1.4166, DT, .55, .001,
++                          torch.device(device), torch.float64)
++
++
++def episodes(folder, device):
++    groups = {'train': [], 'val': [], 'test': []}
++    for path in sorted(Path(folder).glob('*.npz')):
++        with np.load(path) as raw:
++            seed = int(raw['seed'])
++            x, u = raw['states'], raw['controls']
++            if not 201 <= seed <= 210 or not np.isclose(raw['dt'], DT):
++                raise ValueError(path)
++            if x.shape != (len(u)+1,7) or u.shape[1:] != (2,):
++                raise ValueError(path)
++            if not (np.isfinite(x).all() and np.isfinite(u).all()):
++                raise ValueError(path)
++            np.testing.assert_allclose(x[1:,6], u[:,1], atol=1.e-7)
++            if (raw['terminated'][:-1] | raw['truncated'][:-1] | raw['crash'][:-1]).any():
++                raise ValueError(f'Episode spans termination: {path}')
++            # Remove just the transition with collision impulse, not the preceding history.
++            n = len(u) - int(raw['crash'][-1])
++            group = 'train' if seed <= 207 else ('val' if seed == 208 else 'test')
++            if n > 0:
++                groups[group].append(tuple(torch.tensor(a, device=device, dtype=torch.float64)
++                                           for a in (x[:n+1],u[:n])))
++    for group, rows in groups.items():
++        if not rows:
++            raise ValueError(f'Missing {group} episodes')
++        u = torch.cat([b for a,b in rows])
++        print(group, len(u), 'large', (u[:,1].abs().rad2deg()>20).sum().item(),
++              'brake', (u[:,0]<0).sum().item())
++        if group == 'train' and u[:,1].std(correction=0) < 1.e-3:
++            raise ValueError('Insufficient steering excitation')
++    return groups
++
++
++def examples(rows, feature_model):
++    tau = torch.cat([torch.cat((x[:-1],u), -1) for x,u in rows])
++    y = torch.cat([x[1:] for x,u in rows])
++    # Reuse the exact factory model, including the low-speed clamp and its 16 features.
++    z = feature_model._get_hidden(tau, {})
++    base = MetaDriveDynamic._define_dynamic_equation(feature_model, tau, {})
++    dx, dy, da, dv, db, dr, _ = (y-base).unbind(-1)
++    c, s = tau[:,2].cos(), tau[:,2].sin()
++    return z, torch.stack((c*dx+s*dy, c*dy-s*dx, torch.atan2(da.sin(),da.cos()),
++                            dv,db,dr), -1)
++
++
++@torch.no_grad()
++def export_net(net, stats):
++    # Absorb input and output scaling into the original DymNet for strict loading.
++    mu, sd, ym, ys = stats
++    out = deepcopy(net).eval()
++    first, last = out.net[0], out.net[-1]
++    first.weight.div_(sd[None])
++    first.bias.sub_(first.weight @ mu)
++    last.weight.mul_(ys[:,None])
++    last.bias.mul_(ys).add_(ym)
++    return out
++
++
++@torch.no_grad()
++def evaluate(model, rows):
++    results = {}
++    for h in [1, 5, 15]:
++        windows = [(x,u) for x,u in rows if len(u) >= h]
++        if not windows:
++            continue
++        pred = torch.cat([x[:-h] for x,u in windows])
++        truth = torch.cat([x[h:] for x,u in windows])
++        for j in range(h):
++            commands = torch.cat([u[j:len(u)-h+j+1] for x,u in windows])
++            pred = model._define_dynamic_equation(torch.cat((pred, commands), -1), {})
++        err = pred - truth
++        pos = err[:,:2].norm(dim=-1)
++        yaw = torch.atan2(err[:,2].sin(),err[:,2].cos()).abs().rad2deg()
++        large = commands[:,1].abs().rad2deg() > 20
++        results[h] = dict(n=len(pos), position_m=pos.mean().item(),
++                          p95_m=pos.quantile(.95).item(), yaw_deg=yaw.mean().item(),
++                          speed_mae=err[:,3].abs().mean().item())
++        if h == 1 and large.any():
++            results[h]['large_angle_m'] = pos[large].mean().item()
++        if not torch.isfinite(err).all():
++            raise FloatingPointError(f'Nonfinite rollout, H={h}')
++    return results
++
++
++def train(folder, output, epochs, seed, device):
++    output = Path(output)
++    output.mkdir(parents=True, exist_ok=False)
++    torch.manual_seed(seed)
++    data = episodes(folder, device)
++    model = make_dynamic(device)
++    feature_model = make_dynamic(device)
++    feature_model.dymnet = nn.Identity()
++    x, y = examples(data['train'], feature_model)
++    vx, vy = examples(data['val'], feature_model)
++    stats = (x.mean(0), x.std(0, correction=0).clamp_min(1.e-6),
++             y.mean(0), y.std(0, correction=0).clamp_min(1.e-6))
++    mu, sd, ym, ys = stats
++    x, y = (x-mu)/sd, (y-ym)/ys
++    val_input, val_label = (vx-mu)/sd, (vy-ym)/ys
++    net = model.dymnet
++    loss = nn.SmoothL1Loss(beta=.2)
++    opt = torch.optim.AdamW(net.parameters(), lr=.003, weight_decay=1.e-5)
++    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs, eta_min=.0002)
++    best = float('inf')
++    with open(output/'loss.csv','w') as log:
++        print('epoch,train,val',file=log)
++        for epoch in range(1, epochs+1):
++            total = 0.
++            for idx in torch.randperm(len(x), device=device).split(256):
++                opt.zero_grad(set_to_none=True)
++                error = loss(net(x[idx]), y[idx])
++                error.backward()
++                nn.utils.clip_grad_norm_(net.parameters(), 5., error_if_nonfinite=True)
++                opt.step()
++                total += error.detach()*len(idx)
++            sched.step()
++            with torch.no_grad():
++                score = loss(net(val_input), val_label).item()
++                print(epoch, total.item()/len(x), score, sep=',', file=log, flush=True)
++                if not np.isfinite(score):
++                    raise FloatingPointError('Nonfinite validation loss')
++                if score < best:
++                    best, best_epoch = score, epoch
++                    best_net = export_net(net, stats)
++                    torch.testing.assert_close(best_net(vx), net(val_input)*ys+ym,
++                                               rtol=1.e-7,atol=1.e-9)
++    model.dymnet = best_net
++    torch.save(dict(epoch=best_epoch, val_loss=best, dynamic=model.state_dict(), dt=DT,
++                    train_seeds=list(range(201,208)), val_seed=208, test_seeds=[209,210]),
++               output/'dynamic_best.pt')
++    scores = {k:evaluate(model, data[k]) for k in ('val','test')}
++    (output/'metrics.json').write_text(json.dumps(scores, indent=2))
++    print('best', best_epoch, best, scores)
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/mpc_sampler.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/mpc_sampler.py
+new file mode 100644
+--- /dev/null
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/mpc_sampler.py
+@@ -0,0 +1,64 @@
++"""Optional collection-only bicycle MPC. Do not ask an untrained residual to steer."""
++import numpy as np
++import torch
++from diffmpc_cbf import DmcfAdad
++from diffmpc_cbf.base import SystemParams, SQPStatus
++from system import MetaDriveCost, MetaDriveBarrier, MetaDriveDynamic
++from env.transitor import EnvTransitor
++from .collect import LOW, HIGH, DT
++
++
++class Bicycle(MetaDriveDynamic):
++    def _define_dynamic_equation(self, tau, params):
++        x, y, psi, speed, _, _, _, a, delta = tau.unbind(-1)
++        beta = torch.atan(self._k * delta.tan())
++        yaw = self._yaw_gain * speed * beta.sin() / self._lr
++        return torch.stack((x + DT*speed*(psi+beta).cos(), y + DT*speed*(psi+beta).sin(),
++                            psi + DT*yaw, speed + DT*a, speed*beta.sin(), yaw, delta), -1)
++
++    def heading_curv(self, tau, dveq):
++        # The old seven-state implementation writes the steering term into yaw rate.
++        psi, v, delta = tau[..., 2], tau[..., 3], tau[..., 8]
++        t = delta.tan()
++        angle = psi + torch.atan(self._k*t)
++        beta_prime = self._k*(1+t.square())/(1+(self._k*t).square())
++        dot = dveq[..., 0]*angle.cos() + dveq[..., 1]*angle.sin()
++        direction = torch.zeros_like(tau)
++        direction[..., 2], direction[..., 8] = 1., beta_prime
++        return (-DT*v*dot).clamp_min(0)[..., None, None] * direction[..., :, None] * direction[..., None, :]
++
++
++class Sampler:
++    def __init__(self, device):
++        device = torch.empty(0, device=device).device
++        dtype = torch.float64
++        self.tensor = lambda a: torch.as_tensor(a, device=device, dtype=dtype)
++        self.mpc = DmcfAdad(7, 2, 5, 15, 2, 1,
++            MetaDriveCost(7, 2, 5, 15, 10., device, dtype),
++            Bicycle(7, 2, 15, 2.46894, 1.4166, DT, .55, 1e-3, device, dtype),
++            MetaDriveBarrier(7, 2, 5, 15, 2, 4.515, 1.852, .001, DT, .15, device, dtype),
++            self.tensor(LOW), self.tensor(HIGH), slack_weight=[1e3, 1e3],
++            dynamic_hidden='nouse', device=device, dtype=dtype).eval()
++
++    def reset(self, env):
++        self.mpc.reset()
++        self.tr = EnvTransitor(env, 15, DT, 10., 3, 2.5)
++        self.tr.init_object()
++
++    @torch.no_grad()
++    def act(self, x):
++        pref, psi, left, right, vref = self.tr._path_planning(
++            np.zeros((16, 2)), *[np.zeros((16, 1)) for _ in range(4)])
++        traffic = self.tr._predict_traffic_info(
++            np.zeros((16, 3, 2)), np.zeros((16, 3, 1)), *[np.zeros(3) for _ in range(3)],
++            np.empty(3, dtype='<U80'))
++        def fields(**kwargs):
++            return {k: (self.tensor(v)[None], 0) for k, v in kwargs.items()}
++        pm = SystemParams(dict(cost=fields(pref=pref, psiref=psi, vref=vref),
++            barrier=fields(pref=pref, psiref=psi, nleft=left, nright=right,
++                           pvc=traffic[0], psivc=traffic[1], lenvc=traffic[2],
++                           widvc=traffic[3], maskvc=traffic[4])))
++        z, status = self.mpc(self.tensor(x)[None], pm)
++        u = z[0, 7:9].cpu().numpy()
++        ok = status.item() == SQPStatus.CONVERGED.value and np.isfinite(u).all()
++        return (u if ok else None), int(status.item())

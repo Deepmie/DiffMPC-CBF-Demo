@@ -1,0 +1,19 @@
+{
+  "name": "baseline_T15_s10",
+  "T": 15,
+  "slack": [
+    10.0,
+    10.0
+  ],
+  "status": "crash",
+  "steps": 117,
+  "crash": true,
+  "arrive": false,
+  "out_of_road": false,
+  "safe_arrive": false,
+  "completion": 0.469886866445752,
+  "min_h": -0.16197700428598938,
+  "sqp_converge": 1.0,
+  "video": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/baseline_T15_s10.mp4",
+  "csv": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/baseline_T15_s10.csv"
+}

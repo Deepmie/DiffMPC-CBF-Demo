@@ -7,7 +7,8 @@ from pygame.surface import Surface
 
 def mark_cbf_vehicles(frame: ndarray, env: MetaDriveEnv, transitor: EnvTransitor):
     renderer = env.top_down_renderer
-    if renderer is None or not getattr(transitor, '_traffic', None):
+    traffic = getattr(transitor, '_traffic', None)
+    if renderer is None or traffic is None:
         return frame
     
     canvas: Surface = renderer._frame_canvas

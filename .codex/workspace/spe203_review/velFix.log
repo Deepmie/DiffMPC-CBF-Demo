@@ -1,0 +1,24 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 199, 'episode_len': 118, 'safe_arrive': 0.0, 'crash': 1.0, 'out': 0.0, 'completion': 0.47099184824856216, 'sqp_sr': 0.9915254237288136} 0.8752517139848629
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+velFix 0 0.02357642130732396
+velFix 30 0.08036609018952412
+velFix 60 0.2152877302046491
+velFix 90 0.34774873946359525
+end 119 118 0.4735955116078268 False True False [['b022d8bb-0a48-4d19-8abb-c1458f9e981c', '00fe2c43-e036-4491-8b04-d81bc5bb2656', -0.012294530868530273], ['b022d8bb-0a48-4d19-8abb-c1458f9e981c', '00fe2c43-e036-4491-8b04-d81bc5bb2656', -0.012294530868530273]]
+loss [0.13043746555659302, 0.7094787516434897, 0.00965607972168602] 0.8495722969217687

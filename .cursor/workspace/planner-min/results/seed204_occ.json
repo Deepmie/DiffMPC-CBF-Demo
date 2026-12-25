@@ -1,0 +1,19 @@
+{
+  "name": "seed204_occ",
+  "seed": 204,
+  "planner": "occ",
+  "T": 15,
+  "slack": [
+    10.0,
+    10.0
+  ],
+  "status": "arrive",
+  "steps": 280,
+  "crash": false,
+  "arrive": true,
+  "out_of_road": false,
+  "completion": 0.9821168612974116,
+  "min_h": -0.1017820442079378,
+  "blocked_steps": 0,
+  "csv": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/planner-min/results/seed204_occ.csv"
+}

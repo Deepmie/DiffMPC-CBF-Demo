@@ -1,0 +1,13 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+test_arriving_lead (test_reference.ReferenceTest.test_arriving_lead) ... ok
+test_clear (test_reference.ReferenceTest.test_clear) ... ok
+test_consistent_progress (test_reference.ReferenceTest.test_consistent_progress) ... ok
+test_headway (test_reference.ReferenceTest.test_headway) ... ok
+test_not_lead (test_reference.ReferenceTest.test_not_lead) ... ok
+test_stationary (test_reference.ReferenceTest.test_stationary) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.016s
+
+OK

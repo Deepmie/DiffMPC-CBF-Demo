@@ -1,0 +1,105 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 209, 'speed': 10.0, 'k': 152, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 153, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 154, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 155, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 156, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 157, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 158, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 159, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 160, 'nzero': 9, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 209, 'speed': 10.0, 'k': 161, 'nzero': 10, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 210, 'speed': 10.0, 'k': 144, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 145, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 146, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 147, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 148, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 149, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 150, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 151, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 152, 'nzero': 9, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 10.0, 'k': 153, 'nzero': 10, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 201, 'speed': 8.0, 'k': 181, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 182, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 183, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 184, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 185, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 186, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 187, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 188, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 5.25, 'right': 5.25}
+{'seed': 201, 'speed': 8.0, 'k': 189, 'nzero': 9, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 5.25, 'right': 5.25}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 208, 'speed': 8.0, 'k': 162, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 163, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 164, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 165, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 166, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 167, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 168, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 169, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 208, 'speed': 8.0, 'k': 170, 'nzero': 9, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 209, 'speed': 8.0, 'k': 181, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 182, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 183, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 184, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 185, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 186, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 187, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 188, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 209, 'speed': 8.0, 'k': 189, 'nzero': 9, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+{'seed': 210, 'speed': 8.0, 'k': 180, 'nzero': 1, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 181, 'nzero': 2, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 182, 'nzero': 3, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 183, 'nzero': 4, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 184, 'nzero': 5, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 185, 'nzero': 6, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 186, 'nzero': 7, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'MAX_ITERATIONS', 'left': 1.75, 'right': 8.75}
+{'seed': 210, 'speed': 8.0, 'k': 187, 'nzero': 8, 'logged': 'FAILED', 'before': 'FAILED', 'after': 'CONVERGED', 'left': 1.75, 'right': 8.75}

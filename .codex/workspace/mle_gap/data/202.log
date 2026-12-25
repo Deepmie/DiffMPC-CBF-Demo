@@ -1,0 +1,330 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 811.3212890625 141.32130432128906 False 40.0 0.02 5
+replayed 202 258
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 811.3212890625 141.32130432128906 False 40.0 0.02 5
+replayed 202 209
+branch 202 2 15
+branch 202 14 15
+branch 202 26 15
+branch 202 37 15
+branch 202 46 15
+branch 202 62 15
+branch 202 66 15
+branch 202 80 15
+branch 202 85 15
+branch 202 97 15
+branch 202 107 15
+branch 202 118 15
+branch 202 126 15
+branch 202 139 15
+branch 202 148 15
+branch 202 163 15
+branch 202 174 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 177 15
+branch 202 195 11
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 208 1
+branch 202 0 15
+branch 202 1 15
+branch 202 3 15
+branch 202 4 15
+branch 202 5 15
+branch 202 6 15
+branch 202 7 15
+branch 202 8 15
+branch 202 9 15
+branch 202 10 15
+branch 202 11 15
+branch 202 12 15
+branch 202 13 15
+branch 202 15 15
+branch 202 16 15
+branch 202 17 15
+branch 202 18 15
+branch 202 19 15
+branch 202 20 15
+branch 202 21 15
+branch 202 22 15
+branch 202 23 15
+branch 202 24 15
+branch 202 25 15
+branch 202 27 15
+branch 202 28 15
+branch 202 29 15
+branch 202 30 15
+branch 202 31 15
+branch 202 32 15
+branch 202 33 15
+branch 202 34 15
+branch 202 35 15
+branch 202 36 15
+branch 202 38 15
+branch 202 39 15
+branch 202 40 15
+branch 202 41 15
+branch 202 42 15
+branch 202 43 15
+branch 202 44 15
+branch 202 45 15
+branch 202 47 15
+branch 202 48 15
+branch 202 49 15
+branch 202 50 15
+branch 202 51 15
+branch 202 52 15
+branch 202 53 15
+branch 202 54 15
+branch 202 55 15
+branch 202 56 15
+branch 202 57 15
+branch 202 58 15
+branch 202 59 15
+branch 202 60 15
+branch 202 61 15
+branch 202 63 15
+branch 202 64 15
+branch 202 65 15
+branch 202 67 15
+branch 202 68 15
+branch 202 69 15
+branch 202 70 15
+branch 202 71 15
+branch 202 72 15
+branch 202 73 15
+branch 202 74 15
+branch 202 75 15
+branch 202 76 15
+branch 202 77 15
+branch 202 78 15
+branch 202 79 15
+branch 202 81 15
+branch 202 82 15
+branch 202 83 15
+branch 202 84 15
+branch 202 86 15
+branch 202 87 15
+branch 202 88 15
+branch 202 89 15
+branch 202 90 15
+branch 202 91 15
+branch 202 92 15
+branch 202 93 15
+branch 202 94 15
+branch 202 95 15
+branch 202 96 15
+branch 202 98 15
+branch 202 99 15
+branch 202 100 15
+branch 202 101 15
+branch 202 102 15
+branch 202 103 15
+branch 202 104 15
+branch 202 105 15
+branch 202 106 15
+branch 202 108 15
+branch 202 109 15
+branch 202 110 15
+branch 202 111 15
+branch 202 112 15
+branch 202 113 15
+branch 202 114 15
+branch 202 115 15
+branch 202 116 15
+branch 202 117 15
+branch 202 119 15
+branch 202 120 15
+branch 202 121 15
+branch 202 122 15
+branch 202 123 15
+branch 202 124 15
+branch 202 125 15
+branch 202 127 15
+branch 202 128 15
+branch 202 129 15
+branch 202 130 15
+branch 202 131 15
+branch 202 132 15
+branch 202 133 15
+branch 202 134 15
+branch 202 135 15
+branch 202 136 15
+branch 202 137 15
+branch 202 138 15
+branch 202 140 15
+branch 202 141 15
+branch 202 142 15
+branch 202 143 15
+branch 202 144 15
+branch 202 145 15
+branch 202 146 15
+branch 202 147 15
+branch 202 149 15
+branch 202 150 15
+branch 202 151 15
+branch 202 152 15
+branch 202 153 15
+branch 202 154 15
+branch 202 155 15
+branch 202 156 15
+branch 202 158 15
+branch 202 159 15
+branch 202 160 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 161 15
+branch 202 162 15
+branch 202 164 15
+branch 202 165 15
+branch 202 166 15
+branch 202 167 15
+branch 202 168 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 169 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 170 15
+branch 202 171 15
+branch 202 172 15
+branch 202 173 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 175 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 176 15
+branch 202 178 15
+branch 202 179 15
+branch 202 180 15
+branch 202 181 15
+branch 202 182 15
+branch 202 183 15
+branch 202 184 15
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 185 15
+branch 202 187 15
+branch 202 188 15
+branch 202 189 15
+branch 202 190 15
+branch 202 191 14
+branch 202 192 14
+branch 202 193 13
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 194 12
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 196 11
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 199 9
+branch 202 200 8
+branch 202 201 8
+branch 202 202 7
+branch 202 203 6
+branch 202 204 5
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 205 4
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+branch 202 207 2

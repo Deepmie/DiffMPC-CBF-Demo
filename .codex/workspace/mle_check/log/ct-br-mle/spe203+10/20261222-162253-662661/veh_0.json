@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 203,
+    "valid": 117,
+    "positive": 39,
+    "risk": 1.587571268285784
+  },
+  {
+    "seed": 204,
+    "valid": 277,
+    "positive": 21,
+    "risk": 0.1852091899040244
+  },
+  {
+    "seed": 205,
+    "valid": 260,
+    "positive": 0,
+    "risk": 0.0
+  },
+  {
+    "seed": 206,
+    "valid": 81,
+    "positive": 0,
+    "risk": 0.0
+  },
+  {
+    "seed": 207,
+    "valid": 130,
+    "positive": 15,
+    "risk": 1.5871965316005545
+  },
+  {
+    "seed": 208,
+    "valid": 75,
+    "positive": 0,
+    "risk": 0.0
+  },
+  {
+    "seed": 209,
+    "valid": 103,
+    "positive": 46,
+    "risk": 1.31082754684848
+  },
+  {
+    "seed": 210,
+    "valid": 78,
+    "positive": 0,
+    "risk": 0.0
+  },
+  {
+    "seed": 211,
+    "valid": 131,
+    "positive": 12,
+    "risk": 1.015032416242812
+  },
+  {
+    "seed": 212,
+    "valid": 83,
+    "positive": 21,
+    "risk": 1.6982592216790249
+  }
+]

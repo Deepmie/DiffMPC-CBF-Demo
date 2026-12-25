@@ -1,0 +1,26 @@
+warm 253 Counter({'CONVERGED': 211, 'MAX_ITERATIONS': 32, 'FAILED': 9, 'NON_DESCENT': 1}) 0.9755 ['arrive_dest', 'term']
+after 200 actions 0.7630524009375007 Counter({'CONVERGED': 172, 'MAX_ITERATIONS': 20, 'FAILED': 8})
+nonconverged spans (inclusive, k starting at 0) [(57, 68), (70, 70), (76, 81), (84, 84), (86, 86), (92, 92), (125, 126), (131, 131), (187, 187), (192, 192), (195, 195), (210, 210), (213, 213), (215, 215), (241, 243), (245, 252)]
+vehicle risk steps kept / total 67 70
+road risk steps kept / total 0 1
+cold 76 Counter({'CONVERGED': 57, 'FAILED': 17, 'MAX_ITERATIONS': 2}) 0.2827 ['out_of_road', 'yellow', 'term']
+nonconverged spans (inclusive, k starting at 0) [(56, 56), (58, 75)]
+vehicle risk steps kept / total 0 15
+road risk steps kept / total 0 16
+cold1 120 Counter({'CONVERGED': 107, 'MAX_ITERATIONS': 9, 'FAILED': 4}) 0.4862 ['out_of_road', 'white', 'term']
+nonconverged spans (inclusive, k starting at 0) [(57, 57), (59, 68), (86, 87)]
+vehicle risk steps kept / total 20 20
+road risk steps kept / total 6 8
+warm_scaled 124 Counter({'CONVERGED': 119, 'MAX_ITERATIONS': 5}) 0.4887 ['out_of_road', 'white', 'term']
+nonconverged spans (inclusive, k starting at 0) [(70, 70), (83, 83), (109, 109), (112, 113)]
+vehicle risk steps kept / total 19 22
+road risk steps kept / total 0 1
+cold_scaled 77 Counter({'CONVERGED': 71, 'MAX_ITERATIONS': 6}) 0.2987 ['out_of_road', 'yellow', 'term']
+nonconverged spans (inclusive, k starting at 0) [(64, 64), (67, 71)]
+vehicle risk steps kept / total 0 0
+road risk steps kept / total 1 1
+warm_scaled_m30 123 Counter({'CONVERGED': 121, 'MAX_ITERATIONS': 2}) 0.4903 ['out_of_road', 'white', 'term']
+nonconverged spans (inclusive, k starting at 0) [(72, 72), (90, 90)]
+vehicle risk steps kept / total 20 20
+road risk steps kept / total 16 17
+render 253 matching plans through common prefix True

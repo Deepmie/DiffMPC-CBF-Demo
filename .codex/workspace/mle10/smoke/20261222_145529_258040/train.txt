@@ -1,0 +1,2 @@
+[14:55:32] Start to Training! 😄
+[14:55:35] Train 0, policy: 0.306781, track: 0.306781, veh: 0.000000, road: 0.000000

@@ -1,0 +1,19 @@
+{
+  "name": "horizon_T30_s10",
+  "T": 30,
+  "slack": [
+    10.0,
+    10.0
+  ],
+  "status": "out_of_road",
+  "steps": 200,
+  "crash": false,
+  "arrive": false,
+  "out_of_road": true,
+  "safe_arrive": false,
+  "completion": 0.8266440766028621,
+  "min_h": 0.04128682747973267,
+  "sqp_converge": 1.0,
+  "video": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/horizon_T30_s10.mp4",
+  "csv": "/workspace/DiffMPC-CBF-Demo/.cursor/workspace/roundabout-slack-T/results/horizon_T30_s10.csv"
+}

@@ -1,0 +1,2 @@
+[14:53:03] Start to Training! 😄
+[14:53:07] Train 0, policy: 0.306781

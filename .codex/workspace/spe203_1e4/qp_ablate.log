@@ -1,0 +1,6 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+slack [10000.0, 10000.0]
+1.0 1000.0 FAILED 8 [1.9702444045842307, -0.3322148883104128] {'divisor': 1.0, 'eps_divisor': 1000.0, 'reg': 1000.0, 'eq': 2.6291902682773483e-18, 'ineq': 1.0422969468026508, 'stationarity': 1.2696159580837918, 'comp': 6.4053058707876, 'dual': 0.0}
+100.0 1.0 CONVERGED 15 [2.7999999944384153, 0.016802069758984135] {'divisor': 100.0, 'eps_divisor': 1.0, 'reg': 0.0001, 'eq': 2.0392678194149864e-16, 'ineq': 0.0, 'stationarity': 1.8189894035458565e-12, 'comp': 1.6474609189186318e-05, 'dual': 0.0}
+1000.0 1.0 FAILED 87 [2.799993425286629, 0.01456849428619904] {'divisor': 1000.0, 'eps_divisor': 1.0, 'reg': 1000.0, 'eq': 1.095737702435924e-17, 'ineq': 0.0, 'stationarity': 3.637978807091713e-12, 'comp': 0.00023530990844667293, 'dual': 0.0}

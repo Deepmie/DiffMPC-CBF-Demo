@@ -1,0 +1,337 @@
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/system.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/system.py
+@@ -1,3 +1,4 @@
++import math
+ from diffmpc_cbf import Cost, Dynamic, Barrier, SystemParams
+ from diffmpc_cbf.utils import bmv
+ from metadrive.constants import PGDrivableAreaProperty
+@@ -197,15 +198,18 @@
+             device: torch.device,
+             dtype: torch.dtype,
+             road_margin: Optional[float] = None,
++            *, delta_t: float,
+         ):
+         '''
+         Extra Arguments:
+             - L: long axis
+             - W: short axis
+-            - ymin: min value of y
+-            - ymax: max value of y
++            - delta_t: time between consecutive traffic samples in seconds
+         '''
+         super().__init__(nx, nu, nb, T, m, device, dtype)
++        if not math.isfinite(delta_t) or delta_t <= 0:
++            raise ValueError("delta_t must be positive and finite")
++        self._delta_t = delta_t
+         self._L = L
+         self._W = W
+         self._eps = eps
+@@ -299,62 +303,57 @@
+     def _get_gamma(self, x: Tensor, params: Dict) -> Tensor:
+         '''
+         Arguments:
+-            - x[b, T+1, nx]
++            - x[b, T, nx]
+             - params: some parameters of dynamic equation
+         Returns:
+-            - hid[b, T+1, nb, m]
++            - hid[b, T, nb, m]
+         '''
+         x = x.detach()
+         bsz = x.shape[0]
+         p, psi, v = x[..., 0:2], x[..., 2:3], x[..., 3:4]
+-        t: Tensor      = params.get('t')      # (b, T+1, )
+-        pvc: Tensor    = params.get('pvc')[:, t]    # (b, T+1, nh, 2)
+-        psivc: Tensor  = params.get('psivc')[:, t]  # (b, T+1, nh, 1)
++        t: Tensor      = params.get('t')      # (T, )
++        pvc: Tensor    = params.get('pvc')[:, t]    # (b, T, nh, 2)
++        psivc: Tensor  = params.get('psivc')[:, t]  # (b, T, nh, 1)
+         lenvc: Tensor  = params.get('lenvc')  # (b, nh, )
+         widvc: Tensor  = params.get('widvc')  # (b, nh, )
+         maskvc: Tensor = params.get('maskvc') # (b, nh, ) or None
+-        pref: Tensor   = params.get('pref')[:, t]   # (b, T+1, 2)
+-        psiref: Tensor = params.get('psiref')[:, t] # (b, T+1, 1)
+-        nleft: Tensor  = params.get('nleft')[:, t]  # (b, T+1, 1)
+-        nright: Tensor = params.get('nright')[:, t] # (b, T+1, 1)
++        pref: Tensor   = params.get('pref')[:, t]   # (b, T, 2)
++        psiref: Tensor = params.get('psiref')[:, t] # (b, T, 1)
++        nleft: Tensor  = params.get('nleft')[:, t]  # (b, T, 1)
++        nright: Tensor = params.get('nright')[:, t] # (b, T, 1)
+         t_norm = t / self._T
+ 
+         # vehicle ctx
+-        psi_cos, psi_sin = torch.cos(psi), torch.sin(psi) # (b, T+1, 1)
++        psi_cos, psi_sin = torch.cos(psi), torch.sin(psi) # (b, T, 1)
+         R = torch.stack([
+             torch.concat([ psi_cos, psi_sin], dim=-1),
+             torch.concat([-psi_sin, psi_cos], dim=-1),
+-        ], dim=-2).unsqueeze(2) # (b, T+1, 1, 2, 2)
+-        p_delta = pvc - p.unsqueeze(2) # (b, T+1, nh, 2)
+-        p_delta_r = bmv(R, p_delta) # (b, T+1, nh, 2)
++        ], dim=-2).unsqueeze(2) # (b, T, 1, 2, 2)
++        p_delta = pvc - p.unsqueeze(2) # (b, T, nh, 2)
++        p_delta_r = bmv(R, p_delta) # (b, T, nh, 2)
+ 
+         x_delta, y_delta = p_delta_r[..., 0:1], p_delta_r[..., 1:2]
+-        # get closing
+-        p_delta_r_dist   = p_delta_r.norm(p=2, dim=-1, keepdim=True) # (b, T+1, nh, 1)
+-        closing = torch.zeros_like(p_delta_r_dist) # (b, T+1, nh, 1)
+-        closing[:, 1:] = p_delta_r_dist[:, 1:] - p_delta_r_dist[:, :-1] # (b, T, nh, 1)
+-        closing[:, 0] = closing[:, 1]
+-
+-        psi_delta = psivc - psi.unsqueeze(2) # (b, T+1, nh, 1)
++        p_delta_r_dist   = p_delta_r.norm(p=2, dim=-1, keepdim=True) # (b, T, nh, 1)
++        psi_delta = psivc - psi.unsqueeze(2) # (b, T, nh, 1)
+         psi_delta = torch.atan2(torch.sin(psi_delta), torch.cos(psi_delta))
+-        c_rel = torch.sqrt(psi_delta.cos().square() + self._eps) # (b, T+1, nh, 1)
+-        s_rel = torch.sqrt(psi_delta.sin().square() + self._eps) # (b, T+1, nh, 1)
+-        a = self._L / 2 + c_rel * (lenvc.view(bsz, 1, self._nh, 1) / 2) + s_rel * (widvc.view(bsz, 1, self._nh, 1) / 2) # (b, T+1, nh, 1)
+-        b = self._W / 2 + s_rel * (lenvc.view(bsz, 1, self._nh, 1) / 2) + c_rel * (widvc.view(bsz, 1, self._nh, 1) / 2) # (b, T+1, nh, 1)
+-        hvc = (x_delta / a).square() + (y_delta / b).square() - 1.0 # (b, T+1, nh, 1)
+-
+-        # get relate vel
+-        v_oth = torch.zeros_like(pvc) # (b, T+1, nh, 2)
+-        v_oth[:, :-1] = pvc[:, 1:] - pvc[:, :-1]
+-        v_oth[:, -1] = v_oth[:, -2]
++        c_rel = torch.sqrt(psi_delta.cos().square() + self._eps) # (b, T, nh, 1)
++        s_rel = torch.sqrt(psi_delta.sin().square() + self._eps) # (b, T, nh, 1)
++        a = self._L / 2 + c_rel * (lenvc.view(bsz, 1, self._nh, 1) / 2) + s_rel * (widvc.view(bsz, 1, self._nh, 1) / 2) # (b, T, nh, 1)
++        b = self._W / 2 + s_rel * (lenvc.view(bsz, 1, self._nh, 1) / 2) + c_rel * (widvc.view(bsz, 1, self._nh, 1) / 2) # (b, T, nh, 1)
++        hvc = (x_delta / a).square() + (y_delta / b).square() - 1.0 # (b, T, nh, 1)
++
++        # T intervals use all T+1 traffic samples, including the terminal one.
++        v_oth = (params['pvc'][:, t + 1] - pvc) / self._delta_t
+         v_ego = torch.concat([
+             v * torch.cos(psi),
+             v * torch.sin(psi),
+         ], dim=-1) # (b, T, 2)
+-        v_rel = v_oth - v_ego.unsqueeze(2) # (b, T+1, nh, 2)
+-        v_rel_r = bmv(R, v_rel) # (b, T+1, nh, 2)
+-        vx_rel, vy_rel = v_rel_r[..., 0:1], v_rel_r[..., 1:2] # (b, T+1, nh, 2)
+-        mask = maskvc.view(bsz, 1, self._nh, 1) # (b, 1, nh, 1)
++        v_rel = v_oth - v_ego.unsqueeze(2) # (b, T, nh, 2)
++        v_rel_r = bmv(R, v_rel) # (b, T, nh, 2)
++        vx_rel, vy_rel = v_rel_r[..., 0:1], v_rel_r[..., 1:2] # (b, T, nh, 2)
++        # Positive closing speed means approaching, in m/s.
++        closing = -(p_delta_r * v_rel_r).sum(dim=-1, keepdim=True) / p_delta_r_dist.clamp_min(1e-6)
++        mask = (torch.ones_like(lenvc) if maskvc is None else maskvc).view(bsz, 1, self._nh, 1)
+         far = 1.0 - mask
+ 
+         x_delta        = mask * x_delta
+@@ -367,33 +366,33 @@
+         hvc            = mask * hvc + far * 1.0
+         
+         ctx_vh = torch.concat([
+-            x_delta / 20.0, # (b, T+1, nh, 1)
+-            y_delta / 10.0, # (b, T+1, nh, 1)
+-            p_delta_r_dist / 20.0, # (b, T+1, nh, 1)
+-            closing / 2.0,  # (b, T+1, nh, 1)
+-            psi_delta / 0.5, # (b, T+1, nh, 1)
++            x_delta / 20.0, # (b, T, nh, 1)
++            y_delta / 10.0, # (b, T, nh, 1)
++            p_delta_r_dist / 20.0, # (b, T, nh, 1)
++            -closing / 20.0,  # retain range-rate sign and nominal scale at dt=0.1
++            psi_delta / 0.5, # (b, T, nh, 1)
+             vx_rel / 5.0,
+             vy_rel / 5.0,
+             hvc / 5.0,
+             v.unsqueeze(2).expand(-1, -1, self._nh, 1) / 10.0,
+             mask.expand(-1, t.shape[0], -1, -1),
+             t_norm.view(1, -1, 1, 1).expand(bsz, t.shape[0], self._nh, 1),
+-        ], dim=-1) # (b, T+1, nh, 11)
++        ], dim=-1) # (b, T, nh, 11)
+         
+         # road ctx
+-        c, s = torch.cos(psiref), torch.sin(psiref) # (b, T+1, 1)
+-        pref_delta = p - pref # (b, T+1, 2)
+-        psiref_delta = psi - psiref # (b, T+1, 1)
+-        en = -s * pref_delta[..., 0:1] + c * pref_delta[..., 1:2] # (b, T+1, 1)
+-        epsi = torch.atan2(torch.sin(psiref_delta), torch.cos(psiref_delta)) # (b, T+1, 1)
++        c, s = torch.cos(psiref), torch.sin(psiref) # (b, T, 1)
++        pref_delta = p - pref # (b, T, 2)
++        psiref_delta = psi - psiref # (b, T, 1)
++        en = -s * pref_delta[..., 0:1] + c * pref_delta[..., 1:2] # (b, T, 1)
++        epsi = torch.atan2(torch.sin(psiref_delta), torch.cos(psiref_delta)) # (b, T, 1)
+         margin_left = nleft - en
+         margin_right = nright + en
+-        v_lat = v * torch.sin(epsi) # (b, T+1, 1)
++        v_lat = v * torch.sin(epsi) # (b, T, 1)
+         apch_left = v_lat
+         apch_right = -v_lat
+         side_left = torch.ones_like(en)
+         side_right = -torch.ones_like(en)
+-        t_road = t_norm.view(1, -1, 1).expand(bsz, t.shape[0], 1) # (b, T+1, 1)
++        t_road = t_norm.view(1, -1, 1).expand(bsz, t.shape[0], 1) # (b, T, 1)
+         
+         ctx_rd = torch.stack([
+             # left road
+@@ -416,10 +415,10 @@
+                 side_right,
+                 t_road,
+             ], dim=-1),
+-        ], dim=2) # (b, T+1, 2, 7)
++        ], dim=2) # (b, T, 2, 7)
+ 
+         hid = torch.concat([
+-            self.vhgm_net(ctx_vh), # (b, T+1, nh, m)
+-            self.rdgm_net(ctx_rd), # (b, T+1, 2, m)
+-        ], dim=2) # (b, T+1, nb, m)
++            self.vhgm_net(ctx_vh), # (b, T, nh, m)
++            self.rdgm_net(ctx_rd), # (b, T, 2, m)
++        ], dim=2) # (b, T, nb, m)
+         return hid
+\ No newline at end of file
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/main.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/main.py
+@@ -6,6 +6,8 @@
+ 
+ import sys
+ sys.path.append('examples/metadrive-parallel')
++from pathlib import Path
++from datetime import datetime
+ 
+ from diffmpc_cbf import DmcfAdo
+ from diffmpc_cbf.utils import *
+@@ -20,7 +22,7 @@
+ from math import pi
+ from copy import deepcopy
+ 
+-def main(seed: int = 42):
++def main(seed: int = 42, *, epochs: int = 200, steps: int = 500):
+     # basic environment set
+     random.seed(seed)
+     np.random.seed(seed)
+@@ -64,7 +66,7 @@
+     
+     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
+     dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, device, dtype)
++    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, device, dtype, delta_t=delta_t)
+     umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+     umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
+     
+@@ -88,13 +90,14 @@
+ 
+     
+     # build Trainer
++    run_dir = Path('./log/ct-br-spe') / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+     trainer = Trainer(
+         env = env,
+         mpc = mpc,
+         delta_t = delta_t,
+-        N = 500,
++        N = steps,
+         batch_size = batch_size,
+-        num_epoch = 200,
++        num_epoch = epochs,
+         lr = 1e-4,
+         loss_weight = [1.0, 0.5, 0.5],
+         buffer_size = 48,
+@@ -110,7 +113,9 @@
+         dtype = dtype,
+         device = device,
+         seed = 203,
+-        tensorboard_log_path = f'./log/ct-br-spe/{EXPNAME}',
++        train_log_path = run_dir / 'train.txt',
++        checkpoint_path = run_dir / 'ckpt',
++        tensorboard_log_path = run_dir / EXPNAME,
+     )
+     try:
+         trainer.train()
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/trainer.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/trainer.py
+@@ -17,7 +17,6 @@
+ from typing import List, Tuple
+ from datetime import datetime
+ import os
+-import shutil
+ from tqdm import tqdm
+ 
+ 
+@@ -52,6 +51,8 @@
+             tensorboard_log_path: str = './log/ct-br-spe/exp',
+             checkpoint_path: str = './log/ct-br-spe/ckpt',
+         ):
++        if num_epoch < 1 or N < 1:
++            raise ValueError("num_epoch and N must be positive")
+         self._env = env
+         self._mpc = mpc
+         self._delta_t = delta_t
+@@ -82,8 +83,8 @@
+         self._train_log_path = train_log_path
+         self._ckpt_path = checkpoint_path
+ 
+-        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
+-        os.mkdir(self._ckpt_path)
++        os.makedirs(self._ckpt_path, exist_ok=True)
++        os.makedirs(os.path.dirname(os.path.abspath(self._train_log_path)), exist_ok=True)
+ 
+         
+         self._nx = mpc._nx
+@@ -97,8 +98,6 @@
+         self._n_total = self._N * (self._T + 1)
+         self._normalizer = dybuffer_size * (self._T + 1)
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
+         
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+         self._labels = [f'vec{i}' for i in range(self._nobs)] + ['left', 'right']
+@@ -210,7 +209,19 @@
+             vref_ts   = torch.concat(vref_ls, dim=0) # (bt, T+1, 1)
+             mask_ts   = torch.concat(mask_ls, dim=0) # (bt, nh)
+             valid_ts  = torch.concat(valid_ls) # (v, )
+-            Nv = valid_ts.shape[0]
++            self._writer.add_scalars('train/episode_len', {'episode_len': outcomes[epoch]['episode_len']}, epoch)
++            self._writer.add_scalars('train/safe_arrive', {'safe_arrive': outcomes[epoch]['safe_arrive']}, epoch)
++            self._writer.add_scalars('train/crash', {'crash': outcomes[epoch]['crash']}, epoch)
++            self._writer.add_scalars('train/out', {'out': outcomes[epoch]['out']}, epoch)
++            self._writer.add_scalars('train/completion', {'completion': outcomes[epoch]['completion']}, epoch)
++            self._writer.add_scalars('train/sqp_sr', {'sqp_sr': outcomes[epoch]['sqp_sr']}, epoch)
++
++            Nv = int(valid_ts.sum().item())
++            self._writer.add_scalar('train/valid_steps', Nv, epoch)
++            if Nv == 0:
++                self._write_log(f'Train {epoch} skipped. No converged SQP step.', mode='a')
++                optimizer.zero_grad(set_to_none=True)
++                continue
+ 
+             # objective
+             es, en, epsi = self._get_lateral_error(x_ts, pref_ts, psiref_ts)
+@@ -258,12 +269,6 @@
+             # training loss
+             self._writer.add_scalars('train/loss', {'policy': lsply, 'track': lstk, 'veh': lsvc, 'road': lsrd}, epoch)
+             self._writer.add_scalars('train/risk', {'veh_mean': rkvc_mean, 'veh_topk': rkvc_topk, 'rd_mean': rkrd_mean, 'rd_topk': rkrd_topk}, epoch)
+-            self._writer.add_scalars('train/episode_len', {'episode_len': outcomes[epoch]['episode_len']}, epoch)
+-            self._writer.add_scalars('train/safe_arrive', {'safe_arrive': outcomes[epoch]['safe_arrive']}, epoch)
+-            self._writer.add_scalars('train/crash', {'crash': outcomes[epoch]['crash']}, epoch)
+-            self._writer.add_scalars('train/out', {'out': outcomes[epoch]['out']}, epoch)
+-            self._writer.add_scalars('train/completion', {'completion': outcomes[epoch]['completion']}, epoch)
+-            self._writer.add_scalars('train/sqp_sr', {'sqp_sr': outcomes[epoch]['sqp_sr']}, epoch)
+ 
+             # release memory
+             x_ls.clear(); b_ls.clear(); pref_ls.clear(); psiref_ls.clear(); valid_ls.clear() # delete other graphs
+@@ -277,7 +282,8 @@
+             #     self._writer.add_scalars('eval/metrics', metrics, evaluate_nums)    
+             #     evaluate_nums += 1
+         
+-        self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'latest.pt')
++        # latest.pt is for resumption. Its updated weights have not been evaluated.
++        self.save_ckpt(epoch, optimizer, path='latest.pt')
+ 
+ 
+     def save_ckpt(self, epoch: int, optimizer: Optional[torch.optim.Optimizer]=None, metrics: Optional[Dict]=None, eval_loss: Optional[float]=None, path: str = 'ckpt.pt'):
+--- a/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py
++++ b/examples/metadrive-parallel/experiments/ct-br-spe/env/transitor.py
+@@ -151,10 +151,10 @@
+             length[j] = float(v.LENGTH); width[j] = float(v.WIDTH); mask[j] = 1.0
+             lane = '-' if v.lane is None else str(tuple(v.lane.index))
+             vid[j] = f'{v.name}|{lane}'
+-            # v's attr always None
+             if v.lane is None or v.navigation is None:
+                 p = np.asarray(v.position, dtype=float)
+                 vel = np.asarray(v.velocity, dtype=float)
++                heading[:, j, 0] = float(v.heading_theta)
+                 for k in range(self._T + 1):
+                     pos[k, j] = p + vel * (k * self._delta_t)
+                 continue

@@ -1,0 +1,12 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+201 81 65 0.984
+202 209 65 0.9855
+203 253 65 0.9869
+204 292 65 0.9845
+205 226 65 0.9868
+206 76 65 0.9857
+207 276 65 0.985
+208 78 65 0.9839
+209 162 65 0.9864
+210 154 65 0.9849

@@ -1,0 +1,14 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+99 base CONVERGED 0.5029 0.181 3.0929 4.3097
+99 speed CONVERGED 0.1047 0.6137 1.1673 45.0473
+99 position CONVERGED -1.4708 0.5832 4.6982 28.6066
+99 joint CONVERGED -2.4401 1.2629 0.1357 19.4675
+102 base CONVERGED 0.9673 -0.4241 4.5136 6.3508
+102 speed CONVERGED 0.4681 -0.0615 3.1714 54.2514
+102 position CONVERGED -1.2757 -0.0216 6.1343 33.1512
+102 joint CONVERGED -2.4626 0.5475 0.0785 19.766
+104 base CONVERGED 1.1164 -0.6657 5.5542 7.6642
+104 speed CONVERGED 0.5908 -0.3684 4.2818 58.0023
+104 position CONVERGED -1.2405 -0.2974 6.6014 35.2433
+104 joint CONVERGED -2.4841 0.2104 0.6138 20.5836

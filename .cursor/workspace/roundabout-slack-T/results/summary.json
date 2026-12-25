@@ -1,0 +1,19 @@
+{
+  "scene": {
+    "map": "O",
+    "seed": 203,
+    "weights": "random initialization, no checkpoint",
+    "cbf": "circumscribed ellipse"
+  },
+  "trials": [
+    {"name": "baseline_T15_s10", "T": 15, "slack": [10, 10], "status": "crash", "steps": 117, "completion": 0.470, "min_h": -0.162},
+    {"name": "slack_T15_s100", "T": 15, "slack": [100, 100], "status": "crash", "steps": 119, "completion": 0.474, "min_h": -0.188},
+    {"name": "slack_T15_s1000", "T": 15, "slack": [1000, 1000], "status": "out_of_road", "steps": 123, "completion": 0.487, "min_h": 0.227},
+    {"name": "horizon_T25_s10", "T": 25, "slack": [10, 10], "status": "crash", "steps": 131, "completion": 0.522, "min_h": -0.387},
+    {"name": "horizon_T30_s10", "T": 30, "slack": [10, 10], "status": "out_of_road", "steps": 200, "completion": 0.827, "min_h": 0.041},
+    {"name": "combo_T30_s1000", "T": 30, "slack": [1000, 1000], "status": "crash", "steps": 126, "completion": 0.523, "min_h": -0.239},
+    {"name": "combo_T30_s100", "T": 30, "slack": [100, 100], "status": "out_of_road", "steps": 132, "completion": 0.532, "min_h": -0.037},
+    {"name": "combo_T25_s100", "T": 25, "slack": [100, 100], "status": "out_of_road", "steps": 131, "completion": 0.527, "min_h": -0.026},
+    {"name": "combo_T30_s300", "T": 30, "slack": [300, 300], "status": "out_of_road", "steps": 129, "completion": 0.520, "min_h": -0.032}
+  ]
+}

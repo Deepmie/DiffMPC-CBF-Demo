@@ -1,0 +1,16 @@
+counts 53 52
+subset body n 14 means [1.34594239e+01 4.00940006e-01 2.12068366e-01 1.40078160e-03
+ 9.18669438e-02]
+cost norms [tr,veh,road,minh] [2.55129e-01 5.87700e-03 2.33000e-04 1.11390e-02] cos(tr,veh) -0.9089 cos(-tr,minh) -0.9323
+vh norms [tr,veh,road,minh] [8.820765e+00 1.377550e-01 1.762000e-03 2.817410e-01] cos(tr,veh) -0.8468 cos(-tr,minh) -0.8405
+rd norms [tr,veh,road,minh] [5.515372 0.147896 0.006043 0.27572 ] cos(tr,veh) -0.9991 cos(-tr,minh) -0.9993
+subset ellipse n 38 means [1.56099316e+00 2.45797490e+00 1.70908950e-01 2.20411158e-06
+ 1.51699444e-01]
+cost norms [tr,veh,road,minh] [1.14383e-01 3.04600e-03 9.00000e-06 4.78000e-03] cos(tr,veh) 0.8107 cos(-tr,minh) -0.1938
+vh norms [tr,veh,road,minh] [1.286105e+00 6.054800e-02 6.800000e-05 1.253500e-01] cos(tr,veh) -0.5485 cos(-tr,minh) 0.5552
+rd norms [tr,veh,road,minh] [8.67255e-01 1.51100e-02 5.80000e-05 5.01500e-02] cos(tr,veh) 0.9653 cos(-tr,minh) 0.9521
+subset all n 52 means [4.76441681e+00 1.90415781e+00 1.81990331e-01 3.78744205e-04
+ 1.35590694e-01]
+cost norms [tr,veh,road,minh] [1.42263e-01 2.02600e-03 6.40000e-05 5.04300e-03] cos(tr,veh) 0.18 cos(-tr,minh) -0.7439
+vh norms [tr,veh,road,minh] [3.03689e+00 7.86470e-02 4.93000e-04 1.36995e-01] cos(tr,veh) -0.8716 cos(-tr,minh) -0.4316
+rd norms [tr,veh,road,minh] [2.030478e+00 3.112100e-02 1.641000e-03 5.318400e-02] cos(tr,veh) -0.9336 cos(-tr,minh) -0.7994

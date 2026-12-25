@@ -1,0 +1,93 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 767.38916015625 97.38914489746094 False 40.0 0.02 5
+replayed 206 230
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 201, Num Scenarios : 10[0m
+settings 1100 767.38916015625 97.38914489746094 False 40.0 0.02 5
+replayed 206 76
+branch 206 2 15
+branch 206 7 15
+branch 206 10 15
+branch 206 13 15
+branch 206 16 15
+branch 206 23 15
+branch 206 24 15
+branch 206 29 15
+branch 206 35 15
+branch 206 39 15
+branch 206 42 15
+branch 206 44 15
+branch 206 47 15
+branch 206 52 15
+branch 206 53 15
+branch 206 58 15
+branch 206 61 15
+branch 206 63 13
+branch 206 67 9
+branch 206 70 6
+branch 206 0 15
+branch 206 1 15
+branch 206 3 15
+branch 206 4 15
+branch 206 5 15
+branch 206 6 15
+branch 206 8 15
+branch 206 9 15
+branch 206 11 15
+branch 206 12 15
+branch 206 14 15
+branch 206 15 15
+branch 206 17 15
+branch 206 18 15
+branch 206 19 15
+branch 206 20 15
+branch 206 21 15
+branch 206 22 15
+branch 206 25 15
+branch 206 26 15
+branch 206 27 15
+branch 206 28 15
+branch 206 30 15
+branch 206 31 15
+branch 206 32 15
+branch 206 33 15
+branch 206 34 15
+branch 206 36 15
+branch 206 37 15
+branch 206 38 15
+branch 206 40 15
+branch 206 41 15
+branch 206 43 15
+branch 206 45 15
+branch 206 46 15
+branch 206 48 15
+branch 206 49 15
+branch 206 50 15
+branch 206 51 15
+branch 206 54 15
+branch 206 55 15
+branch 206 56 15
+branch 206 57 15
+branch 206 59 15
+branch 206 60 15
+branch 206 62 14
+branch 206 64 12
+branch 206 65 11
+branch 206 66 10
+branch 206 68 8
+branch 206 69 7

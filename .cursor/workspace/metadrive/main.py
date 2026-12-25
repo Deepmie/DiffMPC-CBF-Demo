@@ -16,7 +16,6 @@ from metadrive.component.lane.pg_lane import PGLane
 from metadrive.utils.doc_utils import generate_gif
 from .system import *
 from typing import List, Tuple
-from collections import deque
 from datetime import datetime
 import matplotlib.pyplot as plt
 import time
@@ -95,10 +94,6 @@ class Trainer:
         lsply: float = 0.0
         lsdym: float = 0.0
         w1, w2 = self._loss_weight
-        cruise_means: deque = deque(maxlen=10)
-        cruise_ref: float = 1e-2
-        n_chunk: int = self._buffer_size * (self._T + 1)
-        n_window: int = self._update_freq * (self._T + 1)
 
         self._write_log('Start to Training!😄')
         # set optim
@@ -171,18 +166,15 @@ class Trainer:
                         es.square() + en.square() + epsi.square() + (_xs[..., 3: 4] - self._vref).square()
                     )) # (bf, T+1, 1)
                     safe_sums = (torch.nn.functional.relu(-_bs)).square() # (bf, T+1, nb)
-                    policy_sums = obj_sums.sum() + safe_sums.sum()
-                    mean = policy_sums / n_chunk
-                    ref = max(cruise_ref, 1e-3)
-                    scale = (mean.detach() / ref).sqrt().clamp_min(1.0)
-                    loss_policy_partial = policy_sums / scale / self._n_total
-                    (loss_policy_partial / self._update_step).backward()
+                    policy_sums = w1 * obj_sums.sum() + w2 * safe_sums.sum()
+                    loss_policy_partial = (policy_sums / self._n_total) / self._update_step
+                    loss_policy_partial.backward()
 
-                    lsply += policy_sums.item()
+                    lsply += loss_policy_partial.item()
                     buffer_nums = 0
                     # release memory
                     xs.clear(); bs.clear(); prefs.clear(); psirefs.clear() # delete other graphs
-                    del es, en, epsi, obj_sums, safe_sums, policy_sums, mean, scale, loss_policy_partial, _xs, _bs, _prefs, _psirefs, zeta, zeta_full, pad
+                    del es, en, epsi, obj_sums, safe_sums, policy_sums, loss_policy_partial, _xs, _bs, _prefs, _psirefs, zeta, zeta_full, pad
                     if self._device.type == 'cuda': torch.cuda.empty_cache()
 
                 if (k + 1) % self._update_freq == 0:
@@ -198,129 +190,28 @@ class Trainer:
                     optimizer_ply.step(); optimizer_ply.zero_grad()
                     optimizer_dym.step(); optimizer_dym.zero_grad()
 
-                    policy_mean = lsply / n_window
-                    ref_used = cruise_ref
-                    tag = 'policy/spawn' if self._spawn_window else 'policy/cruise'
-                    if not self._spawn_window:
-                        cruise_means.append(policy_mean)
-                        cruise_ref = sum(cruise_means) / len(cruise_means)
-                    self._spawn_window = False
-                    global_step = epoch * self._N + (k + 1)
-                    self._writer.add_scalar(tag, policy_mean, global_step)
-                    self._writer.add_scalar('dynamic', lsdym, global_step)
-                    lstot = policy_mean + lsdym
+                    lstot = lsply + lsdym
+                    self._writer.add_scalars('loss', {'total': lstot, 'policy': lsply, 'dynamic': lsdym}, epoch)
+                    self._write_log(f'Progress {epoch}|{k+1}, policy: {lsply:4f}, dynamic: {lsdym:4f}', mode='a')
+                    lsply = 0.0; lsdym = 0.0
                     us.clear(); x_currs.clear(); x_nexts.clear()
                     del _us, _x_currs, _x_nexts, _taus, x_preds, loss_dynamic
                     if self._device.type == 'cuda': torch.cuda.empty_cache()
-                    alloc_mb = torch.cuda.memory_allocated() / 1024**2
-                    reserved_mb = torch.cuda.memory_reserved() / 1024**2
-                    self._write_log(
-                        f'Progress {epoch}|{k+1}, {tag}: {policy_mean:.6f}, dynamic: {lsdym:.6f}, cruise_ref: {ref_used:.6f}, alloc_mb: {alloc_mb:.0f}, reserved_mb: {reserved_mb:.0f}',
-                        mode='a',
-                    )
-                    lsply = 0.0; lsdym = 0.0
 
                     # if (epoch+1) % 10 == 0:
                         # lstot_el, lsply_el, lsdym_el = self.eval()
 
                 if terminated or truncated:
                     _ego, _traffic = self._reset()
-        return lstot, lsply, lsdym
         
+        return lstot, lsply, lsdym
+
     def eval(self):
-        _cw = self._mpc._ones(self._T+1); _cw[-1] = 10.0
-        w1, w2 = self._loss_weight
-
-        # self._write_log('Evaluate:')
-        _ego, _traffic = self._reset()
-        
-        xs: List[Tensor] = []
-        us: List[Tensor] = []
-        bs: List[Tensor] = []
-        xcurrs: List[Tensor] = []
-        xnexts: List[Tensor] = []
-        prefs: List[Tensor] = []
-        psirefs: List[Tensor] = []
-        frames: List[PILImage] = []
-
-        # one episode
-        for k in range(self._N):
-            # build params
-            pvc, psivc, lenvc, widvc, maskvc  = self._transitor._predict_traffic_info(_ego, _traffic, self._nobs)
-            pref, psiref, nleft, nright = self._transitor._path_planning(_ego, self._vref)
-            pvc, psivc, lenvc, widvc, maskvc, pref, psiref, nleft, nright = self._np2ts(pvc, psivc, lenvc, widvc, maskvc, pref, psiref, nleft, nright)
-
-            params = {
-                'cost': {'pref': pref, 'psiref': psiref, 'vref': self._vref},
-                'barrier': {
-                    'pvc': pvc, 'psivc': psivc, 'lenvc': lenvc, 'widvc': widvc, 'maskvc': maskvc, 'gamma': self._gamma,
-                    'pref': pref, 'psiref': psiref, 'nleft': nleft, 'nright': nright,
-                },
-            }
-            x_curr = self._mpc._tensor([_ego.position[0], _ego.position[1], _ego.heading_theta, _ego.speed])
-            zeta, sqp_status = self._mpc.forward(x_curr, params)
-            if sqp_status != SQPStatus.CONVERGED: raise RuntimeError(f'SQP solve failed. Reason: {sqp_status}.')
-            
-            # build full
-            pad = zeta.new_zeros((self._T+1) * self._nv - self._vardim)
-            zeta_full = torch.concat([zeta, pad]).view(self._T+1, self._nv)
-
-            u_env = zeta[self._nx: self._ntau].detach()
-            action: ndarray = self._control_to_action(u_env, _ego)
-            obs, reward, terminated, truncated, info = self._env.step(action)
-            
-            x_next = self._mpc._tensor([_ego.position[0], _ego.position[1], _ego.heading_theta, _ego.speed])
-
-            # collect traning data
-            xs.append(zeta_full[:, :self._nx]) # (T+1, nx)
-            us.append(u_env) # (nu, )
-            bs.append(
-                self._mpc._barrier.forward(zeta_full[:, :self._nx], self._mpc.tcon(params['barrier'], 'full')).flatten()
-            ) # (T+1, nb)
-            xcurrs.append(x_curr) # (nx, )
-            xnexts.append(x_next)
-            prefs.append(pref)
-            psirefs.append(psiref)
-            frames.append(self._env.render(**render_kwargs))
-
-            if terminated or truncated:
-                break
-
-        _xs = torch.stack(xs) # (N, T+1, nx)
-        _us = torch.stack(us) # (N, nu)
-        _bs = torch.stack(bs) # (N, nb)
-        _xcurrs = torch.stack(xcurrs) # (N, nx)
-        _xnexts = torch.stack(xnexts) # (N, nx)
-        _taus = torch.concat([_xcurrs, _us], dim=-1) # (N, ntau)
-        _prefs = torch.stack(prefs) # (N, T+1, 2)
-        _psirefs = torch.stack(psirefs) # (N, T+1, 1)
-
-        # step1: policy training
-        es, en, epsi = self._get_lateral_error(_xs, _prefs, _psirefs)
-        loss_obj = (_cw.view(1, self._T+1, 1) * (
-            es.square() + en.square() + epsi.square() + (_xs[..., 3: 4] - self._vref).square()
-        )).mean()
-        # loss_control = us.square().mean()
-        loss_safe = (torch.nn.functional.relu(-_bs)).square().mean()
-        loss_policy: Tensor = w1*loss_obj + w2*loss_safe
-
-        # step2: dynamic training
-        xpreds = self._mpc._dynamic.forward(_taus, dict()) # (N, nx)
-        loss_dynamic: Tensor = (xpreds - _xnexts).square().mean()
-
-        lsply = loss_policy.item()
-        lsdym = loss_dynamic.item()
-        lstot = lsply + lsdym
-
-        # finally process
-        generate_gif(frames, os.path.join(self._eval_gif_path, f'eval{self._eval_nums}.gif'))
-        self._eval_nums += 1
-        return lstot, lsply, lsdym
-
+        ...
+    
     def _reset(self, seed: Optional[int]=None) -> Tuple[DefaultVehicle, List[BaseVehicle]]:
         obs, info = self._env.reset()
         self._mpc.reset()
-        self._spawn_window = True
         _ego: DefaultVehicle = self._env.agent
         _traffic: List[BaseVehicle] = list(self._env.engine.traffic_manager.traffic_vehicles)
         return _ego, _traffic
@@ -439,10 +330,7 @@ def main():
         device = device,
         seed = 53,
     )
-    try:
-        trainer.train()
-    finally:
-        env.close()
+    trainer.train()
     # lstot_el, lsply_el, lsdym_el = trainer.eval()
     # print(f'total: {lstot_el}, policy: {lsply_el}, dynamic: {lsdym_el}')
 

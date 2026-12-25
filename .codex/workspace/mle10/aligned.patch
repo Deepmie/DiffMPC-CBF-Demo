@@ -1,0 +1,167 @@
+--- a/examples/metadrive-parallel/experiments/ct-br-mle/main.py
++++ b/examples/metadrive-parallel/experiments/ct-br-mle/main.py
+@@ -4,6 +4,8 @@
+ '''
+ 
+ 
++from pathlib import Path
++from datetime import datetime
+ import sys
+ sys.path.append('examples/metadrive-parallel')
+ sys.path.append('examples/metadrive-parallel/experiments/ct-br-mle')
+@@ -21,7 +23,13 @@
+ from math import pi
+ from copy import deepcopy
+ 
+-def main(seed: int = 42):
++def main(seed: int = 42, *, start_seed=201, epochs=1, horizon=500, learning_rate=1e-5,
++         init_from='log/ct-br-spe/ckpt/epoch_199.pt', output_root='log/ct-br-mle'):
++    # Load weights only. The first rollout can be compared with perf-mle.py.
++    weights = torch.load(init_from, map_location='cpu', weights_only=True)['state_dict'] if init_from else None
++    run = Path(output_root) / datetime.now().strftime('%Y%m%d_%H%M%S_%f')
++    run.mkdir(parents=True, exist_ok=False)
++    print('Run directory', run)
+     # basic environment set
+     random.seed(seed)
+     np.random.seed(seed)
+@@ -35,12 +43,12 @@
+     nobs: int = nb - 2
+     T: int    = 15
+     m: int    = 2
+-    L: float  = 4.51
++    L: float  = 4.515
+     W: float  = 1.852
+     vref: float = 10.0
+     eps: float  = 1e-3
+     delta_t: float = 5 * 0.02
+-    train_start_seed: int = 203
++    train_start_seed: int = start_seed
+     num_scens: int = 10
+     test_start_seed: int = train_start_seed
+     num_scens_test: int = 10
+@@ -56,14 +64,15 @@
+         delta_t = delta_t,
+         vref = vref,
+         nobs = nobs,
++        aref = 2.5,
+         seeds = seeds,
+     )
+     
+     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
+-    dynamic = MetaDriveDynamic(nx, nu, T, L, delta_t, eps, device, dtype)
+-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L, W, eps, device, dtype)
+-    umin    = torch.tensor([-5.0, -pi/4], device=device, dtype=dtype)
+-    umax    = torch.tensor([ 5.0,  pi/4], device=device, dtype=dtype)
++    dynamic = MetaDriveDynamic(nx, nu, T, 2.46894, 1.4166, delta_t, 0.55, eps, device, dtype)
++    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L, W, eps, delta_t, 0.15, device, dtype)
++    umin    = torch.tensor([-5.0, -40 * pi / 180], device=device, dtype=dtype)
++    umax    = torch.tensor([ 2.8,  40 * pi / 180], device=device, dtype=dtype)
+     
+     # build MPC solver
+     mpc = DmcfAdap(
+@@ -78,24 +87,31 @@
+         barrier        = barrier,
+         umin           = umin,
+         umax           = umax,
++        slack_weight   = [1e3, 1e3],
+         two_order_mode = 'heading',
+         device         = device,
+         dtype          = dtype,
+     )
+     
++    if weights is not None:
++        mpc.load_state_dict(weights)
+     # build Trainer
+     trainer = Trainer(
+         env = env,
+         mpc = mpc,
+         delta_t = delta_t,
+-        N = 500,
++        N = horizon,
+         batch_size = batch_size,
+-        num_epoch = 200,
+-        lr = 5e-4,
++        num_epoch = epochs,
++        lr = learning_rate,
++        train_log_path = str(run / 'train.txt'),
++        tensorboard_log_path = str(run / 'events'),
++        checkpoint_path = str(run / 'ckpt'),
+         loss_weight = [1.0, 0.5, 0.5],
+         buffer_size = 48,
+         dybuffer_size = 24,
+         vref = vref,
++        aref = 2.5,
+         gamma = 0.2,
+         eval_nums = 500,
+         train_start_seed = train_start_seed,
+--- a/examples/metadrive-parallel/experiments/ct-br-mle/trainer.py
++++ b/examples/metadrive-parallel/experiments/ct-br-mle/trainer.py
+@@ -79,8 +79,7 @@
+         self._device = device
+         self._train_log_path = train_log_path
+         self._ckpt_path = checkpoint_path
+-        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
+-        os.mkdir(self._ckpt_path)
++        os.makedirs(self._ckpt_path, exist_ok=False)
+ 
+         self._nx = mpc._nx
+         self._nu = mpc._nu
+@@ -93,8 +92,7 @@
+         self._n_total = self._N * (self._T + 1)
+         self._normalizer = dybuffer_size * (self._T + 1)
+ 
+-        if os.path.exists(tensorboard_log_path):
+-            shutil.rmtree(tensorboard_log_path)
++        os.makedirs(tensorboard_log_path, exist_ok=False)
+         
+         self._writer = SummaryWriter(log_dir=tensorboard_log_path)
+         self._labels = [f'vec{i}' for i in range(self._nobs)] + ['left', 'right']
+@@ -137,7 +135,7 @@
+                 # get transitor data
+                 self._env.get_transitor_data_async(undone_ids)
+                 prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = self._env.recv_transitor()
+-                prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = self._np2ts(prefs, psirefs, nlefts, nrights, poses, headings, lengths, widths, masks)
++                prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = self._np2ts(prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks)
+ 
+                 pctn = {
+                     'cost': {'pref': (prefs, 0), 'psiref': (psirefs, 0), 'vref': (vrefs, 0)},
+@@ -219,7 +217,9 @@
+             mask_ts   = torch.concat(mask_ls, dim=0) # (bt, nh)
+             vref_ts = torch.concat(vref_ls, dim=0) # (bt, T+1, 1)
+             valid_ts = torch.concat(valid_ls)
+-            Nv = valid_ts.shape[0]
++            if not valid_ts.any():
++                raise RuntimeError('No converged steps in this rollout')
++            Nv = int(valid_ts.sum())
+ 
+             # objective
+             es, en, epsi = self._get_lateral_error(x_ts, pref_ts, psiref_ts)
+@@ -248,6 +248,8 @@
+             rkrd_mean = rkrd.mean().detach().item()
+             rkrd_topk = rkrd.topk(max(1, int(0.1 * Nv))).values.mean().detach().item()
+             
++            print('Pre-update', outcomes[epoch], 'valid steps', int(valid_ts.sum()), 'of', valid_ts.numel())
++            self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'rollout_{epoch}.pt')
+             if lsply < loss_bst:
+                 loss_bst = lsply
+                 self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path='best_training.pt')
+@@ -257,6 +259,9 @@
+             
+             optimizer.zero_grad()
+             loss_policy.backward()
++            for param in self._mpc.parameters():
++                if param.grad is not None and not torch.isfinite(param.grad).all():
++                    raise FloatingPointError('Non-finite gradient')
+             optimizer.step()
+             self._write_log(f'Train {epoch}, policy: {lsply:4f}, track: {lstk:4f}, veh: {lsvc:4f}, road: {lsrd:4f}', mode='a')
+ 
+@@ -281,7 +286,8 @@
+             #     self._writer.add_scalars('eval/metrics', metrics, evaluate_nums)    
+             #     evaluate_nums += 1
+         
+-        self.save_ckpt(epoch, optimizer, outcomes[epoch], lsply, path=f'latest.pt')
++        # The last rollout was measured before the update. Evaluate these new weights separately.
++        self.save_ckpt(epoch, optimizer, None, None, path='latest.pt')
+ 
+     def save_ckpt(self, epoch: int, optimizer: Optional[torch.optim.Optimizer]=None, metrics: Optional[Dict]=None, eval_loss: Optional[float]=None, path: str = 'ckpt.pt'):
+         ckpt = {

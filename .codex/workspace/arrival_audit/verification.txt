@@ -1,0 +1,48 @@
+mle 71
+  safe_arrive     train=0.5000000 replay=0.5000000 diff=+0.0000000
+  crash           train=0.3000000 replay=0.3000000 diff=+0.0000000
+  out             train=0.2000000 replay=0.2000000 diff=+0.0000000
+  completion      train=0.7150932 replay=0.7150932 diff=+0.0000000
+  episode_len     train=153.1000061 replay=153.1000000 diff=-0.0000061
+  sqp_sr          train=0.9908954 replay=0.9908954 diff=+0.0000000
+  loss            train=9.2777548 replay=9.2777551 diff=+0.0000003
+mle 199
+  safe_arrive     train=0.1000000 replay=0.1000000 diff=+0.0000000
+  crash           train=0.4000000 replay=0.4000000 diff=+0.0000000
+  out             train=0.5000000 replay=0.5000000 diff=+0.0000000
+  completion      train=0.5818950 replay=0.5818950 diff=-0.0000000
+  episode_len     train=130.3999939 replay=130.4000000 diff=+0.0000061
+  sqp_sr          train=0.9989091 replay=0.9989091 diff=-0.0000000
+  loss            train=10.0406723 replay=10.0406726 diff=+0.0000003
+spe 10
+  safe_arrive     train=1.0000000 replay=1.0000000 diff=+0.0000000
+  crash           train=0.0000000 replay=0.0000000 diff=+0.0000000
+  out             train=0.0000000 replay=0.0000000 diff=+0.0000000
+  completion      train=0.9782620 replay=0.9782620 diff=+0.0000000
+  episode_len     train=234.0000000 replay=234.0000000 diff=+0.0000000
+  sqp_sr          train=1.0000000 replay=1.0000000 diff=+0.0000000
+  loss            train=6.9267554 replay=6.9267554 diff=-0.0000000
+spe 11
+  safe_arrive     train=0.0000000 replay=0.0000000 diff=+0.0000000
+  crash           train=0.0000000 replay=0.0000000 diff=+0.0000000
+  out             train=1.0000000 replay=1.0000000 diff=+0.0000000
+  completion      train=0.8263741 replay=0.8263740 diff=-0.0000001
+  episode_len     train=198.0000000 replay=198.0000000 diff=+0.0000000
+  sqp_sr          train=1.0000000 replay=1.0000000 diff=+0.0000000
+  loss            train=7.2949481 replay=7.2949481 diff=+0.0000000
+spe 122
+  safe_arrive     train=1.0000000 replay=1.0000000 diff=+0.0000000
+  crash           train=0.0000000 replay=0.0000000 diff=+0.0000000
+  out             train=0.0000000 replay=0.0000000 diff=+0.0000000
+  completion      train=0.9789554 replay=0.9789554 diff=+0.0000000
+  episode_len     train=232.0000000 replay=232.0000000 diff=+0.0000000
+  sqp_sr          train=1.0000000 replay=1.0000000 diff=+0.0000000
+  loss            train=6.4700551 replay=6.4700550 diff=-0.0000001
+spe 123
+  safe_arrive     train=0.0000000 replay=0.0000000 diff=+0.0000000
+  crash           train=1.0000000 replay=1.0000000 diff=+0.0000000
+  out             train=0.0000000 replay=0.0000000 diff=+0.0000000
+  completion      train=0.5223508 replay=0.5223508 diff=-0.0000000
+  episode_len     train=129.0000000 replay=129.0000000 diff=+0.0000000
+  sqp_sr          train=0.9922481 replay=0.9922481 diff=-0.0000000
+  loss            train=10.3819227 replay=10.3819230 diff=+0.0000003

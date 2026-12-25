@@ -27,6 +27,7 @@ import random
 from math import pi
 from copy import deepcopy
 import os
+from tqdm import tqdm
 
 def rgb(frame: ndarray) -> ndarray:
     frame = np.asarray(frame)
@@ -123,10 +124,15 @@ def main(seed: int = 42):
     T: int    = 15
     m: int    = 2
     bsz: int = 1
-    L: float  = 4.51
+    L_body = 4.515 
+    L_wb   = 2.46894
+    lr     = 1.4166
+    yaw_gain = 0.55
     W: float  = 1.852
     vref: float = 10.0
+    aref: float = 2.5
     eps: float  = 1e-3
+    road_margin: float = 0.15
     delta_t: float = 5 * 0.02
     loss_weight = [1.0, 0.5, 0.5]
 
@@ -138,13 +144,14 @@ def main(seed: int = 42):
         delta_t = delta_t,
         vref = vref,
         nobs = nobs,
+        aref = aref,
     )
     
     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
-    dynamic = MetaDriveDynamic(nx, nu, T, L, delta_t, eps, device, dtype)
-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L, W, eps, device, dtype)
-    umin    = torch.tensor([-5.0, -pi/4], device=device, dtype=dtype)
-    umax    = torch.tensor([ 5.0,  pi/4], device=device, dtype=dtype)
+    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
+    umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+    umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
     
     # build MPC solver
     mpc = DmcfAdo(
@@ -174,25 +181,26 @@ def main(seed: int = 42):
     b_ls: List[Tensor]      = []
     pref_ls: List[Tensor]   = []
     psiref_ls: List[Tensor] = []
+    vref_ls: List[Tensor]   = []
     frames: List            = []
 
     eval_save_path = './log/ct-br-spe/eval/'
     if not os.path.exists(eval_save_path): os.mkdir(eval_save_path)
     
     # ckpt = torch.load('./log/ct-br-spe/ckpt/ckpt.pt', weights_only=True)
-    ckpt = torch.load('./log/ct-br-spe/ckpt/safe_arrive_0.pt', weights_only=True)
+    ckpt = torch.load('./log/ct-br-spe/ckpt/epoch_199.pt', weights_only=True)
     mpc.load_state_dict(ckpt['state_dict'])
     mpc.reset()
     env.reset_async([env_seed])
     ids, obses, _, _, _, info = env.recv_step()
 
-    for k in range(500):
+    for k in tqdm(range(200)):
         env.get_transitor_data_async()
-        prefs, psirefs, nlefts, nrights, poses, headings, lengths, widths, masks = env.recv_transitor()
-        prefs, psirefs, nlefts, nrights, poses, headings, lengths, widths, masks = np2ts(prefs, psirefs, nlefts, nrights, poses, headings, lengths, widths, masks, device=device, dtype=dtype)
+        prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = env.recv_transitor()
+        prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = np2ts(prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks, device=device, dtype=dtype)
 
         pctn = {
-            'cost': {'pref': (prefs, 0), 'psiref': (psirefs, 0), 'vref': (vref, None)},
+            'cost': {'pref': (prefs, 0), 'psiref': (psirefs, 0), 'vref': (vrefs, 0)},
             'barrier': {
                 'pvc': (poses, 0), 'psivc': (headings, 0), 'lenvc': (lengths, 0), 'widvc': (widths, 0), 'maskvc': (masks, 0),
                 'pref': (prefs, 0), 'psiref': (psirefs, 0), 'nleft': (nlefts, 0), 'nright': (nrights, 0),
@@ -234,20 +242,22 @@ def main(seed: int = 42):
         b_ls.append(br) # (b, T+1, nb)
         pref_ls.append(prefs) # (b, T+1, 2)
         psiref_ls.append(psirefs) # (b, T+1, 1)
+        vref_ls.append(vrefs) # (b, T+1, 1)
 
         if (terminateds | truncateds).item(): break
-
+    
     x_ts = torch.concat(x_ls, dim=0) # (bt, T+1, nx)
     b_ts = torch.concat(b_ls, dim=0) # (bt, T+1, nb)
     pref_ts = torch.concat(pref_ls, dim=0) # (bt, T+1, 2)
     psiref_ts = torch.concat(psiref_ls, dim=0) # (bt, T+1, 1)
+    vref_ts = torch.concat(vref_ls, dim=0) # (bt, T+1, 1)
 
     # compute policy
     es, en, epsi = get_lateral_error(x_ts, pref_ts, psiref_ts)
     obj_sums = (_cw.view(1, T+1, 1) * (
-        es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - vref).square()
+        es.square() + en.square() + epsi.square() + (x_ts[..., 3: 4] - vref_ts).square()
     )) # (bf, T+1, 1)
-            # safety
+    # safety
     bvc = b_ts[..., :nobs]
     brd = b_ts[..., nobs:]
     loss_vc = torch.relu(0.5 - bvc).square()

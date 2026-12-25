@@ -1,0 +1,35 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+recorded {'epoch': 10, 'episode_len': 234, 'safe_arrive': 1.0, 'crash': 0.0, 'out': 0.0, 'completion': 0.9782620337539626, 'sqp_sr': 1.0} 6.926755370149834
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+split10 0 [0]
+split10 40 [0]
+split10 80 [0]
+split10 120 [0]
+split10 160 [0]
+split10 200 [0]
+loss components [6.926570462171259, 6.100823542559752e-05, 0.0001238997431511549] 6.926755370149836
+delta norm 0.008504283253811853 max 0.0005127104886152589
+start 0 value 5.953571561614527 grad 2.007088731654082 dot -0.006071204344604011
+start 1 value 0.0 grad 0.0 dot 0.0
+start 2 value 0.0 grad 0.0 dot 0.0
+middle 0 value 0.34444013213278696 grad 0.49340557154524656 dot -0.0015662089736675894
+middle 1 value 6.1008235425597524e-05 grad 0.0007057166134358114 dot 1.1373394949061336e-06
+middle 2 value 0.0 grad 0.0 dot 0.0
+last 0 value 0.6285587684239428 grad 0.17367680368617003 dot -0.00030129768410498876
+last 1 value 0.0 grad 0.0 dot 0.0
+last 2 value 0.0001238997431511549 grad 0.0005415825035734629 dot -8.752817447593654e-07

@@ -1,0 +1,43 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+[38;20m[INFO] Environment: MetaDriveEnv[0m
+[38;20m[INFO] MetaDrive version: 0.5.0[0m
+[38;20m[INFO] Sensors: [lidar: Lidar(), side_detector: SideDetector(), lane_line_detector: LaneLineDetector()][0m
+[38;20m[INFO] Render Mode: none[0m
+[38;20m[INFO] Horizon (Max steps per agent): 1000[0m
+[38;20m[INFO] Assets version: 0.5.0[0m
+[38;20m[INFO] Known Pipes: glxGraphicsPipe[0m
+[38;20m[INFO] Start Scenario Index: 203, Num Scenarios : 1[0m
+pose [100.06378937 -18.81881142   0.20849475   8.68309702] hpr LVecBase3f(-78.05413, -0.4723022, 1.1067504) shape shift T:(pos 0 0 0.595)
+
+chassis transform T:q(pos 100.064 -18.8188 0.536935 hpr -78.0541 -0.472302 1.10675)
+ half LVecBase3f(0.926, 2.2575, 0.595)
+line [101.23812103271484, -20.11660385131836, np.float64(0.5706519717910096)] 4.163149356842041 0.07500000298023224
+contact -0.011350284330546856
+direct pair body [-0.011350284330546856]
+local A LPoint3f(0.92603796, 2.2575125, 0.99988943) vs inverse world LVecBase3f(102.4759, -19.274583, 1.5001085) world LPoint3f(102.64872, -19.180076, 1.4997618)
+line B LVecBase3f(102.64259, -19.170526, 1.5) world LPoint3f(102.64259, -19.170526, 1.5)
+velocity [8.20239258 2.84902263]
+h0 0.21809740587380155 h1 0.33977485143325703 g [0.21015421520748268, 0.20962366801221805] psi1 0.16751153472965208
+current right h 0.21809740587380155 SAT planar box 0.14460078504133733
+tilted True []
+tilted False []
+plan right h 0.33977485143325703 SAT planar box 0.2871233430113056
+tilted True []
+tilted False []
+pos_only right h 0.14759520033536133 SAT planar box 0.09517455377854
+tilted True []
+tilted False []
+actual right h 0.075681515231663 SAT planar box 0.023257624788344256
+tilted True []
+tilted False []
+dt 0.02
+offset 0 xyz discrepancy 0.19697423152160495 pose [100.06378937 -18.81881142   0.20849475   8.68309702] h 0.075681515231663 sat 0.023257624788344256
+offset contact 0 tilt False []
+offset contact 0 tilt True []
+offset 1 xyz discrepancy 1.9073486328125e-06 pose [100.22925568 -18.7644558    0.22509184   8.65782981] h 0.06286029320757996 sat 0.009439347135841603
+offset contact 1 tilt False []
+offset contact 1 tilt True [-0.01135159656405449]
+offset 2 xyz discrepancy 0.19654900260358965 pose [100.39330292 -18.70747566   0.24173367   8.63246099] h 0.053529526902340904 sat -0.00087089020703357
+offset contact 2 tilt False [-0.0008713379502296448, -0.0008713379502296448]
+offset contact 2 tilt True [-0.02167717181146145]

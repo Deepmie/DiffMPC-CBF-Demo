@@ -5,7 +5,7 @@ frozen dynamic network, only train the cost & barrier.
 
 
 import sys
-sys.path.append('/home/deepmiemie/Projects/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel')
+sys.path.append('examples/metadrive-parallel')
 
 from diffmpc_cbf import DmcfAdo
 from diffmpc_cbf.utils import *
@@ -35,15 +35,20 @@ def main(seed: int = 42):
     T: int    = 15
     m: int    = 2
     batch_size: int = 1
-    L: float  = 4.51
+    L_body = 4.515 
+    L_wb   = 2.46894
+    lr     = 1.4166
+    yaw_gain = 0.55
     W: float  = 1.852
     vref: float = 10.0
+    aref: float = 2.5
     eps: float  = 1e-3
     delta_t: float = 5 * 0.02
     train_start_seed: int = 203
     num_scens: int = 1
     test_start_seed: int = train_start_seed
     num_scens_test: int = 1
+    EXPNAME = f'spe{train_start_seed}'
 
     env = ParallelEnv(
         num = batch_size,
@@ -53,23 +58,14 @@ def main(seed: int = 42):
         delta_t = delta_t,
         vref = vref,
         nobs = nobs,
-    )
-
-    env_eval = ParallelEnv(
-        num = 1,
-        config = get_config(num_scens_test, test_start_seed, False),
-        nu = nu,
-        T = T,
-        delta_t = delta_t,
-        vref = vref,
-        nobs = nobs,
+        aref = aref,
     )
     
     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
-    dynamic = MetaDriveDynamic(nx, nu, T, L, delta_t, eps, device, dtype)
-    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L, W, eps, device, dtype)
-    umin    = torch.tensor([-5.0, -pi/4], device=device, dtype=dtype)
-    umax    = torch.tensor([ 5.0,  pi/4], device=device, dtype=dtype)
+    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
+    barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, device, dtype)
+    umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+    umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
     
     # build MPC solver
     mpc = DmcfAdo(
@@ -89,38 +85,21 @@ def main(seed: int = 42):
         dtype          = dtype,
     )
 
-    mpc_eval = DmcfAdo(
-        nx             = nx,
-        nu             = nu,
-        nb             = nb,
-        T              = T,
-        m              = 2,
-        batch_size     = 1,
-        cost           = cost,
-        dynamic        = dynamic,
-        barrier        = barrier,
-        umin           = umin,
-        umax           = umax,
-        two_order_mode = 'heading',
-        device         = device,
-        dtype          = dtype,
-    )
     
     # build Trainer
     trainer = Trainer(
         env = env,
-        env_eval = env_eval,
         mpc = mpc,
-        mpc_eval = mpc_eval,
         delta_t = delta_t,
         N = 500,
         batch_size = batch_size,
         num_epoch = 200,
-        lr = 5e-4,
+        lr = 1e-4,
         loss_weight = [1.0, 0.5, 0.5],
         buffer_size = 48,
         dybuffer_size = 24,
         vref = vref,
+        aref = aref,
         gamma = 0.2,
         eval_nums = 500,
         train_start_seed = train_start_seed,
@@ -130,13 +109,13 @@ def main(seed: int = 42):
         dtype = dtype,
         device = device,
         seed = 203,
+        tensorboard_log_path = f'./log/ct-br-spe/{EXPNAME}',
     )
     try:
         trainer.train()
     finally:
         trainer._writer.close()
         env.close()
-        env_eval.close()
     # lstot_el, lsply_el, lsdym_el = trainer.eval()
     # print(f'total: {lstot_el}, policy: {lsply_el}, dynamic: {lsdym_el}')
 

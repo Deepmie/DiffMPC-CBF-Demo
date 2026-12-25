@@ -1,0 +1,28 @@
+1 base 806 0.0608 0.0235 0.0739 0.0982 0.3673
+1 state 806 0.1313 0.0521 0.122 0.1961 0.3429
+1 action 806 0.0263 0.018 0.0204 0.0538 0.1621
+1 history 806 0.0054 0.0032 0.0099 0.0103 0.0183
+1 partial 806 0.0455 0.0178 0.0562 0.0747 0.2783
+1 multi 806 0.0054 0.0034 0.0114 0.0102 0.0221
+5 base 790 0.4273 0.0916 0.3587 0.5252 1.42
+5 state 790 1.2468 0.3316 0.7906 1.6414 2.036
+5 action 790 0.2275 0.0677 0.0598 0.3194 0.7745
+5 history 790 0.0676 0.0203 0.0279 0.0967 0.227
+5 partial 790 0.41 0.0941 0.31 0.5197 1.3348
+5 multi 790 0.0639 0.0195 0.0319 0.0919 0.2281
+15 base 750 1.6716 0.1643 1.0532 1.708 6.0548
+15 state 750 7.6364 1.246 3.7736 5.5573 9.6878
+15 action 750 1.0028 0.1223 0.113 1.1464 2.2921
+15 history 750 0.4259 0.0669 0.0766 0.5011 1.239
+15 partial 750 1.7826 0.1927 0.9369 1.8967 6.8789
+15 multi 750 0.361 0.0505 0.0616 0.4243 1.0307
+{'seed': 205, 'model': 'base', 'steps': 12, 'converged': 12, 'max_iter': 0, 'failed': 0, 'worst_streak': 0, 'first_steer': -1.0993293954573135e-21}
+{'seed': 205, 'model': 'residual', 'steps': 12, 'converged': 3, 'max_iter': 9, 'failed': 0, 'worst_streak': 7, 'first_steer': 0.18190699815750122}
+{'seed': 205, 'model': 'zero', 'steps': 12, 'converged': 12, 'max_iter': 0, 'failed': 0, 'worst_streak': 0, 'first_steer': 2.302071889505357e-25}
+{'seed': 205, 'model': 'partial', 'steps': 12, 'converged': 11, 'max_iter': 1, 'failed': 0, 'worst_streak': 1, 'first_steer': 0.033314868807792664}
+{'seed': 205, 'model': 'multi', 'steps': 12, 'converged': 0, 'max_iter': 12, 'failed': 0, 'worst_streak': 12, 'first_steer': 0.030196303501725197}
+{'seed': 206, 'model': 'base', 'steps': 12, 'converged': 12, 'max_iter': 0, 'failed': 0, 'worst_streak': 0, 'first_steer': 3.0419862376160507e-22}
+{'seed': 206, 'model': 'residual', 'steps': 12, 'converged': 3, 'max_iter': 9, 'failed': 0, 'worst_streak': 7, 'first_steer': 0.20366482436656952}
+{'seed': 206, 'model': 'zero', 'steps': 12, 'converged': 12, 'max_iter': 0, 'failed': 0, 'worst_streak': 0, 'first_steer': 1.0598581026649687e-22}
+{'seed': 206, 'model': 'partial', 'steps': 12, 'converged': 11, 'max_iter': 1, 'failed': 0, 'worst_streak': 1, 'first_steer': 0.033314868807792664}
+{'seed': 206, 'model': 'multi', 'steps': 12, 'converged': 0, 'max_iter': 12, 'failed': 0, 'worst_streak': 12, 'first_steer': 0.03864790126681328}

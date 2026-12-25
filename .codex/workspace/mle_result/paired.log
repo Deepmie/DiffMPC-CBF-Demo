@@ -1,0 +1,36 @@
+['initial', 'best', 'vh', 'rd', 'cost'] counts [85, 95, 93, 85, 86]
+common n 83 with nonnegative h0 72
+initial track, road h, road risk, vehicle risk, abs steer, accel [1.38485 1.03982 0.1305  0.02496 0.21037 0.34488] hRd < .2, <0 11 8
+best track, road h, road risk, vehicle risk, abs steer, accel [0.95668 1.04304 0.12809 0.02562 0.20663 0.69322] hRd < .2, <0 12 7
+vh track, road h, road risk, vehicle risk, abs steer, accel [1.0441  1.03996 0.12952 0.02633 0.20428 0.51331] hRd < .2, <0 12 8
+rd track, road h, road risk, vehicle risk, abs steer, accel [1.33225 1.04258 0.13033 0.02468 0.21085 0.45638] hRd < .2, <0 11 8
+cost track, road h, road risk, vehicle risk, abs steer, accel [1.33484 1.03924 0.13053 0.02505 0.21058 0.36684] hRd < .2, <0 11 8
+by seed n,track drop, mean margin change, mean rd risk change
+203 12 [0.21091 0.0193  0.     ]
+204 9 [0.0159  0.01704 0.     ]
+205 10 [ 0.01292  0.05034 -0.00938]
+206 12 [ 0.02516 -0.02395  0.     ]
+207 12 [ 1.47229  0.02567 -0.00939]
+208 10 [0.09474 0.00026 0.     ]
+209 12 [0.00554 0.00383 0.     ]
+210 6 [ 2.29192e+00 -1.15050e-01  1.09000e-03]
+common n 84 with nonnegative h0 73
+initial track, road h, road risk, vehicle risk, abs steer, accel [1.54802 1.03393 0.12895 0.02466 0.21431 0.32146] hRd < .2, <0 11 8
+best track, road h, road risk, vehicle risk, abs steer, accel [0.96918 1.03657 0.12657 0.02531 0.20544 0.69428] hRd < .2, <0 12 7
+vh track, road h, road risk, vehicle risk, abs steer, accel [1.10596 1.0343  0.12797 0.02601 0.21016 0.51264] hRd < .2, <0 12 8
+cost track, road h, road risk, vehicle risk, abs steer, accel [1.47533 1.03336 0.12898 0.02475 0.21451 0.34739] hRd < .2, <0 11 8
+by seed n,track drop, mean margin change, mean rd risk change
+203 12 [0.21091 0.0193  0.     ]
+204 9 [0.0159  0.01704 0.     ]
+205 10 [ 0.01292  0.05034 -0.00938]
+206 12 [ 0.02516 -0.02395  0.     ]
+207 12 [ 1.47229  0.02567 -0.00939]
+208 10 [0.09474 0.00026 0.     ]
+209 12 [0.00554 0.00383 0.     ]
+210 7 [ 3.83364e+00 -1.05140e-01  9.40000e-04]
+common sample risk concentration
+initial risk top 1 share 0.34651183103484196 risk top 3 0.8054934505574219
+best risk top 1 share 0.35302845231245866 risk top 3 0.8206418388337551
+vh risk top 1 share 0.3491530711894365 risk top 3 0.8116332168087755
+rd risk top 1 share 0.34698124555042004 risk top 3 0.8065846407680564
+cost risk top 1 share 0.3464262551261039 risk top 3 0.8052945227638044
