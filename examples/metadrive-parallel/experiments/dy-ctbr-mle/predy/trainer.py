@@ -24,90 +24,52 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from math import sqrt, ceil, floor
+from glob import glob
 
-XLABEL = ['px', 'py', 'psi', 'v', 'vy', 'r', 'dltpr']
-ULABEL = ['a', 'dlt']
+TRAJ_COLORS = {
+    'true': '#222222',
+    'pred-0': '#1f77b4',
+    'pred-49': '#ff7f0e',
+    'pred-99': '#2ca02c',
+    'pred-149': '#d62728',
+    'pred-199': '#9467bd',
+}
 
 class DyPreTrainer:
     def __init__(
             self,
-            env: ParallelEnv,
             mpc: DmcfAdad,
-            # basic params
-            delta_t: float,
-            N: int,
-            batch_size: int,
-            num_epoch: int,
+            num_epoch: float,
             lr: float,
-            loss_weight: List[float],
-            buffer_size: int,
-            dybuffer_size: int,
-            vref: float,
-            aref: float,
-            gamma: float,
-            eval_nums: int,
-            # seed config
-            train_start_seed: int,
-            num_scens: int,
-            test_start_seed: int,
-            num_scens_test: int,
-            # utils
-            dtype: torch.dtype,
-            device: torch.device,
-            root_path: str = './log/dy-ctbr-mle',
-            train_log_path: str = 'train.txt',
-            tensorboard_log_path: str = 'exp',
-            checkpoint_path: str = 'ckpt',
+            batch_size: int,
+            root_path: str = 'log/dy-ctbr-mle/predym',
+            data_path: str = 'examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/data',
+            data_save_format: str = 'csv',
         ):
-        self._env = env
         self._mpc = mpc
-        self._delta_t = delta_t
-
-        # train params
-        self._N = N
-        self._bsz = batch_size
+        # train param config
         self._num_epoch = num_epoch
         self._lr = lr
-        self._loss_weight = loss_weight
-        self._buffer_size = buffer_size
-        self._dybuffer_size = dybuffer_size
-        self._vref = vref
-        self._aref = aref
-        self._gamma = gamma
-        self._eval_nums = eval_nums
-
-        # seed config
-        self._train_start_seed = train_start_seed
-        self._num_scens = num_scens
-        self._test_start_seed = test_start_seed
-        self._num_scens_test = num_scens_test
-
-        # utils
-        self._dtype = dtype
-        self._device = device
-
+        self._bsz = batch_size
+        self._dtype = mpc._dtype
+        self._device = mpc._device
         self._root_path = root_path
-        if not os.path.exists(root_path): os.makedirs(root_path)
-        self._train_log_path = os.path.join(root_path, train_log_path)
-        self._ckpt_path = os.path.join(root_path, checkpoint_path)
-        tensorboard_log_path = os.path.join(root_path, tensorboard_log_path)
-        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
-        if os.path.exists(tensorboard_log_path): shutil.rmtree(tensorboard_log_path)
-        os.mkdir(self._ckpt_path)
-
+        self._data_path = data_path
+        self._data_save_format = data_save_format
         self._nx = mpc._nx
         self._nu = mpc._nu
-        self._nb = mpc._nb
-        self._nobs = self._nb-2
         self._T  = mpc._T
-        self._ntau = mpc._ntau
-        self._nv = mpc._nv
-        self._vardim = mpc._vardim
-        self._n_total = self._N * (self._T + 1)
-        self._normalizer = dybuffer_size * (self._T + 1)
 
-        self._writer = SummaryWriter(log_dir=tensorboard_log_path)
-        self._labels = [f'vec{i}' for i in range(self._nobs)] + ['left', 'right']
+        if not os.path.exists(root_path): os.makedirs(root_path)
+        self._train_log_path = os.path.join(root_path, 'train.txt')
+        self._ckpt_path = os.path.join(root_path, 'ckpt')
+        self._tensorboard_path = os.path.join(root_path, 'tsb')
+        if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
+        if os.path.exists(self._tensorboard_path): shutil.rmtree(self._tensorboard_path)
+        os.mkdir(self._ckpt_path)
+        os.mkdir(self._tensorboard_path)
+
+        self._writer = SummaryWriter(log_dir=self._tensorboard_path)
         # frozen cost & barrier
         self._mpc._cost.requires_grad_(False)
         self._mpc._cost.eval()
@@ -120,15 +82,16 @@ class DyPreTrainer:
         # set optim
         optimizer = torch.optim.Adam(self._mpc._dynamic.parameters(), lr=self._lr)
         optimizer.zero_grad()
-        with torch.no_grad(): envs, x, y = self._collect_data()
+        env_ids, labels, xs, ys = self._get_data()
 
         fig, axs = self._init_figure()
-        self._add_trajector(y, envs, 'true', axs=axs)
+        self._add_trajector(ys, env_ids, labels, 'true', axs=axs)
+        # START TRAIN
         for epoch in tqdm(range(self._num_epoch)):
             optimizer.zero_grad()
-            params = ({'hid': self._mpc._dynamic._get_hidden(x[:, 0], None)}, {'hid': 0})
-            y_pred: Tensor = self._mpc._dynamic.forward(x, params)[:, 0, :] # (N, T, nx)
-            err = y - y_pred # (N, nx)
+            params = ({'hid': self._mpc._dynamic._get_hidden(xs, None)}, {'hid': 0})
+            y_pred: Tensor = self._mpc._dynamic.forward(xs.unsqueeze(1), params)[:, 0, :] # (N, T, nx)
+            err = ys - y_pred # (N, nx)
             err = torch.cat([
                 err[:, 0:2],
                 torch.atan2(torch.sin(err[:, 2:3]), torch.cos(err[:, 2:3])),
@@ -140,91 +103,28 @@ class DyPreTrainer:
             torch.nn.utils.clip_grad_norm_(self._mpc._dynamic.parameters(), float('inf'), error_if_nonfinite=True)
             optimizer.step()
 
-            if (epoch+1) % 50 == 0:
-                self._add_trajector(y_pred, envs, f'pred-{epoch}', axs=axs)
+            if (epoch == 0) or ((epoch+1) % 50 == 0):
+                self._add_trajector_predictive(xs, env_ids, labels, f'pred-{epoch}', axs=axs)
             
             self._writer.add_scalars('train/loss', {'loss': loss.item()}, epoch)
         self.save_ckpt(epoch-1, path='pretrain_latest.pt')
 
         for ax in axs: ax.legend()
-        fig.savefig(os.path.join(self._root_path, 'traj-change.png'))
+        # fig.savefig(os.path.join(self._root_path, 'traj-change.png'))
+        # fig.show()
 
-    def _collect_data(self) -> Tuple[Tensor, Tensor]:
-        env_ls: List[Tensor] = []
-        x_ls: List[Tensor]  = []
-        y_ls: List[Tensor]  = []
-
-        # Collect Data
-        self._mpc.reset()
-        self._env.reset_async()
-        ids, obses, _, _, _, info = self._env.recv_step(self._bsz)
-        undone_ids = np.arange(0, self._bsz, dtype=np.int32)
-        delta_prev = self._mpc._zeros(self._bsz, 1)
-        
-        for k in tqdm(range(self._N)):
-            # get transitor data
-            self._env.get_transitor_data_async(undone_ids)
-            prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = self._env.recv_transitor()
-            prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks = self._np2ts(prefs, psirefs, nlefts, nrights, vrefs, poses, headings, lengths, widths, masks)
-
-            pctn = {
-                'cost': {'pref': (prefs, 0), 'psiref': (psirefs, 0), 'vref': (vrefs, 0)},
-                'barrier': {
-                    'pvc': (poses, 0), 'psivc': (headings, 0), 'lenvc': (lengths, 0), 'widvc': (widths, 0), 'maskvc': (masks, 0),
-                    'pref': (prefs, 0), 'psiref': (psirefs, 0), 'nleft': (nlefts, 0), 'nright': (nrights, 0),
-                },
-            }
-            params = SystemParams(pctn)
-
-            # get ego curr state
-            self._env.get_ego_state_async(undone_ids)
-            ego_states = self._env.recv_egostate() # (bud, nx-1)
-            x_curr = self._mpc._tensor(ego_states) # (bud, nx-1)
-            x_curr = torch.concat([x_curr, delta_prev[undone_ids]], dim=-1) # (bud, nx)
-
-            # solve mpc
-            zeta, sqp_status = self._mpc.forward(x_curr, params, env_ids=undone_ids) # (bud, vd)
-            pad = zeta.new_zeros(zeta.shape[0], (self._T+1) * self._nv - self._vardim)
-            zeta_full = torch.concat([zeta, pad], dim=-1).view(zeta.shape[0], self._T+1, self._nv) # (bud, T+1, nv)
-
-            # interaction with parallel env
-            u_envs = zeta[:, self._nx: self._ntau].detach().clone() # (bud, nu)
-            delta_prev[undone_ids] = u_envs[:, 1:2] # (bud, 1)
-            self._env.ctrl2act_async(u_envs, undone_ids)
-            actions = self._env.recv_ctrl2act()
-            self._env.step_async(actions, undone_ids)
-            ids, obses, rewards, terminateds, truncateds, info = self._env.recv_step()
-
-            # get ego next state
-            self._env.get_ego_state_async(undone_ids)
-            ego_states = self._env.recv_egostate() # (bud, nx-1)
-            x_next = self._mpc._tensor(ego_states) # (bud, nx-1)
-            x_next = torch.concat([x_next, delta_prev[undone_ids]], dim=-1) # (bud, nx)
-
-            # push data into buffer
-            valid: Tensor = (sqp_status == SQPStatus.CONVERGED.value) # (bud, )
-            idsts: Tensor = self._mpc._tensor(ids)
-            env_ls.append(idsts[valid]) # (bv, )
-            x_ls.append(zeta_full[valid, :self._T, :self._ntau]) # (bv, T, ntau)
-            y_ls.append(x_next[valid]) # (bv, nx)
-
-            dones = (terminateds | truncateds).flatten() # (bud, )
-            undone_ids = ids[~dones]
-            if len(undone_ids) == 0: break
-
-        envts = torch.concat(env_ls, dim=0).unsqueeze(-1) # (N, 1)
-        xts = torch.concat(x_ls, dim=0) # (N, T, ntau)
-        yts = torch.concat(y_ls, dim=0) # (N, nx)
-
-        # write in files
-        labels = ['env_id'] + [f'{n}{t}' for t in range(self._T) for n in XLABEL+ULABEL] + [f'{n}_pred' for n in XLABEL] # (1+T*ntau+nx)
-        datas = torch.concat([envts, xts.view(xts.shape[0], -1), yts], dim=-1).detach().cpu().numpy() # (N, 1+T*ntau+nx)
-        df = pd.DataFrame(datas, columns=labels)
-        df.to_csv(os.path.join(self._root_path, 'dynamic.csv'), index=False)
-        return envts, xts, yts
+    def _get_data(self) -> Tuple[ndarray, ndarray, Tensor, Tensor]:
+        datas: List[ndarray] = []
+        for dpth in glob(os.path.join(self._data_path, f'*.{self._data_save_format}')):
+            datas.append(pd.read_csv(dpth).to_numpy())
+        datas = np.concatenate(datas)
+        env_ids, labels, xs, ys = datas[:, 0], datas[:, 1], datas[:, 2: 11], datas[:, 11: 18]
+        xs, ys = self._np2ts(xs.astype(np.float64), ys.astype(np.float64))
+        xs.requires_grad_(); ys.requires_grad_()
+        return env_ids, labels, xs, ys
 
     def _init_figure(self) -> Tuple[Figure, List[Axes]]:
-        fig, ax = plt.subplots(figsize=(20, 20))
+        fig, ax = plt.subplots(figsize=(40, 40))
         ax.set_frame_on(False)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -242,11 +142,47 @@ class DyPreTrainer:
 
         return fig, axs
     
-    def _add_trajector(self, y: Tensor, envs: Tensor, prefix: str, axs: List[Axes]):
+    def _add_trajector(self, y: Tensor, env_ids: ndarray, labels: ndarray, prefix: str, axs: List[Axes]):
+        color = TRAJ_COLORS.get(prefix)
         for i in range(self._bsz):
-            _y = y[(envs == i).flatten()].detach().cpu().numpy()
-            axs[i].plot(_y[:, 0], _y[:, 1], marker='.', label=f'{prefix}')
-    
+            _y: ndarray = y.detach().cpu().numpy()
+            _y = _y[(env_ids == i) & (labels == 'IDMPolicy')]
+            axs[i].plot(_y[:, 0], _y[:, 1], marker='.', color=color, label=f'{prefix}')
+
+    def _add_trajector_predictive(self, xs: Tensor, env_ids: ndarray, labels: ndarray, prefix: str, axs: List[Axes], split_num: int=5):
+        color = TRAJ_COLORS.get(prefix)
+        for i in range(self._bsz):
+            _xs = xs[(env_ids == i) & (labels == 'IDMPolicy')]
+            N = _xs.shape[0]
+
+            if N <= self._T:
+                continue
+            
+            step = max(N // split_num, 1)
+            steps: List[int] = [k * step for k in range(split_num) if k * step + self._T <= N]
+
+            for j, s in enumerate(steps):
+                _x = _xs[s, :self._nx].detach() # (nx, )
+                _us = _xs[s: s+self._T, self._nx:] # (T, nu)
+                _ys_pred = [_x.detach().cpu().numpy()]
+
+                with torch.no_grad():
+                    for t in range(self._T):
+                        _tau = torch.concat([_x, _us[t]], dim=-1).unsqueeze(0) # (1, ntau)
+                        params = ({'hid': self._mpc._dynamic._get_hidden(_tau, None)}, {'hid': 0})
+                        y_pred: Tensor = self._mpc._dynamic.forward(_tau.unsqueeze(1), params)[0, 0, :] # (nx, )
+                        _x = y_pred
+                        _ys_pred.append(_x.detach().cpu().numpy())
+
+                    _ys_pred = np.stack(_ys_pred, axis=0)
+                    axs[i].plot(
+                        _ys_pred[:, 0],
+                        _ys_pred[:, 1],
+                        marker='.',
+                        color=color,
+                        label=prefix if j == 0 else None,
+                    )
+        
     def save_ckpt(self, epoch: int, optimizer: Optional[torch.optim.Optimizer]=None, metrics: Optional[Dict]=None, eval_loss: Optional[float]=None, path: str = 'ckpt.pt'):
         ckpt = {
             'epoch': epoch,

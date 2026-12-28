@@ -207,7 +207,74 @@ class MetaDriveDynamic(Dynamic):
         drt[..., 2:3] = 1.0
         drt[..., 5:6] = beta
         return wt.unsqueeze(-1) * drt.unsqueeze(-1) * drt.unsqueeze(-2)
+
+
+class MetaDriveDynamicBicycleModel(Dynamic):
+    def __init__(
+            self,
+            nx: int,
+            nu: int,
+            T: int,
+            L_wb: float,
+            lr: float,
+            delta_t: float,
+            yaw_gain: float,
+            eps: float,
+            device: torch.device,
+            dtype: torch.dtype,
+        ):
+        super().__init__(nx, nu, T, device, dtype)
+        self._L_wb = L_wb
+        self._lr = lr
+        self._k = self._lr / self._L_wb
+        self._delta_t = delta_t
+        self._yaw_gain = yaw_gain
+        self._eps = eps
+    
+    def _define_dynamic_equation(self, tau: Tensor, params: Dict[str, Any]) -> Tensor:
+        '''
+        Arguments:
+            - tau[T, ntau]: combination of x and u
+            - params: some parameters of dynamic equation
+        Returns:
+            - Next State[T, nx]: the next state sequence of T+1 element
+        '''
+        px, py, psi, v, vy, r, dltpr, a, dlt = [tau[:, i:i+1] for i in range(self._ntau)] # (T, 1)
+        beta = torch.arctan(self._k * torch.tan(dlt))
+        yaw  = self._yaw_gain * v * torch.sin(beta) / self._lr
+        return torch.concat([
+            px + self._delta_t * v * torch.cos(psi + beta),
+            py + self._delta_t * v * torch.sin(psi + beta),
+            psi + self._delta_t * yaw,
+            v + self._delta_t * a,
+            v * torch.sin(beta),
+            yaw,
+            dlt,
+        ], dim=-1) # (T, 6)
+
+    def _get_hidden(self, tau: Tensor, *args, **kwargs):
+        return 
         
+    def heading_curv(self, tau: Tensor, dveq: Tensor) -> Tensor:
+        '''
+        Arguments:
+            - tau[b, T, ntau]: combination of x and u
+            - dveq[b, T, nx]: dual variable of equation
+        Returns:
+            - weight[b, T, ntau, ntau]
+        '''
+        bsz = tau.shape[0]
+        psi, v, dlt = tau[..., 2:3], tau[..., 3:4], tau[..., 8:9]
+        dlt_tan = torch.tan(dlt) # (b, T, 1)
+        angle = psi + torch.atan(self._k * dlt_tan) # (b, T, 1)
+        beta = self._k * (1.0 + dlt_tan.square()) / (1.0 + (self._k * dlt_tan).square()) # (b, T, 1)
+        pj = dveq[..., 0:1] * torch.cos(angle) + dveq[..., 1:2] * torch.sin(angle) # (b, T, 1)
+        wt = (-self._delta_t * v * pj).clamp_min(0) # (b, T, 1)
+        drt = torch.zeros(size=[bsz, self._T, self._ntau], dtype=self._dtype, device=self._device) # (b, T, ntau)
+        drt[..., 2:3] = 1.0
+        drt[..., 5:6] = beta
+        return wt.unsqueeze(-1) * drt.unsqueeze(-1) * drt.unsqueeze(-2)
+
 
 class MetaDriveBarrier(Barrier):
     def __init__(
