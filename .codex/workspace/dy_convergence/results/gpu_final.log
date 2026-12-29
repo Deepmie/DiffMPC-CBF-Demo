@@ -1,0 +1,6 @@
+/workspace/DiffMPC-CBF-Demo/.venv/lib/python3.11/site-packages/pygame/pkgdata.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_stream, resource_exists
+cuda:2 [1, 1, 1, 1, 1] 15 [[2.4687318386986865, -0.24348881991754748], [2.328066195858162, 0.24401308948115857], [2.799999999816386, -0.13428801896755474], [2.3472067100869096, -0.015279147389660219], [2.319362316831423, -0.038110072012148076]]
+cuda:2 [1, 1, 1] 32 [[2.3292140898972917, 0.23958952993134994], [2.491279871831238, 0.07268162491289515], [0.4936645672438397, -0.6981317007976924]]
+MetaDriveCost 0.03577647954775561
+MetaDriveBarrier 0.3957301139627651

@@ -232,6 +232,6 @@ class Display:
         fig.update_xaxes(title_text='horizon step', row=2, col=2)
         fig.update_yaxes(title_text='abs error', row=2, col=2)
 
-        out_path = os.path.join(self._root_path, 'traj-change.html')
+        out_path = os.path.join(self._root_path, 'index.html')
         fig.write_html(out_path, include_plotlyjs='cdn')
         print(f'wrote {out_path}')

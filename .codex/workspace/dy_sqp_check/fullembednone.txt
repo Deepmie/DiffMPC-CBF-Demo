@@ -1,0 +1,1 @@
+61 embednone 1000 False LINE_SEARCH_FAILED 8 a,steer 2.8 0.0 init eq 0.0 final eq,ineq,stat,cp,step 1.78e-15 0 224 1.14 0.222

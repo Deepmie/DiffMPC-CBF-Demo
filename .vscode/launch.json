@@ -8,6 +8,14 @@
             "name": "MainDebugger",
             "type": "debugpy",
             "request": "launch",
+            "program": "examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "PredymDebugger",
+            "type": "debugpy",
+            "request": "launch",
             "program": "examples/metadrive-parallel/experiments/dy-ctbr-mle/predy/main.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"

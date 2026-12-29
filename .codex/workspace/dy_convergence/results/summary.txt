@@ -1,0 +1,44 @@
+base 60 {'FAILED': 5, 'CONVERGED': 23, 'LINE_SEARCH_FAILED': 9, 'MAX_ITERATIONS': 23} calls mean/median 58.05 68.0 returned OK n/a
+extra_smoothnewtonactivesoc 123 {'CONVERGED': 122, 'MAX_ITERATIONS': 1} calls mean/median 12.5 9 returned OK n/a
+newtonactivesoc 60 {'CONVERGED': 36, 'MAX_ITERATIONS': 22, 'LINE_SEARCH_FAILED': 2} calls mean/median 41.35 19.0 returned OK n/a
+newtonsoc 60 {'CONVERGED': 36, 'MAX_ITERATIONS': 23, 'LINE_SEARCH_FAILED': 1} calls mean/median 41.1 20.0 returned OK n/a
+scale 60 {'CONVERGED': 24, 'LINE_SEARCH_FAILED': 11, 'MAX_ITERATIONS': 25} calls mean/median 62.03 76.5 returned OK n/a
+smooth 60 {'CONVERGED': 41, 'MAX_ITERATIONS': 19} calls mean/median 59.95 60.5 returned OK n/a
+smoothnewton 60 {'CONVERGED': 56, 'MAX_ITERATIONS': 4} calls mean/median 16.4 11.0 returned OK n/a
+smoothnewtonactivesoc 60 {'CONVERGED': 60} calls mean/median 12.9 9.0 returned OK n/a
+smoothnewtonsoc 60 {'CONVERGED': 56, 'MAX_ITERATIONS': 4} calls mean/median 16.28 9.0 returned OK n/a
+smoothsoc 60 {'CONVERGED': 44, 'MAX_ITERATIONS': 16} calls mean/median 53.3 50.5 returned OK n/a
+unseen_base 60 {'FAILED': 4, 'CONVERGED': 20, 'LINE_SEARCH_FAILED': 8, 'MAX_ITERATIONS': 28} calls mean/median 62.05 78.5 returned OK n/a
+unseen_smoothnewtonactivesoc 60 {'CONVERGED': 60} calls mean/median 14.95 11.0 returned OK n/a
+trained base 60 {'FAILED': 4, 'CONVERGED': 19, 'LINE_SEARCH_FAILED': 12, 'MAX_ITERATIONS': 25} calls mean/median 62.9 78.5 returned OK 0
+trained smoothnewtonactivesocchecked 60 {'CONVERGED': 60} calls mean/median 14.93 12.0 returned OK 60
+warm base 60 {'CONVERGED': 36, 'FAILED': 4, 'MAX_ITERATIONS': 20} calls mean/median 45.63 30.0 returned OK 11
+warm smoothnewtonactivesocchecked 60 {'CONVERGED': 60} calls mean/median 9.57 6.0 returned OK 60
+verify 243 242 195 max per criterion 1.73e-07 1.4e-08 0.012934004 8.75e-07 0.0 0.000824683 restarts 0 mean calls 13.21
+verifychecked 243 242 242 max per criterion 3.4e-08 0.0 0.000978172 0.000157038 0.0 0.000824683 restarts 0 mean calls 13.19
+verifycheckedreg 243 242 242 max per criterion 1e-09 0.0 0.000999884 3.598e-06 0.0 0.000984446 restarts 0 mean calls 14.4
+verifycheckedrestart 243 243 243 max per criterion 3.4e-08 0.0 0.000978172 0.000157038 0.0 0.000824683 restarts 1 mean calls 13.4
+base 203 36 {'CONVERGED': 20, 'LINE_SEARCH_FAILED': 1, 'MAX_ITERATIONS': 15} 55.556 % progress 0.097667 calls 53.47 seconds 268.22 None
+base 204 36 {'CONVERGED': 19, 'LINE_SEARCH_FAILED': 3, 'MAX_ITERATIONS': 14} 52.778 % progress 0.079815 calls 55.44 seconds 274.21 None
+base 205 36 {'CONVERGED': 20, 'LINE_SEARCH_FAILED': 3, 'MAX_ITERATIONS': 13} 55.556 % progress 0.085235 calls 53.72 seconds 272.29 None
+base 206 36 {'CONVERGED': 19, 'LINE_SEARCH_FAILED': 1, 'MAX_ITERATIONS': 16} 52.778 % progress 0.13472 calls 55.89 seconds 292.53 None
+base 207 36 {'CONVERGED': 19, 'LINE_SEARCH_FAILED': 1, 'MAX_ITERATIONS': 16} 52.778 % progress 0.087078 calls 55.97 seconds 288.18 None
+base 97 180 pooled 53.889 per seed 53.889
+checked 203 36 {'CONVERGED': 36} 100.0 % progress 0.09766 calls 6.75 seconds 37.86 None
+checked 204 36 {'CONVERGED': 36} 100.0 % progress 0.079806 calls 6.81 seconds 40.51 None
+checked 205 36 {'CONVERGED': 36} 100.0 % progress 0.085255 calls 6.75 seconds 38.53 None
+checked 206 36 {'CONVERGED': 36} 100.0 % progress 0.13475 calls 6.75 seconds 39.3 None
+checked 207 36 {'CONVERGED': 36} 100.0 % progress 0.08707 calls 6.83 seconds 39.16 None
+checked 180 180 pooled 100.0 per seed 100.0
+final 203 231 {'CONVERGED': 224, 'MAX_ITERATIONS': 7} 96.97 % progress 0.97796 calls 11.76 seconds 455.87 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+final 204 278 {'CONVERGED': 265, 'MAX_ITERATIONS': 12, 'FAILED': 1} 95.324 % progress 0.98213 calls 11.56 seconds 554.13 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+final 205 255 {'CONVERGED': 249, 'MAX_ITERATIONS': 6} 97.647 % progress 0.97982 calls 10.78 seconds 461.18 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+final 206 80 {'CONVERGED': 80} 100.0 % progress 0.42324 calls 9.14 seconds 117.81 {'crash_vehicle': False, 'out_of_road': True, 'arrive_dest': False}
+final 207 261 {'CONVERGED': 251, 'MAX_ITERATIONS': 10} 96.169 % progress 0.9787 calls 14.02 seconds 620.33 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+final 1069 1105 pooled 96.742 per seed 97.222
+active 203 234 {'CONVERGED': 234} 100.0 % progress 0.97943 calls 9.4 seconds 382.1 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+active 204 276 {'CONVERGED': 276} 100.0 % progress 0.98169 calls 8.72 seconds 422.56 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+active 205 255 {'CONVERGED': 255} 100.0 % progress 0.97942 calls 8.36 seconds 351.23 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+active 206 130 {'CONVERGED': 127, 'FAILED': 1, 'MAX_ITERATIONS': 2} 97.692 % progress 0.59586 calls 14.95 seconds 404.84 {'crash_vehicle': False, 'out_of_road': True, 'arrive_dest': False}
+active 207 261 {'CONVERGED': 261} 100.0 % progress 0.97863 calls 10.17 seconds 463.69 {'crash_vehicle': False, 'out_of_road': False, 'arrive_dest': True}
+active 1153 1156 pooled 99.74 per seed 99.538

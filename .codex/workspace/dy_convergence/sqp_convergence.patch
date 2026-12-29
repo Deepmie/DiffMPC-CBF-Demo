@@ -1,0 +1,390 @@
+diff --git a/src/diffmpc_cbf/newton.py b/src/diffmpc_cbf/newton.py
+new file mode 100644
+--- /dev/null
++++ b/src/diffmpc_cbf/newton.py
+@@ -0,0 +1,135 @@
++"""Experimental options for the second order MetaDrive problem (m=2)."""
++
++import torch
++
++
++@torch.no_grad()
++def reduced_curvature(s, zeta, params, Q):
++    # Differentiate the local weighted dynamics and barrier using the *previous*
++    # NLP multiplier estimate. All time blocks are independent before HOCBF.
++    b, T, nx, nu, nv, nt = s._bsz, s._T, s._nx, s._nu, s._nv, s._ntau
++    # Here f(x,u) - x_next = 0 and -HOCBF - slack <= 0.
++    mult = s._dvneq[:b]
++    w = (
++        (s._brwt.detach().mT @ mult[:, : s._Tm, : s._nb].transpose(1, 2).unsqueeze(-1))
++        .squeeze(-1)
++        .transpose(1, 2)
++    )
++    lower = mult[:, 0, s._nb : 2 * s._nb]
++    w[:, 1] += lower
++    w[:, 0] -= lower * (1 - s._gamma[:, 0, :, 0].detach())
++    with torch.enable_grad():
++        tau = zeta[:b, :, :nt].detach().requires_grad_()
++        f = s._dynamic(tau[:, :T], s._tcon(params["dynamic"]))
++        h = s._barrier(tau[:, :, :nx], s._tcon(params["barrier"], "full"))
++        val = (f * s._dveq[:b, 1:]).sum() - (h * w).sum()
++        g = torch.autograd.grad(val, tau, create_graph=True)[0]
++        H = torch.autograd.grad(
++            g.sum((0, 1)), tau, torch.eye(nt, device=Q.device, dtype=Q.dtype), is_grads_batched=True
++        )[0].movedim(0, -2)
++    rows = torch.arange(T + 1, device=Q.device)[:, None] * nv
++    ix = (rows + torch.arange(nx, device=Q.device)).flatten()
++    iu = (rows[:-1] + nx + torch.arange(nu, device=Q.device)).flatten()
++    it = (rows + torch.arange(nt, device=Q.device)).flatten()
++    # Z maps a control step to a linearized feasible state/control step.
++    A = s._Av[:b].detach()
++    Z = Q.new_zeros(b, Q.size(-1), nu * T)
++    Z[:, ix] = torch.linalg.solve_triangular(-A[:, :, ix], A[:, :, iu], upper=False, unitriangular=True)
++    Z[:, iu] = torch.eye(nu * T, device=Q.device, dtype=Q.dtype)
++    if s._correction == "active":
++        s._Z = Z
++    Zt = Z[:, it].view(b, T + 1, nt, -1)
++    correction = (Zt.mT @ H @ Zt).sum(1)
++    base = Z.mT @ Q @ Z
++    # Keep a small multiple of the positive stage costs, lift the remaining
++    # curvature onto controls. Rebuild from a fresh Q each iteration.
++    remain = 0.98 * base + correction
++    # Fall back to the original stage Hessian per sample on invalid curvature.
++    finite = torch.isfinite(remain).all(dim=(1, 2), keepdim=True)
++    remain = torch.where(finite, remain, 0.0)
++    d, V = torch.linalg.eigh((remain + remain.mT) * 0.5)
++    B = (V * d.clamp_min(0).unsqueeze(1)) @ V.mT
++    out = Q.clone()
++    out[:, it[:, None], it] *= 0.02
++    out[:, iu[:, None], iu] += B
++    return torch.where(finite, out, Q)
++
++
++def corrected_search(s, step, eq, ineq, pred, x0, params, active):
++    """Line search with second-order dynamics correction and slack restoration."""
++    b = s._bsz
++    alpha = s._ls_alpha_init * s._ones(b)
++    accepted = torch.zeros_like(active)
++    s._accepted_z = s._zeta[:b].clone()
++    if not active.any():
++        return accepted, alpha
++    curr = s._metricfunc(s._zeta, eq, ineq, x0, params)
++    L = -s._A[:b, :, :, :, : s._nx].reshape(b, (s._T + 1) * s._nx, -1)
++    for _ in range(s._ls_max_num):
++        pending = active & ~accepted
++        if not pending.any():
++            break
++        z = s._zeta[:b] + alpha[:, None, None] * step
++        f = s._dynamic(z[:, : s._T, : s._ntau], s._tcon(params["dynamic"]))
++        defect = torch.cat([x0[:, None], f], 1) - z[:, :, : s._nx]
++        dz = torch.linalg.solve_triangular(L, defect.reshape(b, -1, 1), upper=False, unitriangular=True)
++        z[:, :, : s._nx] += dz.view_as(defect)
++        if s._correction == "active":
++            active_correct(s, z, step, alpha, ineq, params, L)
++        # For fixed states and controls, the minimum nonnegative soft slack
++        # is the positive part of the HOCBF violation.
++        h = s._barrier(z[:, :, : s._nx], s._tcon(params["barrier"], "full"))
++        hoc = (s._brwt @ h.transpose(1, 2).unsqueeze(-1)).squeeze(-1).transpose(1, 2)
++        z[:, : s._Tm, s._ntau : s._ntau + s._nb] = (-hoc).relu()
++        z[:, 0, s._ntau + s._nb :] = ((1 - s._gamma[:, 0, :, 0]) * h[:, 0] - h[:, 1]).relu()
++        score = s._metricfunc(z, eq, ineq, x0, params, mode="temp")
++        ok = pending & (score <= curr + 1e-4 * alpha * pred + 1e-8)
++        s._accepted_z[ok] = z[ok]
++        accepted |= ok
++        alpha = torch.where(pending & ~ok, alpha * s._ls_decay_rate, alpha)
++    return accepted, alpha
++
++
++def active_correct(s, z, step, alpha, ineq, params, L):
++    """Remove second-order residual in the binding HOCBF rows along the
++    linearized dynamics null space, excluding controls at their bounds."""
++    b = s._bsz
++    t = s._T
++    n = s._nb
++
++    def rows(v):
++        v = v.reshape(b, t, -1)
++        return torch.cat([v[:, : s._Tm, :n].flatten(1), v[:, 0, n : 2 * n]], 1)
++
++    lam = rows(ineq)
++    use = (lam > 1e-3) & (lam < s._slack_weight[0] - 1e-3)
++    if not use.any():
++        return
++    # The residual after restoration should equal that of the original linear model.
++    h = s._barrier(z[:, :, : s._nx], s._tcon(params["barrier"], "full"))
++    hoc = (s._brwt @ h.transpose(1, 2).unsqueeze(-1)).squeeze(-1).transpose(1, 2)
++    low = h[:, 1] - (1 - s._gamma[:, 0, :, 0]) * h[:, 0]
++    margin = torch.cat([hoc.flatten(1), low], 1)
++    target = rows(s._qv[:b] - alpha[:, None] * (s._Gv[:b] @ step.flatten(1).unsqueeze(-1)).squeeze(-1))
++    slack = torch.cat([z[:, : s._Tm, s._ntau : s._ntau + n].flatten(1), z[:, 0, s._ntau + n :]], 1)
++    err = (margin + slack - target) * use
++    GZ = (s._Gv[:b] @ s._Z).view(b, t, s._ng, -1)
++    J = torch.cat([GZ[:, : s._Tm, :n].flatten(1, 2), GZ[:, 0, n : 2 * n]], 1)
++    u = z[:, :t, s._nx : s._ntau]
++    free = ((u > s._umin + 1.0e-5) & (u < s._umax - 1.0e-5)).flatten(1)
++    J = J * use[:, :, None] * free[:, None, :]
++    mat = J.mT @ J
++    mat.diagonal(dim1=-2, dim2=-1).add_(1.0e-7)
++    du = torch.linalg.solve(mat, J.mT @ err.unsqueeze(-1)).view_as(u)
++    du = (u + du).clamp(s._umin, s._umax) - u
++    change = (s._Z @ du.flatten(1).unsqueeze(-1)).view_as(z)
++    good = change.flatten(1).norm(dim=1) < 0.5 * alpha * step.flatten(1).norm(dim=1)
++    z[good] += change[good]
++    f = s._dynamic(z[:, :t, : s._ntau], s._tcon(params["dynamic"]))
++    d = f - z[:, 1:, : s._nx]
++    d = torch.cat([torch.zeros_like(d[:, :1]), d], 1)
++    # A different batch member may be the only one with an active constraint.
++    adjust = torch.linalg.solve_triangular(
++        L, d.flatten(1).unsqueeze(-1), upper=False, unitriangular=True
++    ).view_as(d)
++    z[:, :, : s._nx] += torch.where(use.any(dim=1)[:, None, None], adjust, 0.0)
+diff --git a/src/diffmpc_cbf/dmcf_adad.py b/src/diffmpc_cbf/dmcf_adad.py
+--- a/src/diffmpc_cbf/dmcf_adad.py
++++ b/src/diffmpc_cbf/dmcf_adad.py
+@@ -1,3 +1,4 @@
++from .newton import corrected_search, reduced_curvature
+ from . import Cost, Dynamic, Barrier
+ from .base import SQPStatus, SystemParams, EMPTYPARAM
+ from .utils import *
+@@ -35,12 +36,33 @@
+         ls_alpha_init: float =1.0,
+         ls_max_num: int = 10,
+         ls_decay_rate: float = 0.5,
+-        two_order_mode: str = 'heading', # 'full', 'heading'
++        two_order_mode: str = 'heading', # 'heading', 'reduced', 'none'
+         dynamic_hidden: str = 'use', # 'use', 'nouse'
+         device: torch.device = torch.device('cpu'),
+         dtype: torch.dtype = torch.float32,
++        qp_objective_scale: float = 1.0,
++        qp_retry_scale: Optional[float] = None,
++        return_checked_iterate: bool = False,
++        restart_reg: Optional[float] = None,
++        correction: str = 'off',  # 'off', 'dynamics', 'active'
+     ):
+         super().__init__()
++        if not 0 < qp_objective_scale < float('inf'):
++            raise ValueError("qp_objective_scale must be positive and finite")
++        if correction not in ('off', 'dynamics', 'active'):
++            raise ValueError("Unknown line search correction")
++        if correction == 'active' and two_order_mode != 'reduced':
++            raise ValueError("Active correction requires reduced curvature")
++        if m != 2 and (two_order_mode == 'reduced' or correction != 'off'):
++            raise ValueError("These SQP options require second-order barrier constraints")
++        if qp_retry_scale is not None and not 0 < qp_retry_scale < float('inf'):
++            raise ValueError("qp_retry_scale must be positive and finite")
++        self._qp_objective_scale = qp_objective_scale
++        self._return_checked_iterate = return_checked_iterate
++        if restart_reg is not None and not qp_reg_init < restart_reg <= qp_reg_max:
++            raise ValueError("restart_reg must lie in (qp_reg_init, qp_reg_max]")
++        self._restart_reg = restart_reg
++        self._correction = correction
+         self._nx = nx
+         self._nu = nu
+         self._nb = nb
+@@ -67,6 +89,10 @@
+         self._dtype = dtype
+         self._qp_config = [{'eps': qc[0], 'maxIter': qc[1]} for qc in qp_config]
+ 
++        if qp_retry_scale is not None:
++            # The QP loop retries only samples that failed the original residual tests.
++            self._qp_config.append(dict(self._qp_config[-1], scale=qp_retry_scale))
++
+         self._ntau = nx + nu
+         self._ng = 2 * (2*nb + nu)
+         self._nd = 2*nb + 2 * nu
+@@ -82,7 +108,7 @@
+     def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM, env_ids: Optional[ndarray]=None) -> Tuple[Tensor, Tensor]:
+         '''
+         Arguments:
+-            - x0[b, nx-1]: initial state
++            - x0[b, nx]: initial state
+             - params: other parameters
+         '''
+         if not (x0.device == self._device and x0.dtype == self._dtype): raise ValueError(f'device and dtype of x is {x0.device} and {x0.dtype} respectively, no match DiffMPC-CBFs device {self._device} and dtype {self._dtype}.')
+@@ -107,28 +133,25 @@
+         with torch.no_grad():
+             self._reconstruct_slack(params)
+             self._solution = tuple(torch.zeros_like(v)[:self._bsz] for v in (self._zetav, self._dveqv, self._dvneqv))
+-            # MAIN LOOP
+-            i: int = 0
+-            while i < self._max_iter_nums:
+-                # check which working
+-                working: Tensor = (self._status == SQPStatus.INIT.value) | (self._status == SQPStatus.NEXT_SQP.value)
+-                if not working.any():
+-                    break
+-                
+-                for retry in range(self._max_reg_nums):
+-                    dveq_qp, dvneq_qp = self._forward(retry, x0, params, working)
+-
+-                    working = self._status == SQPStatus.RETRY_REG.value
+-                    if not working.any():
+-                        break
+-                else:
+-                    self._status[working] = SQPStatus.LINE_SEARCH_FAILED.value
+-                
+-                if (self._status != SQPStatus.NEXT_SQP.value).all():
+-                    break
+-                i += 1
+-            else:
+-                self._status[self._status == SQPStatus.NEXT_SQP.value] = SQPStatus.MAX_ITERATIONS.value
++            initial = self._zeta[:self._bsz].clone() if self._restart_reg is not None else None
++            self._run_iterations(x0, params, self._qp_reg_init)
++            # Allow one extra SQP budget only for iteration-limited samples.
++            # Keep the frozen cost and barrier parameters from the first solve.
++            retry = self._status == SQPStatus.MAX_ITERATIONS.value
++            self.restarted = retry & (self._restart_reg is not None)
++            if self._restart_reg is not None and retry.any():
++                state = (self._zeta[:self._bsz], self._dveq[:self._bsz], self._dvneq[:self._bsz],
++                         self._qp_regs, self._status)
++                saved = [value.clone() for value in state]
++                state[0][retry] = initial[retry]
++                state[1][retry] = 0
++                state[2][retry] = 0
++                self._qp_regs[retry] = self._restart_reg
++                self._status[retry] = SQPStatus.INIT.value
++                self._run_iterations(x0, params, self._restart_reg)
++                failed = retry & (self._status != SQPStatus.CONVERGED.value)
++                for value, original in zip(state, saved):
++                    value[failed] = original[failed]
+ 
+         if (self._status == SQPStatus.NEXT_SQP.value).any():
+             raise RuntimeError(f'Failed, status: {self._status}.')
+@@ -138,6 +161,10 @@
+         zeta_delta = self._solution[0]
+         if torch.is_grad_enabled() and (self._status == SQPStatus.CONVERGED.value).any():
+             zeta_delta, _, _, _ = self._solve_qp_subproblem(self._zeta.detach().clone(), x0, params, grad=True)
++        if self._return_checked_iterate:
++            # KKT was tested at zeta, not zeta + delta. Keep the implicit QP
++            # sensitivity but do not apply an unchecked extra step in forward.
++            zeta_delta = zeta_delta - zeta_delta.detach()
+         zeta_final = zeta_final + zeta_delta
+ 
+         # final process
+@@ -153,6 +180,21 @@
+         setattr(self, '_bsz', None) # remote bsz
+         return zeta_final, self._status
+     
++    def _run_iterations(self, x0: Tensor, params: SystemParams, reg_floor: float):
++        self._reg_floor = reg_floor
++        for _ in range(self._max_iter_nums):
++            working = (self._status == SQPStatus.INIT.value) | (self._status == SQPStatus.NEXT_SQP.value)
++            if not working.any():
++                return
++            for retry in range(self._max_reg_nums):
++                self._forward(retry, x0, params, working)
++                working = self._status == SQPStatus.RETRY_REG.value
++                if not working.any():
++                    break
++            else:
++                self._status[working] = SQPStatus.LINE_SEARCH_FAILED.value
++        self._status[self._status == SQPStatus.NEXT_SQP.value] = SQPStatus.MAX_ITERATIONS.value
++
+     def _perception(self, tau: Tensor, params: SystemParams) -> SystemParams:
+         '''
+         Arguments:
+@@ -201,10 +243,13 @@
+         rejected  = search & ~accepts
+         retry_reg = (bad_qp | no_descent | rejected) & can_retry
+         failed    = rejected & ~can_retry
+-        self._zetav[:self._bsz][take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
++        if self._correction == 'off':
++            self._zetav[:self._bsz][take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
++        else:
++            self._zeta[:self._bsz][take] = self._accepted_z[take]
+         self._dveqv[:self._bsz][take] = dveq_qp[take]
+         self._dvneqv[:self._bsz][take] = dvneq_qp[take]
+-        self._qp_regs[unit] = (self._qp_regs[unit] / self._reg_factor).clamp_min(self._qp_reg_init)
++        self._qp_regs[unit] = (self._qp_regs[unit] / self._reg_factor).clamp_min(self._reg_floor)
+ 
+         bump = retry_reg | (take & (alphas <= 0.25) & (self._qp_regs < 1.0))
+         self._qp_regs[bump] = torch.clamp(self._qp_regs[bump] * self._reg_factor, max=self._qp_reg_max)
+@@ -247,6 +292,11 @@
+         _qv = self._qv[:self._bsz]
+         _Av = self._Av[:self._bsz]
+         _bv = self._bv[:self._bsz]
++        if self._two_order_mode == 'reduced':
++            # Freeze the Hessian correction during the implicit backward pass.
++            # This avoids differentiating the eigenvectors at repeated eigenvalues.
++            corrected = reduced_curvature(self, zeta, params, _Qv.detach())
++            _Qv = _Qv + (corrected - _Qv.detach())
+         # reg Q
+         # (b, vd, vd) + (vd, vd)
+         _Qv = _Qv + self._qp_regs.unsqueeze(-1).unsqueeze(-1) * self._cQI[:self._vardim, :self._vardim].unsqueeze(0)
+@@ -282,7 +332,15 @@
+                 break
+             
+             Q, p, G, q, A, b, Gs, qs, As, bs = (v[ids] for v in (_Qv, _pv, _Gv, _qv, _Av, _bv, _Gs, _qs, _As, _bs))
+-            zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, _Gs[ids], _qs[ids], _As[ids], _bs[ids], eps, maxIter)
++            scale = qc.get('scale', self._qp_objective_scale)
++            if scale == 1.0:
++                zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, Gs, qs, As, bs, eps, maxIter)
++            else:
++                zeta_delta, dveq_qp, dvneq_qp = solve_qp(
++                    Q / scale, p / scale, Gs, qs, As, bs, eps / scale, maxIter
++                )
++                # Undo objective scaling before the original residual tests.
++                dveq_qp, dvneq_qp = dveq_qp * scale, dvneq_qp * scale
+             zeta_delta, dveq_qp, dvneq_qp = [cast(Tensor, v) for v in [zeta_delta, dveq_qp, dvneq_qp]]
+             dveq_qp = dveq_qp / scale_a[ids]
+             dvneq_qp = dvneq_qp / scale_g[ids]
+@@ -321,6 +379,8 @@
+         return kkt_ok, stat_ok
+ 
+     def _line_search(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, pred: Tensor, x0: Tensor, params: SystemParams, active: Tensor) -> Tuple[Tensor, Tensor]:
++        if self._correction != 'off':
++            return corrected_search(self, zeta_delta, dveq, dvneq, pred, x0, params, active)
+         _alphas: Tensor = self._ls_alpha_init * self._ones(self._bsz)
+         accepts: Tensor = torch.zeros(self._bsz, dtype=torch.bool, device=self._device)
+         if not active.any():
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/system.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/system.py
+--- a/examples/metadrive-parallel/experiments/dy-ctbr-mle/system.py
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/system.py
+@@ -123,8 +123,10 @@
+             eps: float,
+             device: torch.device,
+             dtype: torch.dtype,
++            smooth_control_abs: bool = False,
+         ):
+         super().__init__(nx, nu, T, device, dtype)
++        self.smooth_control_abs = smooth_control_abs
+         self._L_wb = L_wb
+         self._lr = lr
+         self._k = self._lr / self._L_wb
+@@ -181,8 +183,9 @@
+             r * v,
+             dlt * v,
+             a * dlt,
+-            a.abs(),
+-            dlt.abs(),
++            # Smooth the feature kink near zero without changing DymNet weights.
++            (a.square() + 0.01**2).sqrt() if self.smooth_control_abs else a.abs(),
++            (dlt.square() + 0.003**2).sqrt() if self.smooth_control_abs else dlt.abs(),
+             v.square(),
+             dlt - 0.1 * vy,
+             dltpr - dlt,
+diff --git a/examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py b/examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py
+--- a/examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py
++++ b/examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py
+@@ -69,7 +69,7 @@
+     )
+     
+     cost    = MetaDriveCost(nx, nu, nb, T, vref, device, dtype)
+-    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype)
++    dynamic = MetaDriveDynamic(nx, nu, T, L_wb, lr, delta_t, yaw_gain, eps, device, dtype, smooth_control_abs=True)
+     barrier = MetaDriveBarrier(nx, nu, nb, T, m, L_body, W, eps, delta_t, road_margin, device, dtype)
+     umin    = torch.tensor([-5.0, -40.0 * pi / 180.0], device=device, dtype=dtype)
+     umax    = torch.tensor([ 2.8,  40.0 * pi / 180.0], device=device, dtype=dtype)
+@@ -87,7 +87,12 @@
+         barrier        = barrier,
+         umin           = umin,
+         umax           = umax,
+-        two_order_mode = 'heading',
++        two_order_mode = 'reduced',
++        correction = 'active',
++        qp_objective_scale = 10.0,
++        qp_retry_scale = 100.0,
++        restart_reg = 0.1,
++        return_checked_iterate = True,
+         device         = device,
+         dtype          = dtype,
+         slack_weight   = slack_weight,

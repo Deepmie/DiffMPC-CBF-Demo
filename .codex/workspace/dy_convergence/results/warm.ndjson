@@ -1,0 +1,120 @@
+{"seed": 203, "k": 15, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.2950313578215e-10, 0.0, 0.00015454438000040896, 3.15214738397625e-08, 0.0, 1.4794751447581024e-05]}
+{"seed": 203, "k": 5, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [6.215028491851626e-13, 0.0, 6.03564246250611e-05, 3.8736732067848406e-07, 0.0, 5.7534388334066084e-05]}
+{"seed": 203, "k": 45, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [8.962912356746955e-11, 0.0, 1.0379675251764678e-05, 1.3323554140800183e-09, 0.0, 8.220088575144587e-06]}
+{"seed": 203, "k": 35, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [2.356361633593096e-13, 0.0, 1.881222612588796e-05, 1.904099335269198e-09, 0.0, 8.905353096340776e-07]}
+{"seed": 203, "k": 75, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [1.4210854715202004e-14, 0.0, 7.407514128634204e-05, 5.151401991917313e-07, 0.0, 1.7480140902394165e-05]}
+{"seed": 203, "k": 25, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 8, "returned": [7.105427357601002e-15, 0.0, 2.8288493873837458e-06, 4.906172201177382e-09, 0.0, 4.45073419321513e-07]}
+{"seed": 203, "k": 5, "mode": "base", "status": "CONVERGED", "calls": 24, "returned": [8.406564599994226e-08, 0.0, 0.0027200757307895415, 9.360939982800311e-08, 0.0, 0.0004258439617938066]}
+{"seed": 203, "k": 55, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 22, "returned": [7.105427357601002e-15, 0.0, 0.0001945418433075685, 1.4957189450779172e-08, 0.0, 9.285003223120416e-06]}
+{"seed": 203, "k": 65, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 13, "returned": [1.4210854715202004e-14, 0.0, 0.0003505205659166677, 1.508468814717112e-07, 0.0, 3.263177307543644e-05]}
+{"seed": 203, "k": 95, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [1.9329537970236288e-12, 0.0, 0.0007758868061749141, 6.846068479001766e-08, 0.0, 0.0002462929335957579]}
+{"seed": 203, "k": 15, "mode": "base", "status": "CONVERGED", "calls": 28, "returned": [3.288815175750415e-08, 0.0, 0.0032878824865655663, 4.811862692766065e-10, 0.0, 0.00041227940000033596]}
+{"seed": 203, "k": 85, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 15, "returned": [1.4210854715202004e-14, 0.0, 0.00041696418982050575, 1.283651861539438e-07, 0.0, 0.00013301058551837698]}
+{"seed": 203, "k": 105, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 8, "returned": [1.4210854715202004e-14, 0.0, 2.395083825101023e-06, 8.539119289377831e-08, 0.0, 1.0751561980643152e-06]}
+{"seed": 203, "k": 75, "mode": "base", "status": "CONVERGED", "calls": 29, "returned": [3.3700660262425686e-08, 0.0, 0.0026309165262486823, 1.4795678989657143e-08, 0.0, 0.0003273148098127714]}
+{"seed": 203, "k": 115, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [1.2698964102497712e-10, 0.0, 0.00025700261815173915, 5.904263629979296e-08, 0.0, 0.00012628924366079426]}
+{"seed": 204, "k": 5, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [6.402292584972713e-10, 0.0, 9.64796621800998e-05, 2.690271675318473e-07, 0.0, 6.0268980224891713e-05]}
+{"seed": 203, "k": 85, "mode": "base", "status": "CONVERGED", "calls": 39, "returned": [6.611272773682231e-08, 8.911774042889205e-09, 0.0026179537531962893, 2.4648498721977757e-08, 0.0, 0.0009051636326810923]}
+{"seed": 203, "k": 95, "mode": "base", "status": "CONVERGED", "calls": 18, "returned": [1.3322720815445166e-08, 0.0, 0.0002489105896640474, 3.3128986259562216e-07, 0.0, 0.0002564352448618304]}
+{"seed": 204, "k": 15, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.294922555965087e-10, 0.0, 0.00015454605098475186, 2.65369368123991e-08, 0.0, 1.4794460964185077e-05]}
+{"seed": 203, "k": 105, "mode": "base", "status": "CONVERGED", "calls": 23, "returned": [4.727110036739646e-08, 1.1658472613312744e-11, 0.00028122508242318565, 6.178775667007601e-10, 0.0, 0.00026656188202752313]}
+{"seed": 203, "k": 55, "mode": "base", "status": "CONVERGED", "calls": 47, "returned": [4.071291925811238e-08, 9.078517957777751e-11, 0.03373922997201362, 1.7720167691694794e-08, 0.0, 0.0003193409670025891]}
+{"seed": 204, "k": 25, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 9, "returned": [6.707188623944482e-12, 0.0, 7.401856875892838e-05, 8.233705969961121e-09, 0.0, 3.034268382732037e-06]}
+{"seed": 204, "k": 35, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [2.3530222909018406e-13, 0.0, 1.8803471565716952e-05, 4.618622904421467e-09, 0.0, 8.900934849311436e-07]}
+{"seed": 204, "k": 45, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [9.005013922036564e-11, 0.0, 1.0413193100102716e-05, 3.2675193928689112e-09, 0.0, 8.242251913291354e-06]}
+{"seed": 204, "k": 5, "mode": "base", "status": "CONVERGED", "calls": 24, "returned": [8.406916762737637e-08, 0.0, 0.0027201303143452467, 2.5012304974548192e-09, 0.0, 0.00042585596253925755]}
+{"seed": 203, "k": 115, "mode": "base", "status": "CONVERGED", "calls": 33, "returned": [3.8070095653708336e-07, 1.0881111532583711e-10, 0.004977477392320297, 8.885407671842874e-08, 0.0, 0.00047527454884187134]}
+{"seed": 204, "k": 65, "mode": "base", "status": "FAILED", "calls": 8}
+{"seed": 204, "k": 55, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 14, "returned": [7.105427357601002e-15, 0.0, 0.0003372449137922823, 3.048129569231177e-09, 0.0, 0.00040026671559459896]}
+{"seed": 204, "k": 15, "mode": "base", "status": "CONVERGED", "calls": 31, "returned": [6.008090380760223e-08, 0.0, 0.004509595305655271, 7.875652556517447e-10, 0.0, 0.0004884712274381659]}
+{"seed": 204, "k": 75, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [1.4210854715202004e-14, 0.0, 0.00015016368175296556, 1.6363922410378356e-08, 0.0, 2.7224629073793567e-05]}
+{"seed": 203, "k": 25, "mode": "base", "status": "MAX_ITERATIONS", "calls": 89}
+{"seed": 204, "k": 75, "mode": "base", "status": "CONVERGED", "calls": 14, "returned": [3.5715053831042454e-09, 0.0, 0.0002151015409068772, 1.9096860201257358e-10, 0.0, 0.00012887732668908389]}
+{"seed": 204, "k": 85, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 8, "returned": [4.318767565791859e-14, 0.0, 0.000540289211297138, 0.0001646825122997405, 0.0, 2.0096677924375713e-05]}
+{"seed": 204, "k": 95, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [1.4210854715202004e-14, 0.0, 0.00020678782593135954, 1.425430212846031e-09, 0.0, 6.118853308874547e-05]}
+{"seed": 204, "k": 105, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 4, "returned": [2.611835765026216e-09, 0.0, 0.00027143004722897065, 1.948133159332166e-10, 0.0, 0.000631731608672879]}
+{"seed": 203, "k": 45, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 204, "k": 115, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [3.105604662323458e-11, 0.0, 6.112785114696504e-05, 4.8274940584411965e-09, 0.0, 5.318106571426322e-05]}
+{"seed": 204, "k": 95, "mode": "base", "status": "CONVERGED", "calls": 16, "returned": [3.605051160371353e-09, 0.0, 0.00032207347799644725, 1.7590426056760678e-09, 0.0, 0.00024252248553596422]}
+{"seed": 203, "k": 35, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 204, "k": 105, "mode": "base", "status": "CONVERGED", "calls": 16, "returned": [2.48843199379678e-07, 0.0, 0.0006461995068298609, 3.483692641637279e-08, 0.0, 0.0007152954623235986]}
+{"seed": 205, "k": 5, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [6.213085601558532e-13, 0.0, 6.043479982201647e-05, 4.0042495858966333e-07, 0.0, 5.752978562207211e-05]}
+{"seed": 205, "k": 15, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.295000271576811e-10, 0.0, 0.0001545444320562729, 3.1505353136457544e-08, 0.0, 1.4794772288952242e-05]}
+{"seed": 204, "k": 115, "mode": "base", "status": "CONVERGED", "calls": 15, "returned": [1.566305991573813e-07, 0.0, 0.00027036265830423573, 1.036894797740768e-09, 0.0, 0.0006752121388090217]}
+{"seed": 204, "k": 65, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 26, "returned": [7.105427357601002e-15, 0.0, 0.0006138603249685537, 1.9244120023649213e-07, 0.0, 7.244858790162308e-05]}
+{"seed": 205, "k": 25, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [5.5957682931762065e-11, 0.0, 0.0008058624915299806, 5.861036800774713e-09, 0.0, 0.0001245432651488235]}
+{"seed": 205, "k": 35, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [2.347696689830592e-13, 0.0, 1.880818866653821e-05, 8.471965409102261e-09, 0.0, 8.903462102035732e-07]}
+{"seed": 204, "k": 55, "mode": "base", "status": "CONVERGED", "calls": 48, "returned": [4.0562709602287583e-07, 0.0, 0.003672307858528925, 3.281603650930043e-10, 0.0, 0.0003590554459825481]}
+{"seed": 205, "k": 45, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [8.993624768527386e-11, 0.0, 1.0411333343606449e-05, 1.5452272235902272e-09, 0.0, 8.232441910982598e-06]}
+{"seed": 205, "k": 55, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [2.3046495267742273e-13, 0.0, 0.00044027738383342315, 1.0927529731320361e-07, 0.0, 0.0005249873791818773]}
+{"seed": 205, "k": 5, "mode": "base", "status": "CONVERGED", "calls": 24, "returned": [8.407424623158022e-08, 0.0, 0.0027202114395489026, 6.332409155752898e-08, 0.0, 0.00042586896556101513]}
+{"seed": 205, "k": 15, "mode": "base", "status": "CONVERGED", "calls": 28, "returned": [2.1765841839993527e-07, 0.0, 0.008615249268962998, 1.64716753046755e-09, 0.0, 0.0005646559282661088]}
+{"seed": 205, "k": 65, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [7.105427357601002e-15, 0.0, 5.606678367720174e-05, 9.825345158710996e-10, 0.0, 2.8804087741973654e-05]}
+{"seed": 204, "k": 25, "mode": "base", "status": "MAX_ITERATIONS", "calls": 85}
+{"seed": 204, "k": 45, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 205, "k": 65, "mode": "base", "status": "CONVERGED", "calls": 15, "returned": [7.28355301071737e-08, 0.0, 0.0005774908038672829, 4.309647776112636e-07, 0.0, 0.0005796336393724308]}
+{"seed": 205, "k": 55, "mode": "base", "status": "CONVERGED", "calls": 28, "returned": [1.5892068690379763e-05, 0.0, 0.005817356567150608, 7.940899859819471e-09, 0.0, 0.0003228337889102376]}
+{"seed": 205, "k": 95, "mode": "base", "status": "FAILED", "calls": 8}
+{"seed": 204, "k": 35, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 205, "k": 75, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 14, "returned": [1.4210854715202004e-14, 0.0, 0.00040165829730506354, 1.8526075409368893e-07, 0.0, 1.885655660142421e-05]}
+{"seed": 205, "k": 85, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 12, "returned": [6.367129046225273e-14, 0.0, 5.520377342412599e-05, 3.648928465299215e-05, 0.0, 3.232025431431499e-05]}
+{"seed": 205, "k": 105, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [9.0812690700659e-11, 0.0, 0.00011067025357570069, 3.7509767721223767e-07, 0.0, 1.1936495404423365e-05]}
+{"seed": 205, "k": 115, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [9.658386257438423e-09, 0.0, 0.0003549272725661272, 8.119602563031153e-10, 0.0, 0.0003908687110112953]}
+{"seed": 206, "k": 5, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [6.323835899380015e-10, 0.0, 0.00011243953514425181, 4.6043046865350925e-09, 0.0, 6.86728450994876e-05]}
+{"seed": 205, "k": 85, "mode": "base", "status": "CONVERGED", "calls": 22, "returned": [4.963457335678545e-05, 0.0, 0.011262167185756868, 3.602510405876808e-08, 0.0, 0.0008322574268835546]}
+{"seed": 206, "k": 15, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.294807647882038e-10, 0.0, 0.00015454398940800964, 1.8948103300260929e-10, 0.0, 1.4794614197249097e-05]}
+{"seed": 205, "k": 115, "mode": "base", "status": "CONVERGED", "calls": 15, "returned": [3.0898103242638086e-08, 0.0, 0.0007710899826738542, 8.41970981022298e-09, 0.0, 0.0004040455150192242]}
+{"seed": 205, "k": 105, "mode": "base", "status": "CONVERGED", "calls": 20, "returned": [2.560390788275413e-09, 0.0, 8.884833268285976e-05, 3.0529039992175195e-09, 0.0, 8.535142677676736e-05]}
+{"seed": 205, "k": 75, "mode": "base", "status": "CONVERGED", "calls": 30, "returned": [1.2109989722119963e-07, 7.271785608046859e-08, 0.007521903362903926, 3.7605557016417057e-07, 0.0, 0.0009561156759141153]}
+{"seed": 206, "k": 25, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [5.696271232480399e-11, 0.0, 0.0007872843021057786, 4.722962735339701e-09, 0.0, 0.00012164350374677163]}
+{"seed": 206, "k": 35, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [2.3566999046709114e-13, 0.0, 1.8799317825432805e-05, 1.347225475099213e-07, 0.0, 8.898766701017786e-07]}
+{"seed": 206, "k": 5, "mode": "base", "status": "CONVERGED", "calls": 24, "returned": [8.407692764222929e-08, 0.0, 0.0027202436215898384, 3.827680903222141e-07, 0.0, 0.00042587193936433006]}
+{"seed": 204, "k": 85, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 206, "k": 45, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [8.997674307009706e-11, 0.0, 1.025599008218148e-05, 4.003077038259433e-08, 0.0, 8.27031881439833e-06]}
+{"seed": 206, "k": 55, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [6.675771047071066e-13, 0.0, 0.0006017267820608507, 5.171651601512609e-07, 0.0, 4.0475033993466944e-05]}
+{"seed": 206, "k": 15, "mode": "base", "status": "CONVERGED", "calls": 30, "returned": [1.458431944101335e-07, 0.0, 0.0071458635653564445, 4.3352578790116523e-10, 0.0, 0.0005252736931978345]}
+{"seed": 206, "k": 65, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [3.3295588508508445e-12, 0.0, 0.0005421938577907866, 9.117062009107013e-07, 0.0, 0.00014503267733899234]}
+{"seed": 205, "k": 95, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 33, "returned": [1.7763568394002505e-15, 0.0, 0.0007192794850402871, 2.2349164509478635e-10, 0.0, 1.4719790903616497e-05]}
+{"seed": 206, "k": 75, "mode": "base", "status": "FAILED", "calls": 8}
+{"seed": 205, "k": 25, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 205, "k": 35, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 205, "k": 45, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 206, "k": 55, "mode": "base", "status": "CONVERGED", "calls": 30, "returned": [9.412426801719276e-07, 0.0, 0.016450756385297444, 4.167450521253656e-07, 0.0, 9.06555223688017e-05]}
+{"seed": 203, "k": 65, "mode": "base", "status": "MAX_ITERATIONS", "calls": 150}
+{"seed": 206, "k": 75, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 19, "returned": [1.4210854715202004e-14, 0.0, 0.00030895246814666497, 6.8649257129995644e-09, 0.0, 4.9683337433439594e-05]}
+{"seed": 206, "k": 105, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 11, "returned": [7.105427357601002e-15, 0.0, 1.9745447860168123e-06, 3.787675352786222e-09, 0.0, 8.747695401754981e-07]}
+{"seed": 206, "k": 115, "mode": "base", "status": "FAILED", "calls": 8}
+{"seed": 206, "k": 85, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 21, "returned": [1.7763568394002505e-15, 0.0, 0.00018005475904674911, 2.05577457969302e-08, 0.0, 2.480597899352529e-06]}
+{"seed": 206, "k": 65, "mode": "base", "status": "CONVERGED", "calls": 32, "returned": [3.134532458037853e-07, 2.0855882380245826e-08, 0.011995361296031959, 1.8311992841678726e-07, 0.0, 0.0005785345080257339]}
+{"seed": 206, "k": 95, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 19, "returned": [1.4210854715202004e-14, 0.0, 0.0009708811457809219, 8.55388516920543e-09, 0.0, 0.0004296294847420929]}
+{"seed": 206, "k": 95, "mode": "base", "status": "CONVERGED", "calls": 28, "returned": [1.5429087757423687e-08, 0.0, 0.004228596632636742, 3.225741732826747e-08, 0.0, 0.0007284916049258399]}
+{"seed": 207, "k": 5, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [6.213640713070845e-13, 0.0, 6.000940483069745e-05, 5.27316262358488e-07, 0.0, 5.745453923769293e-05]}
+{"seed": 207, "k": 15, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.294952809542508e-10, 0.0, 0.00015454503862957902, 4.105082093427899e-08, 0.0, 1.479467744376872e-05]}
+{"seed": 207, "k": 35, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [2.351400324451802e-13, 0.0, 1.8798696545987804e-05, 4.408636539382389e-09, 0.0, 8.898724992677789e-07]}
+{"seed": 207, "k": 25, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 7, "returned": [5.689715365519987e-11, 0.0, 0.000787428017500717, 9.129143293539949e-09, 0.0, 0.00012166654970328282]}
+{"seed": 207, "k": 45, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [8.999929794473172e-11, 0.0, 1.04154247676952e-05, 1.747838091889873e-10, 0.0, 8.233759459837086e-06]}
+{"seed": 207, "k": 5, "mode": "base", "status": "CONVERGED", "calls": 24, "returned": [8.405332518890418e-08, 0.0, 0.0027198912090792672, 3.0584171074054876e-08, 0.0, 0.00042581568588054703]}
+{"seed": 206, "k": 25, "mode": "base", "status": "MAX_ITERATIONS", "calls": 81}
+{"seed": 207, "k": 55, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 6, "returned": [5.670186542516831e-13, 0.0, 6.676280531792145e-05, 6.676282461884454e-05, 0.0, 3.294166888247345e-05]}
+{"seed": 206, "k": 45, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 207, "k": 55, "mode": "base", "status": "CONVERGED", "calls": 17, "returned": [6.088411907292923e-05, 4.8527297322351787e-14, 0.009966247558601374, 2.709557614245008e-08, 0.0, 0.0008488234419473742]}
+{"seed": 207, "k": 15, "mode": "base", "status": "CONVERGED", "calls": 30, "returned": [6.24260891868289e-08, 0.0, 0.004628547196454783, 1.414924911750323e-09, 0.0, 0.0005775322078631933]}
+{"seed": 207, "k": 85, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 5, "returned": [1.4210854715202004e-14, 0.0, 8.088844758576009e-06, 1.55946513898625e-09, 0.0, 7.728622171237857e-06]}
+{"seed": 206, "k": 35, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 206, "k": 115, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 31, "returned": [1.4210854715202004e-14, 0.0, 0.0006668373361028091, 4.678161771649704e-09, 0.0, 2.7808609132939064e-05]}
+{"seed": 207, "k": 85, "mode": "base", "status": "CONVERGED", "calls": 17, "returned": [8.426028871855173e-08, 0.0, 0.0013357792436158701, 1.757756414856738e-08, 0.0, 0.0004938288393001397]}
+{"seed": 207, "k": 65, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 19, "returned": [7.105427357601002e-15, 0.0, 0.00023959323384724988, 1.8005108314433856e-08, 0.0, 0.00014854531169639489]}
+{"seed": 207, "k": 75, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 20, "returned": [1.4210854715202004e-14, 0.0, 0.0005807364967732958, 5.510935342126171e-09, 0.0, 0.00010474253743986508]}
+{"seed": 207, "k": 95, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 12, "returned": [1.4210854715202004e-14, 0.0, 0.000797860123738435, 1.9463465269223916e-07, 0.0, 0.00011581414489160568]}
+{"seed": 207, "k": 95, "mode": "base", "status": "CONVERGED", "calls": 22, "returned": [2.280327832115958e-08, 3.730277221050372e-11, 0.00024772218389316163, 2.4304877342272136e-08, 0.0, 0.0001680040775330012]}
+{"seed": 207, "k": 105, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 12, "returned": [1.4210854715202004e-14, 0.0, 0.0003394897595249595, 9.825702850202682e-10, 0.0, 6.825369316339983e-05]}
+{"seed": 207, "k": 65, "mode": "base", "status": "CONVERGED", "calls": 35, "returned": [3.149303759025779e-07, 8.877552204493769e-10, 0.08728723788220805, 1.0170910782255641e-07, 0.0, 0.0006412967377687621]}
+{"seed": 207, "k": 115, "mode": "smoothnewtonactivesocchecked", "status": "CONVERGED", "calls": 10, "returned": [1.2880418953642447e-10, 0.0, 0.0005037395126942863, 4.417119540827258e-07, 0.0, 8.730352719265443e-05]}
+{"seed": 207, "k": 115, "mode": "base", "status": "CONVERGED", "calls": 19, "returned": [1.3769593465440266e-08, 1.7362680746957407e-11, 0.0006538158221456314, 3.9642299298305553e-07, 0.0, 0.0002973041474505133]}
+{"seed": 206, "k": 85, "mode": "base", "status": "MAX_ITERATIONS", "calls": 84}
+{"seed": 207, "k": 35, "mode": "base", "status": "MAX_ITERATIONS", "calls": 87}
+{"seed": 207, "k": 45, "mode": "base", "status": "MAX_ITERATIONS", "calls": 83}
+{"seed": 207, "k": 25, "mode": "base", "status": "MAX_ITERATIONS", "calls": 80}
+{"seed": 206, "k": 105, "mode": "base", "status": "MAX_ITERATIONS", "calls": 80}
+{"seed": 207, "k": 105, "mode": "base", "status": "CONVERGED", "calls": 62, "returned": [1.5850161161345966e-07, 1.8681987880770142e-10, 0.05908047069624445, 7.370574468497566e-08, 0.0, 0.0004425884462974773]}
+{"seed": 207, "k": 75, "mode": "base", "status": "MAX_ITERATIONS", "calls": 80}

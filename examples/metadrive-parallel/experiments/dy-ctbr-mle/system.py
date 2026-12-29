@@ -142,9 +142,10 @@ class MetaDriveDynamic(Dynamic):
             - Next State[T, nx]: the next state sequence of T+1 element
         '''
         px, py, psi, v, vy, r, dltpr, a, dlt = [tau[:, i:i+1] for i in range(self._ntau)] # (T, 1)
-        xnext_res: Union[Tensor, float, None] = params.get('hid') # (, 6) or 0
-        if xnext_res is None: xnext_res = 0.0
+        # xnext_res: Union[Tensor, float, None] = params.get('hid') # (, 6) or 0
+        # if xnext_res is None: xnext_res = 0.0
         vx = (v**2 - vy**2).clamp_min(1e-3).sqrt() # (T, 1)
+        xnext_res = self._get_hidden(tau, params)
         xnext_base: Tensor = torch.concat([
             vx * self._delta_t,
             vy * self._delta_t,
@@ -173,6 +174,8 @@ class MetaDriveDynamic(Dynamic):
             - params: some parameters of dynamic equation
         '''
         px, py, psi, v, vy, r, dltpr, a, dlt = [tau[:, i:i+1] for i in range(self._ntau)] # (b, 1)
+        a_sth = torch.sqrt(a.square() + 0.01**2)
+        dlt_sth = torch.sqrt(dlt.square() + 0.003**2)
         ctx: Tensor = torch.concat([
             v, vy, r, dltpr, a, dlt,
             vy * r,
@@ -180,8 +183,8 @@ class MetaDriveDynamic(Dynamic):
             r * v,
             dlt * v,
             a * dlt,
-            a.abs(),
-            dlt.abs(),
+            a_sth,
+            dlt_sth,
             v.square(),
             dlt - 0.1 * vy,
             dltpr - dlt,

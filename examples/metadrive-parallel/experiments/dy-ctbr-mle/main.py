@@ -49,9 +49,7 @@ def main(seed: int = 42):
     slack_weight = [1e3, 1e3]
 
     train_start_seed: int = 203
-    num_scens: int = 10
-    test_start_seed: int = train_start_seed
-    num_scens_test: int = 10
+    num_scens: int = 5
     batch_size: int = num_scens
     num_process: int = batch_size
     seeds: List[int] = [train_start_seed+i for i in range(num_scens)]
@@ -106,19 +104,14 @@ def main(seed: int = 42):
         num_epoch = 500,
         lr = 5e-4,
         loss_weight = [1.0, 0.5, 0.5],
-        buffer_size = 48,
-        dybuffer_size = 24,
         vref = vref,
         aref = aref,
         gamma = 0.2,
         eval_nums = 500,
-        train_start_seed = train_start_seed,
+        start_seed = train_start_seed,
         num_scens = num_scens,
-        test_start_seed = test_start_seed,
-        num_scens_test = num_scens_test,
         dtype = dtype,
         device = device,
-        tensorboard_log_path = EXPNAME,
     )
     try:
         trainer.train()

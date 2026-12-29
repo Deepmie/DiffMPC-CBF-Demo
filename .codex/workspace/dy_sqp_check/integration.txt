@@ -1,0 +1,15 @@
+6D input: The expanded size of the tensor (7) must match the existing size (6) at non-singleton dimension 1.  Target sizes: [1, 7].  Tensor sizes: [6]
+column 7 max abs error vs finite difference 1.8425426108904103e-09
+column 8 max abs error vs finite difference 1.8781336993435593e-09
+target 0.5 MetaDriveDynamic nouse status 1 steer(rad) -3.3782626294282555e-25 final y 7.822976229204993e-16
+cost grad 6.674915017066504e-25
+target 0.5 MetaDriveDynamic use status 1 steer(rad) -1.3693273241083019e-24 final y -0.1295671205372878
+cost grad 2.7055751791918774e-24
+target 0.5 Embedded nouse status 1 steer(rad) 0.19457305154794846 final y 0.5007290120675562
+cost grad 0.144058063093761
+target -0.5 MetaDriveDynamic nouse status 1 steer(rad) 8.668503489124628e-22 final y -7.823762547734957e-16
+cost grad 1.8619572449469827e-21
+target -0.5 MetaDriveDynamic use status 1 steer(rad) -1.763569177740337e-21 final y -0.12962245571012906
+cost grad 3.788070699375597e-21
+target -0.5 Embedded nouse status 1 steer(rad) -0.20650233149813366 final y -0.5043710896882215
+cost grad 0.12567284630210565

@@ -186,7 +186,7 @@ class DyPreTrainer:
     def save_ckpt(self, epoch: int, optimizer: Optional[torch.optim.Optimizer]=None, metrics: Optional[Dict]=None, eval_loss: Optional[float]=None, path: str = 'ckpt.pt'):
         ckpt = {
             'epoch': epoch,
-            'state_dict': self._mpc.state_dict(),
+            'state_dict': self._mpc._dynamic.state_dict(),
             'optimizer': None if optimizer is None else optimizer.state_dict(),
             'metrics': metrics,
             'eval_loss': eval_loss,
