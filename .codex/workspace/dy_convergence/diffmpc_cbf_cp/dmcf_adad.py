@@ -119,7 +119,7 @@ class DmcfAdad(nn.Module):
             env_ids = self._arange(0, self._bsz)
         else:
             env_ids = self._tensor(env_ids).to(torch.long)
-
+    
         with torch.no_grad(): # re construct state and control
             self._zeta[:self._bsz] = self._zeta_cache[env_ids]
             self._reconstruct(x0, params)

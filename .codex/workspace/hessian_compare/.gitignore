@@ -1,0 +1,10 @@
+/metadrive/
+/data/
+/exp/*
+!/exp/system.py
+!/exp/__init__.py
+!/exp/net.py
+/diffmpc_cbf_cp/*
+!/diffmpc_cbf_cp/newton.py
+/.tmp/
+/results/*.log

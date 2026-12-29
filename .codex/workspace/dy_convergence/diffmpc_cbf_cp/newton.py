@@ -27,6 +27,7 @@ def reduced_curvature(s, zeta, params, Q):
         H = torch.autograd.grad(
             g.sum((0, 1)), tau, torch.eye(nt, device=Q.device, dtype=Q.dtype), is_grads_batched=True
         )[0].movedim(0, -2)
+    
     rows = torch.arange(T + 1, device=Q.device)[:, None] * nv
     ix = (rows + torch.arange(nx, device=Q.device)).flatten()
     iu = (rows[:-1] + nx + torch.arange(nu, device=Q.device)).flatten()
