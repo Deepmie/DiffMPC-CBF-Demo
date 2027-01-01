@@ -2,10 +2,32 @@ from multiprocessing.connection import Connection
 from multiprocessing.shared_memory import SharedMemory
 from .transitor import EnvTransitor
 from .utils import *
-from typing import List, Dict, Tuple, cast
+from typing import List, Dict, Tuple, cast, Optional
 import numpy as np
 from numpy import ndarray
 import traceback
+from metadrive import MetaDriveEnv
+from metadrive.component.vehicle.vehicle_type import DefaultVehicle
+from metadrive.policy.idm_policy import IDMPolicy
+
+def _make_idm_policy(env: MetaDriveEnv, seed: int) -> IDMPolicy:
+    policy = IDMPolicy(env.agent, seed)
+    policy.reset()
+    return policy
+
+def _action_to_ctrl(ego: DefaultVehicle, env: MetaDriveEnv, action: ndarray):
+    steer, throttle = np.clip(np.asarray(action, dtype=float), -1.0, 1.0)
+    mass = ego.MASS
+    f_engine = float(ego.config['max_engine_force'])
+    f_brake = float(ego.config['max_brake_force'])
+    physics_dt = float(env.config['physics_world_step_size'])
+    s_max = np.deg2rad(float(ego.max_steering))
+    delta = steer * s_max
+    if throttle >= 0.0:
+        a = 4.0 * f_engine * throttle / mass
+    else:
+        a = 4.0 * f_brake * throttle / (mass * physics_dt)
+    return np.array([a, delta], dtype=np.float32)
 
 def env_worker(
         conn: Connection,
@@ -13,34 +35,46 @@ def env_worker(
         config: Dict,
         T: int,
         delta_t: float,
-        vref: float,
+        vrefv: float,
         nobs: int,
+        arefv: float,
+        seed: int,
     ):
-    from metadrive import MetaDriveEnv
-    from metadrive.component.vehicle.vehicle_type import DefaultVehicle
     env = None
     shms: List[SharedMemory] = list()
     buffers: Dict = dict()
+    idm_policy: Optional[IDMPolicy] = None
 
     try:
         env = MetaDriveEnv(config)
-        transitor = EnvTransitor(env, T, delta_t, vref, nobs)
+        transitor = EnvTransitor(env, T, delta_t, vrefv, nobs, arefv)
         
         while True:
             cmd, data = conn.recv() # parent --> child
 
-            if cmd == 'reset': # data: seed
+            if cmd == 'reset':
+                if idm_policy is not None:
+                    idm_policy.destroy()
+                    idm_policy = None
+                
                 # full reconstruct env
                 if env is not None: env.close()
                 env = MetaDriveEnv(config)
-                transitor = EnvTransitor(env, T, delta_t, vref, nobs)
-                obs, info = env.reset(seed=data)
+                transitor = EnvTransitor(env, T, delta_t, vrefv, nobs, arefv)
+                obs, info = env.reset(seed=seed)
+                idm_policy = _make_idm_policy(env, seed)
                 buffers['_obses'][rank] = obs
                 buffers['_rewards'][rank] = 0.0
                 buffers['_terminateds'][rank] = False
                 buffers['_truncateds'][rank] = False
                 transitor.init_object()
                 result = info
+
+            elif cmd == 'get_idm_ctrl':
+                ego: DefaultVehicle = env.agent
+                action = idm_policy.act()
+                buffers['_controls'][rank] = _action_to_ctrl(ego, env, action)
+                result = 'ready'
             
             elif cmd == 'step':
                 '''
@@ -68,6 +102,7 @@ def env_worker(
                 psiref  = buffers['_psirefs'][rank]
                 nleft   = buffers['_nlefts'][rank]
                 nright  = buffers['_nrights'][rank]
+                vref    = buffers['_vrefs'][rank]
                 pos     = buffers['_poses'][rank]
                 heading = buffers['_headings'][rank]
                 length  = buffers['_lengths'][rank]
@@ -75,7 +110,7 @@ def env_worker(
                 mask    = buffers['_masks'][rank]
                 vid     = buffers['_vids'][rank]
                 
-                pref, psiref, nleft, nright = transitor._path_planning(pref, psiref, nleft, nright)
+                pref, psiref, nleft, nright, vref = transitor._path_planning(pref, psiref, nleft, nright, vref)
                 pos, heading, length, width, mask = transitor._predict_traffic_info(pos, heading, length, width, mask, vid)
                 result = 'ready'
 
@@ -84,7 +119,14 @@ def env_worker(
                 data: None
                 '''
                 ego: DefaultVehicle = env.agent
-                buffers['_ego_states'][rank] = np.array([ego.position[0], ego.position[1], ego.heading_theta, ego.speed])
+                px, py = ego.position[0], ego.position[1]
+                psi = ego.heading_theta
+                v = ego.speed
+                vx_world, vy_world = ego.velocity
+                vy = -np.sin(psi) * vx_world + np.cos(psi) * vy_world
+                r  = ego.body.getAngularVelocity()[2]
+                buffers['_ego_states'][rank] = np.array([px, py, psi, v, vy, r])
+                resutl = 'ready'
 
             elif cmd == 'ctrl2act':
                 '''
@@ -104,6 +146,14 @@ def env_worker(
                 else:
                     throttle = np.clip(mass * a * physics_dt / (4.0 * f_brake), -1.0, 0.0)
                 buffers['_actions_ctrl'][rank] = np.array([steer, throttle]) # (2, )
+                resutl = 'ready'
+            
+            elif cmd == 'act2ctrl':
+                ego: DefaultVehicle = env.agent
+                policy = env.engine.get_policy(ego.name)
+                action = policy.action_info.get('action', [ego.steering, ego.throttle_brake])
+                buffers['_controls'][rank] =  _action_to_ctrl(ego, env, action)
+                resutl = 'ready'
 
             elif cmd == 'render':
                 data = cast(Dict, data)
@@ -124,6 +174,8 @@ def env_worker(
                 result = 'ready'
             
             elif cmd == 'close':
+                if idm_policy is not None:
+                    idm_policy.destroy()
                 break
             
             else:

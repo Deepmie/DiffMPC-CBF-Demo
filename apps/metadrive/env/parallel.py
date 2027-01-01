@@ -3,10 +3,11 @@ from multiprocessing.connection import wait, Connection
 from multiprocessing.context import SpawnProcess
 from multiprocessing.shared_memory import SharedMemory
 from .worker import env_worker
-from typing import Dict, List, Tuple, Optional, Set
+from typing import Dict, List, Tuple, Optional, Set, Union
 from copy import deepcopy
 import numpy as np
 from numpy import ndarray
+import torch
 from torch import Tensor
 
 class ParallelEnv:
@@ -14,18 +15,23 @@ class ParallelEnv:
         self,
         num: int, # worker nums
         config: Dict, # metadrive env config
+        nx: int,
         nu: int, # control dim
         T: int, # predict range
         delta_t: float, # time step
         vref: float,
         nobs: int,
+        aref: float,
+        seeds: List[int],
     ):
         self._num = num
+        self._nx = nx
         self._nu = nu
         self._T = T
         self._delta_t = delta_t
         self._vref = vref
         self._nobs = nobs
+        self._aref = aref
         self._processes: List[SpawnProcess] = list()
         self._conns: List[Connection] = list()
         self._shms: List[SharedMemory] = list()
@@ -38,6 +44,7 @@ class ParallelEnv:
         self._ctx = mp.get_context('spawn')
         
         # create subprocess
+        assert len(seeds) == num, 'seeds num == processes num.'
         for rank in range(num):
             parcon, childcon = self._ctx.Pipe()
             process = self._ctx.Process(
@@ -50,6 +57,8 @@ class ParallelEnv:
                     delta_t,
                     vref,
                     nobs,
+                    aref,
+                    seeds[rank],
                 ),
             )
             process.start(); childcon.close()
@@ -62,14 +71,14 @@ class ParallelEnv:
         self._init_shared_memory()
         self._bind_memory()
 
-    def reset_async(self, seeds: Optional[List[int]]=None, env_ids: Optional[List[int]]=None) -> None:
+    def reset_async(self, env_ids: Optional[List[int]]=None) -> None:
         if env_ids is None: env_ids = list(range(self._num))
 
         if not self._pending.keys().isdisjoint(env_ids): # env not take the last action
             raise RuntimeError('Some workers are busy.')
         
         for j, i in enumerate(env_ids):
-            self._conns[i].send(('reset', int(seeds[j])))
+            self._conns[i].send(('reset', None))
             self._pending[i] = 'reset'
 
     def step_async(self, actions: ndarray, env_ids: Optional[List[int]]=None) -> None:
@@ -82,6 +91,16 @@ class ParallelEnv:
             self._actions[i] = actions[j]
             self._conns[i].send(('step', None))
             self._pending[i] = 'step'
+
+    def get_idm_ctrl_async(self, env_ids: Optional[List[int]] = None):
+        if env_ids is None: env_ids = list(range(self._num))
+        
+        if not self._pending.keys().isdisjoint(env_ids):
+            raise RuntimeError('Some workers are busy.')
+        
+        for j, i in enumerate(env_ids):
+            self._conns[i].send(('get_idm_ctrl', None))
+            self._pending[i] = 'get_idm_ctrl'
 
     def get_transitor_data_async(self, env_ids: Optional[List[int]]=None):
         if env_ids is None: env_ids = list(range(self._num))
@@ -103,17 +122,27 @@ class ParallelEnv:
             self._conns[i].send(('get_ego_state', None))
             self._pending[i] = 'get_ego_state'
 
-    def ctrl2act_async(self, controls: Tensor, env_ids: Optional[List[int]]=None):
-        _controls = controls.cpu().detach().numpy()
+    def ctrl2act_async(self, controls: Union[ndarray, Tensor], env_ids: Optional[List[int]]=None):
+        _controls = controls.cpu().detach().numpy() if torch.is_tensor(controls) else controls
         if env_ids is None: env_ids = list(range(self._num))
 
         if not self._pending.keys().isdisjoint(env_ids): # env not take the last action
             raise RuntimeError('Some workers are busy.')
 
         for j, i in enumerate(env_ids):
-            self._controls[i] = _controls[i]
+            self._controls[i] = _controls[j]
             self._conns[i].send(('ctrl2act', None))
             self._pending[i] = 'ctrl2act'
+
+    def act2ctrl_async(self, env_ids: Optional[List[int]]=None):
+        if env_ids is None: env_ids = list(range(self._num))
+
+        if not self._pending.keys().isdisjoint(env_ids): # env not take the last action
+            raise RuntimeError('Some workers are busy.')
+
+        for j, i in enumerate(env_ids):
+            self._conns[i].send(('act2ctrl', None))
+            self._pending[i] = 'act2ctrl'
 
     def render(self, config: Dict, env_ids: Optional[List[int]]=None):
         if env_ids is None: env_ids = list(range(self._num))
@@ -124,7 +153,6 @@ class ParallelEnv:
         for j, i in enumerate(env_ids):
             self._conns[i].send(('render', config))
             self._pending[i] = 'render'
-
 
     def recv_step(self, min_ready: Optional[int]=None, timeout: Optional[float] = None) -> Optional[Tuple[ndarray, ndarray, ndarray, ndarray, ndarray, List]]:        
         env_ids: List[int] = list()
@@ -146,8 +174,34 @@ class ParallelEnv:
             infos.append(info)
             env_ids.append(i)
             del self._pending[i]
-        
+
+        infos = [info for _, info in sorted(zip(env_ids, infos), key=lambda x: x[0])]
+        env_ids.sort() # small -> big
         return np.asarray(env_ids, dtype=np.int64), self._obses[env_ids], self._rewards[env_ids], self._terminateds[env_ids], self._truncateds[env_ids], infos
+
+    def recv_idm_ctrl(self, timeout: Optional[float] = None):        
+        env_ids: List[int] = list()
+        infos: List[Dict] = list()
+        waiting: Set[Connection] = {self._conns[i] for i in self._pending.keys() if self._pending[i] == 'get_idm_ctrl'}
+        ready_conns: List[Connection] = list()
+        
+        while waiting:
+            ready = wait(list(waiting), timeout=timeout)
+            if not ready: break
+            ready_conns.extend(ready)
+            waiting.difference_update(ready)
+
+        for conn in ready_conns:
+            i = self._conn_to_id[conn]
+            status, info = conn.recv()
+            if status == 'error': raise RuntimeError(f'[rank{i}] {info}')
+            
+            infos.append(info)
+            env_ids.append(i)
+            del self._pending[i]
+
+        env_ids.sort() # small -> big
+        return self._controls.copy()[env_ids]
 
     def recv_transitor(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray, ndarray, ndarray, ndarray, ndarray, ndarray, ndarray, ndarray, ndarray]]:
         env_ids: List[int] = list()
@@ -169,9 +223,10 @@ class ParallelEnv:
             infos.append(info)
             env_ids.append(i)
             del self._pending[i]
-        
-        return self._prefs.copy(), self._psirefs.copy(), self._nlefts.copy(), self._nrights.copy(), \
-        self._poses.copy(), self._headings.copy(), self._lengths.copy(), self._widths.copy(), self._masks.copy()
+
+        env_ids.sort()
+        return self._prefs.copy()[env_ids], self._psirefs.copy()[env_ids], self._nlefts.copy()[env_ids], self._nrights.copy()[env_ids], self._vrefs.copy()[env_ids], \
+        self._poses.copy()[env_ids], self._headings.copy()[env_ids], self._lengths.copy()[env_ids], self._widths.copy()[env_ids], self._masks.copy()[env_ids]
 
     def recv_egostate(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:        
         env_ids: List[int] = list()
@@ -193,8 +248,9 @@ class ParallelEnv:
             infos.append(info)
             env_ids.append(i)
             del self._pending[i]
-        
-        return self._ego_states.copy()
+
+        env_ids.sort()
+        return self._ego_states.copy()[env_ids]
 
     def recv_ctrl2act(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:        
         env_ids: List[int] = list()
@@ -216,12 +272,37 @@ class ParallelEnv:
             infos.append(info)
             env_ids.append(i)
             del self._pending[i]
-        
-        return self._actions_ctrl.copy()
+
+        env_ids.sort()
+        return self._actions_ctrl.copy()[env_ids]
+
+    def recv_act2ctrl(self, timeout: Optional[float] = None) -> Optional[Tuple[ndarray]]:
+        env_ids: List[int] = list()
+        infos: List[Dict] = list()
+        waiting: Set[Connection] = {self._conns[i] for i in self._pending.keys() if self._pending[i] == 'act2ctrl'}
+        ready_conns: List[Connection] = list()
+
+        while waiting:
+            ready = wait(list(waiting), timeout=timeout)
+            if not ready: break
+            ready_conns.extend(ready)
+            waiting.difference_update(ready)
+
+        for conn in ready_conns:
+            i = self._conn_to_id[conn]
+            status, info = conn.recv()
+            if status == 'error': raise RuntimeError(f'[rank{i}] {info}')
+
+            infos.append(info)
+            env_ids.append(i)
+            del self._pending[i]
+
+        env_ids.sort()
+        return self._controls.copy()[env_ids]
 
     def recv_render(self, timeout: Optional[float] = None) -> Optional[List[ndarray]]:
         env_ids: List[int] = list()
-        frames: List[ndarray] = list()
+        pairs: List[Tuple[int, ndarray]] = list()
         waiting: Set[Connection] = {self._conns[i] for i in self._pending.keys() if self._pending[i] == 'render'}
         ready_conns: List[Connection] = list()
 
@@ -236,9 +317,12 @@ class ParallelEnv:
             status, frame = conn.recv()
             if status == 'error': raise RuntimeError(f'[rank{i}] {frame}')
             
-            frames.append(frame)
-            env_ids.append(i)
+            pairs.append((i, frame))
             del self._pending[i]
+
+        pairs.sort(key=lambda x: x[0])
+        env_ids = [i for i, _ in pairs]
+        frames = [frame for _, frame in pairs]
         return frames
     
     def close(self, timeout: int=5):
@@ -305,6 +389,7 @@ class ParallelEnv:
         self._psirefs: ndarray
         self._nlefts: ndarray
         self._nrights: ndarray
+        self._vrefs: ndarray
         # predict traffic info
         self._poses: ndarray
         self._headings: ndarray
@@ -330,6 +415,7 @@ class ParallelEnv:
             '_psirefs':     ((self._num, self._T+1, 1), np.float32),
             '_nlefts':      ((self._num, self._T+1, 1), np.float32),
             '_nrights':     ((self._num, self._T+1, 1), np.float32),
+            '_vrefs':       ((self._num, self._T+1, 1), np.float32),
 
             # predict traffic info
             '_poses':        ((self._num, self._T+1, self._nobs, 2), np.float32),
@@ -340,7 +426,7 @@ class ParallelEnv:
             '_vids':         ((self._num, self._nobs), np.dtype('<U80')),
 
             # ego state
-            '_ego_states':   ((self._num, 4), np.float32),
+            '_ego_states':   ((self._num, self._nx-1), np.float32),
 
             # actions
             '_controls':     ((self._num, self._nu), np.float32),

@@ -19,17 +19,27 @@ class EnvTransitor:
             delta_t: float,
             vref: float,
             nobs: float,
+            aref: float = 2.5,
         ):
         self._env = env
         self._T = T
         self._delta_t = delta_t
         self._vref = vref
+        self._aref = aref
         self._nobs = nobs
 
     def _carriageway(self, lane: PGLane) -> BaseGeometry:
         start, end = lane.index[0], lane.index[1]
         parallel = self._env.engine.current_map.road_network.graph[start][end]
         return unary_union([item.shapely_polygon for item in parallel])
+
+    def _reachable_speed_profile(self, v0: float) -> np.ndarray:
+        t = np.arange(self._T + 1, dtype=float) * self._delta_t
+        if v0 <= self._vref:
+            v = np.minimum(self._vref, v0 + self._aref * t) # (T+1, )
+        else:
+            v = np.maximum(self._vref, v0 - self._aref * t) # (T+1, )
+        return np.maximum(v, 0.0) # (T+1, )
 
     def _inside(self, pavement: BaseGeometry, q: ndarray) -> bool:
         return pavement.covers(Point(float(q[0]), float(q[1])))
@@ -91,10 +101,18 @@ class EnvTransitor:
             psiref: ndarray,
             nleft: ndarray,
             nright: ndarray,
+            vref: ndarray,
+            reachable: bool=True,
         ) -> Tuple[ndarray, ndarray]:
         lanes = self._route_lanes(self._ego)
         s, _    = lanes[0].local_coordinates(self._ego.position)
         lane_i  = 0
+
+        if reachable:
+            vprof = self._reachable_speed_profile(float(self._ego.speed)) # (T+1, )
+        else:
+            vprof = np.full(self._T+1, self._vref, dtype=float)
+            
         for i in range(self._T + 1):
             lane = lanes[lane_i]
             while s > lane.length and lane_i + 1 < len(lanes):
@@ -106,8 +124,9 @@ class EnvTransitor:
             psiref[i, 0] = lane.heading_theta_at(s_clip)
             pavement = self._carriageway(lane)
             nleft[i, 0], nright[i, 0] = self._clearance(pref[i], psiref[i, 0], pavement)
-            s += self._vref * self._delta_t
-        return pref, psiref, nleft, nright
+            vref[i, 0] = vprof[i]
+            s += vprof[i] * self._delta_t
+        return pref, psiref, nleft, nright, vref
 
     def _predict_traffic_info(
             self,
@@ -118,8 +137,7 @@ class EnvTransitor:
             mask: ndarray,
             vid: ndarray,
         ) -> Tuple[ndarray, ndarray, ndarray, ndarray, Optional[ndarray]]:
-        self._traffic = list(self._env.engine.traffic_manager.traffic_vehicles)
-        self._traffic.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(self._ego.position)))
+        self._traffic = self._scene_traffic()
         chosen = self._traffic[:self._nobs]
 
         # default value far from ego
@@ -157,6 +175,12 @@ class EnvTransitor:
     # after reset, before other methods.
     def init_object(self):
         self._ego: BaseVehicle = self._env.agent
-        self._traffic: List[BaseVehicle] = list(self._env.engine.traffic_manager.traffic_vehicles)
+        self._traffic: List[BaseVehicle] = self._scene_traffic()
         self._navi: NodeNetworkNavigation = self._ego.navigation
         self._network: NodeRoadNetwork = self._navi.map.road_network
+
+    def _scene_traffic(self) -> List[BaseVehicle]:
+        ego = self._env.agent
+        vehicles = [v for v in self._env.engine.traffic_manager.vehicles if v is not ego]
+        vehicles.sort(key=lambda v: np.linalg.norm(np.asarray(v.position) - np.asarray(ego.position)))
+        return vehicles
