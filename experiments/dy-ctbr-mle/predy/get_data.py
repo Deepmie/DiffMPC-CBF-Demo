@@ -1,7 +1,7 @@
 from diffmpc_cbf import DmcfAdad
 from diffmpc_cbf.utils import *
 from diffmpc_cbf.base import SQPStatus, SystemParams
-from env import ParallelEnv, get_config
+from apps.metadrive.env import ParallelEnv, get_config
 import torch
 import numpy as np
 from metadrive.component.vehicle.vehicle_type import DefaultVehicle

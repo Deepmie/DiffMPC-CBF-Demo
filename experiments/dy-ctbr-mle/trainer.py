@@ -20,6 +20,8 @@ import os
 import shutil
 from tqdm import tqdm
 
+MTSTATUS = ['arrive_dest', 'crash_vehicle', 'out_of_road']
+
 class Trainer:
     def __init__(
             self,
@@ -83,10 +85,13 @@ class Trainer:
         self._train_log_path = os.path.join(root_path, 'train.txt')
         self._ckpt_path = os.path.join(root_path, 'ckpt')
         self._tensorboard_path = os.path.join(root_path, 'tsb')
+        self._data_path = os.path.join(root_path, 'data')
         if os.path.exists(self._ckpt_path): shutil.rmtree(self._ckpt_path)
         if os.path.exists(self._tensorboard_path): shutil.rmtree(self._tensorboard_path)
+        if os.path.exists(self._data_path): shutil.rmtree(self._tensorboard_path)
         os.mkdir(self._ckpt_path)
         os.mkdir(self._tensorboard_path)
+        os.mkdir(self._data_path)
 
         self._writer = SummaryWriter(log_dir=self._tensorboard_path)
         
@@ -119,7 +124,7 @@ class Trainer:
             psiref_ts: Tensor = self._mpc._zeros(self._N, self._bsz, self._T+1, 1) # (N, b, T+1, 1)
             vref_ts: Tensor   = self._mpc._zeros(self._N, self._bsz, self._T+1, 1) # (N, b, T+1, 1)
             mask_ts: Tensor   = self._mpc._zeros(self._N, self._bsz, self._nobs) # (N, b, nh)
-            steps: List[Dict] = [dict() for _ in range(self._bsz)]
+            steps: List[Dict] = [dict() for _ in range(self._bsz)] # (b, )
             episode_lens      = self._mpc._zeros(self._bsz).to(torch.int32)
             converged_nums    = self._mpc._zeros(self._bsz).to(torch.int32)
 
@@ -148,17 +153,17 @@ class Trainer:
 
                 # get ego curr state
                 self._env.get_ego_state_async(undone_ids)
-                ego_states = self._env.recv_egostate() # (b, nx)
-                x_curr = self._mpc._tensor(ego_states) # (b, nx)
+                ego_states = self._env.recv_egostate() # (bud, nx)
+                x_curr = self._mpc._tensor(ego_states) # (bud, nx)
                 x_curr = torch.concat([x_curr, delta_prev[undone_ids]], dim=-1) # (bud, nx)
 
                 # solve mpc
-                zeta, sqp_status = self._mpc.forward(x_curr, params, env_ids=undone_ids) # (b, vd)
+                zeta, sqp_status = self._mpc.forward(x_curr, params, env_ids=undone_ids) # (bud, vd)
                 pad = zeta.new_zeros(zeta.shape[0], (self._T+1) * self._nv - self._vardim)
-                zeta_full = torch.concat([zeta, pad], dim=-1).view(zeta.shape[0], self._T+1, self._nv) # (b, T+1, nv)
+                zeta_full = torch.concat([zeta, pad], dim=-1).view(zeta.shape[0], self._T+1, self._nv) # (bud, T+1, nv)
 
                 # interaction with parallel env
-                u_envs = zeta[:, self._nx: self._ntau].detach().clone() # (b, nu)
+                u_envs = zeta[:, self._nx: self._ntau].detach().clone() # (bud, nu)
                 delta_prev[undone_ids] = u_envs[:, 1:2] # (bud, 1)
                 self._env.ctrl2act_async(u_envs, undone_ids)
                 actions = self._env.recv_ctrl2act()
@@ -166,11 +171,11 @@ class Trainer:
                 ids, obses, rewards, terminateds, truncateds, info = self._env.recv_step()
 
                 # push data into buffer
-                valid: Tensor = (sqp_status == SQPStatus.CONVERGED.value) # (b, )
+                valid: Tensor = (sqp_status == SQPStatus.CONVERGED.value) # (bud, )
                 idsts: Tensor = self._mpc._tensor(ids).to(torch.long)
                 vids: Tensor = idsts[valid] # (bv, )
                 x  = zeta_full[..., :self._nx] # (b, T+1, nx)
-                br = self._mpc._barrier.forward(x, self._mpc.tcon(params['barrier'], 'full')) # (b, T+1, nb)
+                br = self._mpc._barrier.forward(x, self._mpc.tcon(params['barrier'], 'full')) # (bud, T+1, nb)
 
                 valid_ts[k, idsts]     = valid.clone()
                 x_ts[k, vids]          = x[valid].clone()
@@ -183,7 +188,7 @@ class Trainer:
                 converged_nums[idsts] += valid
                 for i, item in zip(ids, info): steps[i] = item
 
-                dones = (terminateds | truncateds).flatten() # (b, )
+                dones = (terminateds | truncateds).flatten() # (bud, )
                 undone_ids = ids[~dones]
                 if len(undone_ids) == 0: break
 
@@ -191,12 +196,16 @@ class Trainer:
             crash: int = 0
             out: int = 0
             completion: float = 0.0
+            specfo: List[str] = []
 
-            for step in steps:
-                safe_arrive += float(bool(step['arrive_dest']) and not bool(step['crash']) and not bool(step["out_of_road"]))
+            for i, step in enumerate(steps):
+                safe_arrive += float(bool(step['arrive_dest']) and not bool(step['crash']) and not bool(step['out_of_road']))
                 crash       += float(bool(step['crash_vehicle']))
                 out         += float(bool(step['out_of_road']))
                 completion  += float(step['route_completion'])
+
+                idx = [bool(step.get(ms)) for ms in len(MTSTATUS)].index(True)
+                specfo.append(f'seed{self._start_seed+i}: ({MTSTATUS[idx]}, {step['route_completion']*100:.2f}%)')
 
             outcomes.append(dict(
                 epoch       = int(epoch),
@@ -248,6 +257,7 @@ class Trainer:
 
             self.save_ckpt(epoch, [optimct, optimbr], path='latest.pt')
             self._write_log(f'Train {epoch}, track: {lstk:4f}, safety: {lssf:4f}', mode='a')
+            self._write_log('{}'.format(', '.join(specfo)), mode='a')
 
             self._writer.add_scalars('train/loss', {'track': lstk, 'safety': lssf}, epoch)
             self._writer.add_scalars('train/risk', {'veh_mean': rkvc_mean, 'rd_mean': rkrd_mean}, epoch)
@@ -268,6 +278,14 @@ class Trainer:
             'losses': losses,
         }
         torch.save(ckpt, os.path.join(self._ckpt_path, path))
+
+    def _save_data(self, M: Tensor):
+        '''
+        M[N, b, T+1, n]
+        '''
+        M: ndarray = M.permute(1, 0, 2, 3).cpu().detach().numpy() # (b, N, T+1, n)
+        M.reshape(b*N, -1) # (b*N, (T+1)*n)
+        
 
     def _current_hocbf(self, br: Tensor, gamma: Tensor) -> Tuple[ndarray, ndarray]:
         '''

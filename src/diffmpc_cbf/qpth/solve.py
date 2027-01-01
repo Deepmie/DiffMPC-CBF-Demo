@@ -1,13 +1,13 @@
 import torch
 from enum import Enum
-from qpth.util import get_sizes, bdiag
 from torch import Tensor
 from ..utils import *
 
+factor_kkt_eye = None
 
 class QPSolver:
     def __init__(self):
-        self._factor_kkt_eye = None
+        ...
 
     @torch.no_grad()
     def forward(self, Q: Tensor, p: Tensor, G: Tensor, h: Tensor, A: Tensor, b: Tensor, eps: float, maxIter: int) -> Tensor:
@@ -82,7 +82,8 @@ class QPSolver:
         y = v[:, i:i + neq]
         return x, s, z, y
 
-    def solve_kkt(self, Q_LU: Tensor, d: Tensor, G: Tensor, A: Tensor, S_LU: Tensor, rx: Tensor, rs: Tensor, rz: Tensor, ry: Tensor):
+    @staticmethod
+    def solve_kkt(Q_LU: Tensor, d: Tensor, G: Tensor, A: Tensor, S_LU: Tensor, rx: Tensor, rs: Tensor, rz: Tensor, ry: Tensor):
         """ Solve KKT equations for the affine step"""
         nineq, nz, neq, nBatch = get_sizes(G, A)
 
@@ -106,7 +107,8 @@ class QPSolver:
         dy = w[:, :neq] if neq > 0 else None
         return dx, ds, dz, dy
 
-    def pre_factor_kkt(self, Q: Tensor, G: Tensor, A: Tensor):
+    @staticmethod
+    def pre_factor_kkt(Q: Tensor, G: Tensor, A: Tensor):
         '''
         Perform all one-time factorizations and cache relevant matrix products
 
@@ -115,7 +117,9 @@ class QPSolver:
             - G[b, gd, vd]
             - A[b, xd, vd]
         '''
-        Q_LU = self._lu_hack(Q)
+        _gd, _vd, _xd, _bsz = get_sizes(G, A)
+
+        Q_LU = QPSolver.lu_hack(Q)
 
         # S = [ A Q^{-1} A^T        A Q^{-1} G^T          ]
         #     [ G Q^{-1} A^T        G Q^{-1} G^T + D^{-1} ]
@@ -127,14 +131,14 @@ class QPSolver:
 
         G_invQ_GT: Tensor = G @ torch.linalg.lu_solve(*Q_LU, G.permute(0, 2, 1)) # GQG^T, (b, gd, gd)
         R = G_invQ_GT.clone()
-        S_LU_pivots = torch.arange(1, 1+self._xd+self._gd, device=Q.device, dtype=torch.int32).unsqueeze(0).repeat(self._bsz, 1) # (b, xd+gd)
+        S_LU_pivots = torch.arange(1, 1+_xd+_gd, device=Q.device, dtype=torch.int32).unsqueeze(0).repeat(_bsz, 1) # (b, xd+gd)
         
-        if self._xd > 0:
+        if _xd > 0:
             invQ_AT = torch.linalg.lu_solve(*Q_LU, A.permute(0, 2, 1)) # QA^T, (b, vd, xd)
             A_invQ_AT = A @ invQ_AT
             G_invQ_AT = G @ invQ_AT
 
-            LU_A_invQ_AT = self._lu_hack(A_invQ_AT)
+            LU_A_invQ_AT = QPSolver.lu_hack(A_invQ_AT)
             P_A_invQ_AT, L_A_invQ_AT, U_A_invQ_AT = torch.lu_unpack(*LU_A_invQ_AT)
             P_A_invQ_AT = P_A_invQ_AT.type_as(A_invQ_AT)
 
@@ -145,33 +149,35 @@ class QPSolver:
             T = torch.linalg.lu_solve(
                 *LU_A_invQ_AT, G_invQ_AT.transpose(1, 2))
             S_LU_12 = U_A_invQ_AT.bmm(T)
-            S_LU_22 = torch.zeros(self._bsz, self._gd, self._gd).type_as(Q)
+            S_LU_22 = torch.zeros(_bsz, _gd, _gd).type_as(Q)
             S_LU_data = torch.cat((torch.cat((S_LU_11, S_LU_12), 2),
                                 torch.cat((S_LU_21, S_LU_22), 2)),
                                 1)
-            S_LU_pivots[:, :self._xd] = LU_A_invQ_AT[1]
+            S_LU_pivots[:, :_xd] = LU_A_invQ_AT[1]
 
             R -= G_invQ_AT.bmm(T)
         else:
-            S_LU_data = torch.zeros(self._bsz, self._gd, self._gd).type_as(Q)
+            S_LU_data = torch.zeros(_bsz, _gd, _gd).type_as(Q)
         
         S_LU = [S_LU_data, S_LU_pivots]
         return Q_LU, S_LU, R
 
-    def factor_kkt(self, S_LU, R, d):
+    @staticmethod
+    def factor_kkt(S_LU, R, d):
         """ Factor the U22 block that we can only do after we know D. """
+        global factor_kkt_eye
         nBatch, nineq = d.size()
         neq = S_LU[1].size(1) - nineq
         # TODO: There's probably a better way to add a batched diagonal.
-        if (self._factor_kkt_eye is None or self._factor_kkt_eye.size() != (nBatch, nineq, nineq)
-                or self._factor_kkt_eye.device != R.device):
-            self._factor_kkt_eye = torch.eye(
+        if (factor_kkt_eye is None or factor_kkt_eye.size() != (nBatch, nineq, nineq)
+                or factor_kkt_eye.device != R.device):
+            factor_kkt_eye = torch.eye(
                 nineq, device=R.device, dtype=torch.bool
             ).unsqueeze(0).expand(nBatch, -1, -1)
         T = R.clone()
-        T[self._factor_kkt_eye] += (1. / d).squeeze().view(-1)
+        T[factor_kkt_eye] += (1. / d).squeeze().view(-1)
 
-        T_LU = self._lu_hack(T)
+        T_LU = QPSolver.lu_hack(T)
 
         if not T.is_cuda:
             # TODO: Don't use pivoting in most cases because
@@ -195,7 +201,8 @@ class QPSolver:
         # Add the new S_LU_22 block.
         S_LU[0][:, -nineq:, -nineq:] = T_LU[0]
 
-    def _lu_hack(self, x: Tensor) -> Tuple[Tensor, Tensor]:
+    @staticmethod
+    def lu_hack(x: Tensor) -> Tuple[Tensor, Tensor]:
         '''
         Arguments:
             - x[nr, nc] or [b, nr, nc]

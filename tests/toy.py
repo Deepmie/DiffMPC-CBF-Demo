@@ -1,26 +1,20 @@
-from torch.func import jacrev, hessian, vmap
-import torch
-
+import numpy as np
+import pandas as pd
 
 def main():
-    Nx = 15
-    Nf = 20
-    nx = 4
-    nf = 2
+    N  = 50
+    b  = 4
+    T  = 15
+    nx = 3
+    env_ids = np.arange(0, b).reshape(1, -1).repeat(N, 0) # (N, b)
+    data = np.random.rand(N, b, T+1, nx)
 
-    def _func(x):
-        return torch.rand(Nf, nf)
-    
-    x = torch.rand(Nx, nx)
+    data = data.transpose(1, 0, 2, 3).reshape(-1, (T+1)*nx) # (b*N, (T+1)*nx)
+    env_ids = env_ids.transpose(1, 0).reshape(-1, 1) # (b*N, 1)
 
-    jc = jacrev(_func)(x)
+    df = pd.DataFrame(np.concatenate([env_ids, data], axis=-1))
+    df.to_csv('./tests/ds.xlsx', index=False)
 
-    print(jc.shape)
-
-    print(jc.diagonal(dim1=0, dim2=2).shape)
-    
-    print(x.diagonal().shape)
-    
 
 if __name__ == '__main__':
     main()
