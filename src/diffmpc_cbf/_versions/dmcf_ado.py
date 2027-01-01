@@ -1,15 +1,15 @@
-from . import Cost, Dynamic, Barrier
-from .base import SQPStatus, SystemParams, EMPTYPARAM
-from .utils import *
+from .. import Cost, Dynamic, Barrier
+from ..base import SQPStatus, SystemParams, EMPTYPARAM
+from ..utils import *
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 import torch.nn as nn
 from typing import List, Dict, Tuple, Optional, Union, Any, cast
-from .base.batched_qp import solve_qp, ImplicitStep
+from ..base.batched_qp import solve_qp, ImplicitStep
 from copy import deepcopy
 
-class ParallelDiffMPCBF(nn.Module):
+class DmcfAdo(nn.Module):
     def __init__(
         self,
         nx: int,
@@ -24,7 +24,7 @@ class ParallelDiffMPCBF(nn.Module):
         umin: Tensor, # (nu, )
         umax: Tensor,
         metric_weight: List[float] = [10.0, 5.0],
-        slack_weight: List[float] = [10, 10],
+        slack_weight: List[float] = [1e3, 1e3],
         min_iter_nums: int = 2,
         max_iter_nums: int = 80,
         max_reg_nums: int = 8,
@@ -66,12 +66,12 @@ class ParallelDiffMPCBF(nn.Module):
         self._qp_config = [{'eps': qc[0], 'maxIter': qc[1]} for qc in qp_config]
 
         self._ntau = nx + nu
-        self._ng = 2 * (nb + nu)
-        self._nd = nb + 2 * nu
-        self._nv = self._ntau + nb
+        self._ng = 2 * (2*nb + nu)
+        self._nd = 2*nb + 2 * nu
+        self._nv = self._ntau + 2*nb
         self._Tm = self._T+1-self._m
         self._taudim = (T + 1) * self._ntau
-        self._slackdim = (T + 1) * nb
+        self._slackdim = (T + 1) * (2*nb)
         self._vardim = self._taudim + self._slackdim
         
         self._buffer_matrix(umin, umax)
@@ -344,9 +344,11 @@ class ParallelDiffMPCBF(nn.Module):
         weq, wneq = self._metric_weight
 
         # cost
-        slack = zeta[:, :self._Tm, self._ntau:]
+        slack1 = zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        slack2 = zeta[:, 0, self._ntau+self._nb:] # (b, nb)
         metric += self._cost.get_cost(zeta[..., :self._ntau], self._tcon(ctpm, 'full')).squeeze(-1).sum(1) # (b, )
-        metric += rho1 * slack.sum(dim=(1, 2)) + rho2/2 * slack.square().sum(dim=(1, 2)) # (b, )
+        metric += rho1 * slack1.sum(dim=(1, 2)) + rho2/2 * slack1.square().sum(dim=(1, 2)) # (b, )
+        metric += rho1 * slack2.sum(dim=1) + rho2/2 * slack2.square().sum(dim=1) # (b, )
 
         # equation & inequation
         metric += (1.1 * dveq.norm(float('inf'), dim=-1)).clamp_min(weq) * (-_bv).norm(1, dim=-1)
@@ -398,7 +400,9 @@ class ParallelDiffMPCBF(nn.Module):
         # barrier
         br = self._barrier.forward(self._zeta[..., :self._nx], self._tcon(dypm, 'full')) # (b, T+1, nb)
         brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
-        self._zeta[:, :self._Tm, self._ntau:] = (-brm).clamp_min(0.0) + 1e-3
+        brv = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] # (b, nb)
+        self._zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] = (-brm).clamp_min(0.0) + 1e-3
+        self._zeta[:, 0, self._ntau+self._nb:] = (-brv).clamp_min(0.0) + 1e-3
 
     def _prepare_terms(self, _zeta: Tensor, params: SystemParams, orders: Tuple) -> Tuple[Optional[Dict], Optional[Dict], Optional[Dict]]:
         ctpm: Tuple[Dict, Dict] = params.get('cost')
@@ -439,7 +443,8 @@ class ParallelDiffMPCBF(nn.Module):
         _q = self._q if mode == 'main' else self._qtmp
 
         u = _zeta[:, :self._T, self._nx: self._ntau] # (b, T, nu)
-        _slack = _zeta[:, :self._Tm, self._ntau:] # (b, Tm, nb)
+        _slack1 = _zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        _slack2 = _zeta[:, 0, self._ntau+self._nb:] # (b, nb)
 
         # equation
         _b[:, 0] = _zeta[:, 0, :self._nx] - x0 # (b, nx)
@@ -448,16 +453,22 @@ class ParallelDiffMPCBF(nn.Module):
         # inequation
         # brwt: (b, nb, Tm, T+1) @ br: (b, nb, T+1)
         brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
-        _q[:, :self._Tm, :self._nb] = brm + _slack
-        _q[..., self._nb: self._nd] = torch.concat([
+        _q[:, :self._Tm, :self._nb] = brm + _slack1
+        # add (m-1)-th constraint
+        _q[:, 0, self._nb: 2*self._nb] = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] + _slack2 # (b, nb)
+        
+        _q[..., 2*self._nb: self._nd] = torch.concat([
             u - self._umin, # (b, T, nu)
             self._umax - u, # (b, T, nu)
         ], dim=-1) # (b, T, 2*nu)
-        _q[:, :self._Tm, self._nd:] = _slack
+        _q[:, :self._Tm, self._nd: self._nd+self._nb] = _slack1 # (b, Tm, nb)
+        _q[:, 0, self._nd+self._nb:] = _slack2 # (b, nb)
 
         if self._first_update[mode][0]:
             _q[:, self._Tm:, :self._nb] = 1
-            _q[:, self._Tm:, self._nd:] = 1
+            _q[:, 1:, self._nb: 2*self._nb] = 1
+            _q[:, self._Tm:, self._nd: self._nd+self._nb] = 1
+            _q[:, 1:, self._nd+self._nb:] = 1
             self._first_update[mode][0] = False
 
     def _update_one_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
@@ -474,9 +485,10 @@ class ParallelDiffMPCBF(nn.Module):
         _p = self._p if mode == 'main' else self._ptmp
         _A = self._A if mode == 'main' else self._Atmp
         _G = self._G if mode == 'main' else self._Gtmp
-
+        
         _p[..., :self._ntau] = ct # (b, T+1, ntau)
-        _p[:, :self._Tm, self._ntau:] = rho1 + rho2 * _zeta[:, :self._Tm, self._ntau:] # (b, Tm, nb)
+        _p[:, :self._Tm, self._ntau: self._ntau+self._nb] = rho1 + rho2 * _zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        _p[:, 0, self._ntau+self._nb:] = rho1 + rho2 * _zeta[:, 0, self._ntau+self._nb:] # (b, nb)
 
         # equation jacobian
         _A[:, self._tdx+1, :, self._tdx, :self._ntau] = dy.permute(1, 0, 2, 3) # (T, b, nx, ntau)
@@ -485,14 +497,21 @@ class ParallelDiffMPCBF(nn.Module):
         # inequation jacobian
         # brwt: (b, nb, 1, Tm, T+1) @ brm: (b, nb, ntau, T+1, T+1) -> (b, nb, ntau, Tm, T+1)
         # _G: (b, Tm, nb, T+1, ntau)
-        brm = (br @ self._cx.T).permute(0, 2, 3, 1).diag_embed() # (b, nb, ntau, T+1, T+1)
+        brv = (br @ self._cx.T) # (b, T+1, nb, ntau)
+        brm = brv.permute(0, 2, 3, 1).diag_embed() # (b, nb, ntau, T+1, T+1)
         _G[:, :self._Tm, :self._nb, :, :self._ntau] = -(self._brwt.unsqueeze(2) @ brm).permute(0, 3, 1, 4, 2)
-        _G[:, self._tdx, self._nb: self._nd, self._tdx, :self._ntau] = torch.concat([-self._cu.T, self._cu.T], dim=0) # (b, T, nu, ntau)
+        _G[:, 0, self._nb: 2*self._nb, 0, :self._ntau] = (1 - self._gamma[:, 0, :, 0].unsqueeze(-1)) * brv[:, 0] # (b, nb, ntau)
+        _G[:, 0, self._nb: 2*self._nb, 1, :self._ntau] = -brv[:, 1] # (b, nb, ntau)
+        _G[:, self._tdx, 2*self._nb: self._nd, self._tdx, :self._ntau] = torch.concat([-self._cu.T, self._cu.T], dim=0) # (b, T, nu, ntau)
 
         if self._first_update[mode][1]:
             # csI: (T+1, nb, T+1, nb)
-            _G[:, :self._Tm, :self._nb, :, self._ntau:] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
-            _G[:, :self._Tm, self._nd:, :, self._ntau:] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:, :self._Tm, :self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:, 0, self._nb: 2*self._nb, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, nb, nb)
+
+            # for slack
+            _G[:, :self._Tm, self._nd: self._nd+self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:, 0, self._nd+self._nb:, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, 2, nb, nb)
             self._first_update[mode][1] = False
 
     def _update_two_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, dvneq: Tensor, mode: str='main'):
@@ -525,7 +544,8 @@ class ParallelDiffMPCBF(nn.Module):
         # only once
         if self._first_update[mode][2]:
             # csI: (T+1, nb, T+1, nb)
-            _Q[:, :, self._ntau:, :, self._ntau:] = rho2 * self._csI # (b, T+1, nb, T+1, nb)
+            _Q[:, :self._Tm, self._ntau: self._ntau+self._nb, :self._Tm, self._ntau: self._ntau+self._nb] = rho2 * self._csI[:self._Tm, :, :self._Tm, :] # (b, Tm, nb, Tm, nb)
+            _Q[:, 0, self._ntau+self._nb:, 0, self._ntau+self._nb:] = rho2 * self._csI[0, :, 0, :] # (b, nb, nb)
             self._first_update[mode][2] = False
 
     def _regularize_hessian(self, H: Tensor) -> float:
@@ -652,7 +672,7 @@ class ParallelDiffMPCBF(nn.Module):
             persistent=False,
         ) # (ntau, nu)
         self.register_buffer('_csO', self._ones(self._T, self._nb), persistent=False)
-        self.register_buffer('_csI', self._eye(self._slackdim).view(self._T+1, self._nb, self._T+1, self._nb), persistent=False)
+        self.register_buffer('_csI', self._eye((self._T+1) * self._nb).view(self._T+1, self._nb, self._T+1, self._nb), persistent=False)
         self.register_buffer('_cuI', self._eye(self._nu), persistent=False)
         self.register_buffer('_cQI', self._eye(_vdim), persistent=False)
         self.register_buffer('_tdx', self._arange(0, self._T), persistent=False)

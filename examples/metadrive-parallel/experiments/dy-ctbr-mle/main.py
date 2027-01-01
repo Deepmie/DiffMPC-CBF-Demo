@@ -49,11 +49,13 @@ def main(seed: int = 42):
     slack_weight = [1e3, 1e3]
 
     train_start_seed: int = 203
-    num_scens: int = 5
+    num_scens: int = 35
     batch_size: int = num_scens
     num_process: int = batch_size
     seeds: List[int] = [train_start_seed+i for i in range(num_scens)]
-    EXPNAME = f'dy-ctbr-mle{train_start_seed}+{num_scens}'
+    bkw_mode: str = 'exact'
+    two_mode: str = 'reduced'
+    EXPNAME = f'{bkw_mode}_{two_mode}_ns{num_scens}'
 
     env = ParallelEnv(
         num = num_process,
@@ -87,11 +89,14 @@ def main(seed: int = 42):
         barrier        = barrier,
         umin           = umin,
         umax           = umax,
-        two_order_mode = 'heading',
+        ls_type        = 'dynamics',
+        two_order_mode = two_mode,
+        backward_mode  = bkw_mode,
         device         = device,
         dtype          = dtype,
         slack_weight   = slack_weight,
         dynamic_hidden = 'nouse',
+        qp_objective_scale = 10.0,
     )
     
     # build Trainer
@@ -112,6 +117,7 @@ def main(seed: int = 42):
         num_scens = num_scens,
         dtype = dtype,
         device = device,
+        exp_name = EXPNAME,
     )
     try:
         trainer.train()

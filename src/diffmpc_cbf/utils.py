@@ -17,6 +17,13 @@ def bmv(m: Tensor, v: Tensor) -> Tensor:
     '''
     return (m @ v.unsqueeze(-1)).squeeze(-1)
 
+def outer(a: Tensor, b: Tensor) -> Tensor:
+    '''
+    Argument:
+        - a[a1, a2]
+        - b[a1, a2]
+    '''
+    return a.unsqueeze(-1) * b.unsqueeze(-2)
 
 def get_lateral_error(xs: Tensor, prefs: Tensor, psirefs: Tensor) -> Tuple[Tensor, Tensor, Tensor]:
     '''

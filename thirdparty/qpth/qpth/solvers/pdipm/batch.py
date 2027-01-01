@@ -3,6 +3,7 @@ from enum import Enum
 # from block import block
 
 from qpth.util import get_sizes, bdiag
+from torch import Tensor
 
 
 def lu_hack(x):
@@ -354,7 +355,7 @@ def solve_kkt(Q_LU, d, G, A, S_LU, rx, rs, rz, ry):
     """ Solve KKT equations for the affine step"""
     nineq, nz, neq, nBatch = get_sizes(G, A)
 
-    invQ_rx = torch.linalg.lu_solve(*Q_LU, rx.unsqueeze(2)).squeeze(2)
+    invQ_rx: Tensor = torch.linalg.lu_solve(*Q_LU, rx.unsqueeze(2)).squeeze(2)
     if neq > 0:
         h = torch.cat((invQ_rx.unsqueeze(1).bmm(A.transpose(1, 2)).squeeze(1) - ry,
                        invQ_rx.unsqueeze(1).bmm(G.transpose(1, 2)).squeeze(1) + rs / d - rz), 1)

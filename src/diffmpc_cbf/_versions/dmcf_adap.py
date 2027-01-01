@@ -1,15 +1,15 @@
-from . import Cost, Dynamic, Barrier
-from .base import SQPStatus, SystemParams, EMPTYPARAM
-from .utils import *
+from .. import Cost, Dynamic, Barrier
+from ..base import SQPStatus, SystemParams, EMPTYPARAM
+from ..utils import *
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 import torch.nn as nn
 from typing import List, Dict, Tuple, Optional, Union, Any, cast
-from .base.batched_qp import solve_qp, ImplicitStep
+from ..base.batched_qp import solve_qp, ImplicitStep
 from copy import deepcopy
 
-class DmcfAdo(nn.Module):
+class DmcfAdap(nn.Module):
     def __init__(
         self,
         nx: int,
@@ -17,14 +17,14 @@ class DmcfAdo(nn.Module):
         nb: int,
         T: int,
         m: int,
-        batch_size: int,
+        max_batch_size: int,
         cost: Cost,
         dynamic: Dynamic,
         barrier: Barrier,
         umin: Tensor, # (nu, )
         umax: Tensor,
         metric_weight: List[float] = [10.0, 5.0],
-        slack_weight: List[float] = [1e3, 1e3],
+        slack_weight: List[float] = [10, 10],
         min_iter_nums: int = 2,
         max_iter_nums: int = 80,
         max_reg_nums: int = 8,
@@ -45,7 +45,7 @@ class DmcfAdo(nn.Module):
         self._nb = nb
         self._T = T
         self._m = m
-        self._bsz = batch_size
+        self._mbsz = max_batch_size
         self._cost = cost
         self._dynamic = dynamic
         self._barrier = barrier
@@ -77,21 +77,26 @@ class DmcfAdo(nn.Module):
         self._buffer_matrix(umin, umax)
         self.reset()
 
-    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM) -> Tuple[Tensor, Tensor]:
+    def forward(self, x0: Tensor, params: SystemParams=EMPTYPARAM, env_ids: Optional[ndarray]=None) -> Tuple[Tensor, Tensor]:
         '''
         Arguments:
             - x0[b, nx]: initial state
             - params: other parameters
         '''
         if not (x0.device == self._device and x0.dtype == self._dtype): raise ValueError(f'device and dtype of x is {x0.device} and {x0.dtype} respectively, no match DiffMPC-CBFs device {self._device} and dtype {self._dtype}.')
-        
-        if x0.ndimension() == 1:
-            x0 = x0.unsqueeze(0) # (nx, ) --> (1, nx)
+        if x0.ndimension() == 1: x0 = x0.unsqueeze(0) # (nx, ) --> (1, nx)
+        self._bsz: int
+        setattr(self, '_bsz', x0.shape[0])
+        if env_ids is None:
+            env_ids = self._arange(0, self._bsz)
+        else:
+            env_ids = self._tensor(env_ids).to(torch.long)
 
         with torch.no_grad(): # re construct state and control
+            self._zeta[:self._bsz] = self._zeta_cache[env_ids]
             self._reconstruct(x0, params)
         
-        params = self._perception(self._zeta[..., :self._nx], params) # feed into
+        params = self._perception(self._zeta[:self._bsz, :, :self._nx], params) # feed into
         
         # start alg
         self._status  = torch.full((self._bsz, ), SQPStatus.INIT.value, dtype=torch.long, device=self._device)
@@ -99,7 +104,7 @@ class DmcfAdo(nn.Module):
 
         with torch.no_grad():
             self._reconstruct_slack(params)
-            self._solution = tuple(torch.zeros_like(v) for v in (self._zetav, self._dveqv, self._dvneqv))
+            self._solution = tuple(torch.zeros_like(v)[:self._bsz] for v in (self._zetav, self._dveqv, self._dvneqv))
             # MAIN LOOP
             i: int = 0
             while i < self._max_iter_nums:
@@ -127,7 +132,7 @@ class DmcfAdo(nn.Module):
             raise RuntimeError(f'Failed, status: {self._status}.')
 
         # converged
-        zeta_final = self._zeta.detach().view(self._bsz, -1)[:, :self._vardim].clone() # (b, vd)
+        zeta_final = self._zeta.detach().view(self._mbsz, -1)[:self._bsz, :self._vardim].clone() # (b, vd)
         zeta_delta = self._solution[0]
         if torch.is_grad_enabled() and (self._status == SQPStatus.CONVERGED.value).any():
             zeta_delta, _, _, _ = self._solve_qp_subproblem(self._zeta.detach().clone(), x0, params, grad=True)
@@ -142,6 +147,8 @@ class DmcfAdo(nn.Module):
         self._q = self._q.detach().clone()
         self._get2Dview()
         self._first_forward = False
+        self._zeta_cache[env_ids] = self._zeta[:self._bsz]
+        setattr(self, '_bsz', None) # remote bsz
         return zeta_final, self._status
     
     def _perception(self, x: Tensor, params: SystemParams) -> SystemParams:
@@ -186,9 +193,9 @@ class DmcfAdo(nn.Module):
         rejected  = search & ~accepts
         retry_reg = (bad_qp | no_descent | rejected) & can_retry
         failed    = rejected & ~can_retry
-        self._zetav[take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
-        self._dveqv[take] = dveq_qp[take]
-        self._dvneqv[take] = dvneq_qp[take]
+        self._zetav[:self._bsz][take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
+        self._dveqv[:self._bsz][take] = dveq_qp[take]
+        self._dvneqv[:self._bsz][take] = dvneq_qp[take]
         self._qp_regs[unit] = (self._qp_regs[unit] / self._reg_factor).clamp_min(self._qp_reg_init)
 
         bump = retry_reg | (take & (alphas <= 0.25) & (self._qp_regs < 1.0))
@@ -212,11 +219,12 @@ class DmcfAdo(nn.Module):
             self._first_update[mode] = _fum
 
         if ids is None:
-            ids = slice(0, self._bsz)
+            ids = slice(0, self._mbsz)
         
         self._zeta[ids]  = 0.0
         self._dvneq[ids] = 0.0
         self._dveq[ids]  = 0.0
+        self._zeta_cache[ids] = 0.0
 
     def _solve_qp_subproblem(self, zeta: Tensor, x0: Tensor, params: SystemParams, grad: bool=True, active: Optional[Tensor]=None) -> Tuple[Tensor, Tensor, Tensor, Tensor]:
         pm1, pm2, pm3 = self._prepare_terms(zeta, params, orders=(0, 1, 2))
@@ -225,12 +233,12 @@ class DmcfAdo(nn.Module):
         self._update_two_order_term(zeta, pm3['cost'], pm3['dynamic'], pm3['barrier'], self._dveq, self._dvneq)
         self._get2Dview()
         
-        _Qv = self._Qv
-        _pv = self._pv
-        _Gv = self._Gv
-        _qv = self._qv
-        _Av = self._Av
-        _bv = self._bv
+        _Qv = self._Qv[:self._bsz]
+        _pv = self._pv[:self._bsz]
+        _Gv = self._Gv[:self._bsz]
+        _qv = self._qv[:self._bsz]
+        _Av = self._Av[:self._bsz]
+        _bv = self._bv[:self._bsz]
         # reg Q
         # (b, vd, vd) + (vd, vd)
         _Qv = _Qv + self._qp_regs.unsqueeze(-1).unsqueeze(-1) * self._cQI[:self._vardim, :self._vardim].unsqueeze(0)
@@ -290,16 +298,16 @@ class DmcfAdo(nn.Module):
         return _zeta_delta, _dveq_qp, _dvneq_qp, ok
 
     def _check_primal_feasibility(self) -> Tensor:
-        r_eq = (-self._bv).norm(float('inf'), dim=-1) # (b, )
-        r_neq = (-self._qv).clamp_min(0.0).norm(float('inf'), dim=-1) # (b, )
+        r_eq = (-self._bv[:self._bsz]).norm(float('inf'), dim=-1) # (b, )
+        r_neq = (-self._qv[:self._bsz]).clamp_min(0.0).norm(float('inf'), dim=-1) # (b, )
         pf_ok = (r_eq < 1e-3) & \
                 (r_neq < 1e-3)
         return pf_ok  # (b, )
 
     def _check_nlp_kkt(self, dveqv: Tensor, dvneqv: Tensor, zeta_delta: Optional[Tensor]=None) -> Tuple[Tensor, Tensor]:
-        stat = (self._pv + bmv(self._Av.permute(0, 2, 1), dveqv) + bmv(self._Gv.permute(0, 2, 1), dvneqv)).norm(float('inf'), dim=-1) # (b, )
+        stat = (self._pv[:self._bsz] + bmv(self._Av[:self._bsz].permute(0, 2, 1), dveqv) + bmv(self._Gv[:self._bsz].permute(0, 2, 1), dvneqv)).norm(float('inf'), dim=-1) # (b, )
         r_dv = (-dvneqv).clamp_min(0.0).norm(float('inf'), dim=-1) # (b, )
-        r_cp = (dvneqv * self._qv).norm(float('inf'), dim=-1) # (b, )
+        r_cp = (dvneqv * self._qv[:self._bsz]).norm(float('inf'), dim=-1) # (b, )
         stat_ok = stat < 1e-3
         kkt_ok  = stat_ok & (r_dv < 1e-3) & (r_cp < 1e-3)
         return kkt_ok, stat_ok
@@ -316,7 +324,7 @@ class DmcfAdo(nn.Module):
             if not pending.any():
                 break
 
-            _zeta_tmp = self._zeta + _alphas.unsqueeze(-1).unsqueeze(-1) * zeta_delta
+            _zeta_tmp = self._zeta[:self._bsz] + _alphas.unsqueeze(-1).unsqueeze(-1) * zeta_delta
             _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp') # (b, )
             
             ok = pending & (_metric_tmp <= _metric_curr + 1e-4 * _alphas * pred + 1e-8) # (b, )
@@ -344,15 +352,15 @@ class DmcfAdo(nn.Module):
         weq, wneq = self._metric_weight
 
         # cost
-        slack1 = zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
-        slack2 = zeta[:, 0, self._ntau+self._nb:] # (b, nb)
-        metric += self._cost.get_cost(zeta[..., :self._ntau], self._tcon(ctpm, 'full')).squeeze(-1).sum(1) # (b, )
+        slack1 = zeta[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        slack2 = zeta[:self._bsz, 0, self._ntau+self._nb:] # (b, nb)
+        metric += self._cost.get_cost(zeta[:self._bsz, :, :self._ntau], self._tcon(ctpm, 'full')).squeeze(-1).sum(1) # (b, )
         metric += rho1 * slack1.sum(dim=(1, 2)) + rho2/2 * slack1.square().sum(dim=(1, 2)) # (b, )
         metric += rho1 * slack2.sum(dim=1) + rho2/2 * slack2.square().sum(dim=1) # (b, )
 
         # equation & inequation
-        metric += (1.1 * dveq.norm(float('inf'), dim=-1)).clamp_min(weq) * (-_bv).norm(1, dim=-1)
-        metric += (1.1 * dvneq.norm(float('inf'), dim=-1)).clamp_min(wneq) * (-_qv).clamp_min(0.0).norm(1, dim=-1)
+        metric += (1.1 * dveq.norm(float('inf'), dim=-1)).clamp_min(weq) * (-_bv[:self._bsz]).norm(1, dim=-1)
+        metric += (1.1 * dvneq.norm(float('inf'), dim=-1)).clamp_min(wneq) * (-_qv[:self._bsz]).clamp_min(0.0).norm(1, dim=-1)
         return metric
     
     def _metricfunc_direct(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor) -> Tensor:
@@ -360,36 +368,22 @@ class DmcfAdo(nn.Module):
         _weq = (1.1 * dveq.norm(float('inf'), dim=-1)).clamp_min(weq) # (b, )
         _wneq = (1.1 * dvneq.norm(float('inf'), dim=-1)).clamp_min(wneq) # (b, )
 
-        sign_eq = ((-self._bv >= 0).to(self._dtype) - 0.5)
-        viol = (-self._qv > 0).to(self._dtype)
+        sign_eq = ((-self._bv[:self._bsz] >= 0).to(self._dtype) - 0.5)
+        viol = (-self._qv[:self._bsz] > 0).to(self._dtype)
         # _pv: (b, vd) * zd: (b, vd), _bv: (b, xd) @ D: (b, xd)
-        metric_dir: Tensor = (self._pv * zeta_delta).sum(-1) + \
-        _weq * 2 * (sign_eq * bmv(self._Av, zeta_delta)).sum(-1) + \
-        _wneq * (viol * bmv(self._Gv, zeta_delta)).sum(-1)
+        metric_dir: Tensor = (self._pv[:self._bsz] * zeta_delta).sum(-1) + \
+        _weq * 2 * (sign_eq * bmv(self._Av[:self._bsz], zeta_delta)).sum(-1) + \
+        _wneq * (viol * bmv(self._Gv[:self._bsz], zeta_delta)).sum(-1)
         return metric_dir # (b, )
-
-    def _adp_reg(self, unit: Tensor, zeta_delta: Tensor, pf_ok: Tensor):
-        zdn = zeta_delta.norm(float('inf'), dim=-1)
-        large = unit & (zdn > 1e-1)
-        slow  = unit & ~large & pf_ok & (zdn >= 1e-3) & (zdn > 0.9*self._zdn_prev) & (self._qp_regs < 1e2)
-        other = unit & ~large & ~slow
-
-        self._qp_regs[large] = torch.clamp(self._qp_regs[large] / self._reg_factor, min=self._qp_reg_init)
-        self._slow_counts[large] = 0
-        self._slow_counts[slow] += 1
-        # grown = slow & (self._slow_counts >= 3)
-        # self._qp_regs[grown] = torch.clamp(self._qp_regs[grown] * self._reg_factor, max=1e2)
-        # self._slow_counts[grown] = 0
-        self._slow_counts[other] = 0
-        self._zdn_prev[unit] = zdn[unit]
         
     def _reconstruct(self, x0: Tensor, params: SystemParams):
         dypm: Tuple[Dict, Dict] = params.get('dynamic')
-        self._zeta[:, 0, :self._nx] = x0
-        self._zeta[:, :self._T-1, self._nx: self._ntau] = self._zeta[:, 1:self._T, self._nx: self._ntau].clamp(self._umin, self._umax)
+        _zeta = self._zeta.clone()
+        self._zeta[:self._bsz, 0, :self._nx] = x0
+        self._zeta[:self._bsz, :self._T-1, self._nx: self._ntau] = self._zeta[:self._bsz, 1:self._T, self._nx: self._ntau].clamp(self._umin, self._umax)
         # rollout
         for t in range(self._T):
-            self._zeta[:, t+1, :self._nx] = self._dynamic.forward(self._zeta[:, t, :self._ntau].unsqueeze(1), self._tcon(dypm, t)).squeeze(1)
+            self._zeta[:self._bsz, t+1, :self._nx] = self._dynamic.forward(self._zeta[:self._bsz, t, :self._ntau].unsqueeze(1), self._tcon(dypm, t)).squeeze(1)
         
         if not self._first_forward:
             self._dveq.zero_()
@@ -398,11 +392,11 @@ class DmcfAdo(nn.Module):
     def _reconstruct_slack(self, params: SystemParams):
         dypm: Tuple[Dict, Dict] = params.get('barrier')
         # barrier
-        br = self._barrier.forward(self._zeta[..., :self._nx], self._tcon(dypm, 'full')) # (b, T+1, nb)
+        br = self._barrier.forward(self._zeta[:self._bsz, :, :self._nx], self._tcon(dypm, 'full')) # (b, T+1, nb)
         brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
         brv = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] # (b, nb)
-        self._zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] = (-brm).clamp_min(0.0) + 1e-3
-        self._zeta[:, 0, self._ntau+self._nb:] = (-brv).clamp_min(0.0) + 1e-3
+        self._zeta[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb] = (-brm).clamp_min(0.0) + 1e-3
+        self._zeta[:self._bsz, 0, self._ntau+self._nb:] = (-brv).clamp_min(0.0) + 1e-3
 
     def _prepare_terms(self, _zeta: Tensor, params: SystemParams, orders: Tuple) -> Tuple[Optional[Dict], Optional[Dict], Optional[Dict]]:
         ctpm: Tuple[Dict, Dict] = params.get('cost')
@@ -417,15 +411,15 @@ class DmcfAdo(nn.Module):
             _ppe: Dict = dict()
 
             if ord > 0:
-                _ppe['cost'] = self._cost.get_cost(_zeta[..., :self._ntau], self._tcon(ctpm, 'full'), order=ord).squeeze(2)
+                _ppe['cost'] = self._cost.get_cost(_zeta[:self._bsz, :, :self._ntau], self._tcon(ctpm, 'full'), order=ord).squeeze(2)
             if ord == 2:
                 _ppe['dynamic'] = None
                 _ppe['barrier'] = None
                 _prepares.append(_ppe)
                 continue
 
-            _ppe['dynamic']  = self._dynamic.forward(_zeta[:, self._tdx, :self._ntau], self._tcon(dypm), order=ord)
-            _ppe['barrier']  = self._barrier.forward(_zeta[..., :self._nx], self._tcon(brpm, 'full'), order=ord)
+            _ppe['dynamic']  = self._dynamic.forward(_zeta[:self._bsz, self._tdx, :self._ntau], self._tcon(dypm), order=ord)
+            _ppe['barrier']  = self._barrier.forward(_zeta[:self._bsz, :, :self._nx], self._tcon(brpm, 'full'), order=ord)
             _prepares.append(_ppe)
         return tuple(_prepares)
 
@@ -442,33 +436,33 @@ class DmcfAdo(nn.Module):
         _b = self._b if mode == 'main' else self._btmp
         _q = self._q if mode == 'main' else self._qtmp
 
-        u = _zeta[:, :self._T, self._nx: self._ntau] # (b, T, nu)
-        _slack1 = _zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
-        _slack2 = _zeta[:, 0, self._ntau+self._nb:] # (b, nb)
+        u = _zeta[:self._bsz, :self._T, self._nx: self._ntau] # (b, T, nu)
+        _slack1 = _zeta[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        _slack2 = _zeta[:self._bsz, 0, self._ntau+self._nb:] # (b, nb)
 
         # equation
-        _b[:, 0] = _zeta[:, 0, :self._nx] - x0 # (b, nx)
-        _b[:, 1:] = _zeta[:, 1:, :self._nx] - dy
+        _b[:self._bsz, 0] = _zeta[:self._bsz, 0, :self._nx] - x0 # (b, nx)
+        _b[:self._bsz, 1:] = _zeta[:self._bsz, 1:, :self._nx] - dy
         
         # inequation
         # brwt: (b, nb, Tm, T+1) @ br: (b, nb, T+1)
         brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
-        _q[:, :self._Tm, :self._nb] = brm + _slack1
+        _q[:self._bsz, :self._Tm, :self._nb] = brm + _slack1
         # add (m-1)-th constraint
-        _q[:, 0, self._nb: 2*self._nb] = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] + _slack2 # (b, nb)
+        _q[:self._bsz, 0, self._nb: 2*self._nb] = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] + _slack2 # (b, nb)
         
-        _q[..., 2*self._nb: self._nd] = torch.concat([
+        _q[:self._bsz, :, 2*self._nb: self._nd] = torch.concat([
             u - self._umin, # (b, T, nu)
             self._umax - u, # (b, T, nu)
         ], dim=-1) # (b, T, 2*nu)
-        _q[:, :self._Tm, self._nd: self._nd+self._nb] = _slack1 # (b, Tm, nb)
-        _q[:, 0, self._nd+self._nb:] = _slack2 # (b, nb)
+        _q[:self._bsz, :self._Tm, self._nd: self._nd+self._nb] = _slack1 # (b, Tm, nb)
+        _q[:self._bsz, 0, self._nd+self._nb:] = _slack2 # (b, nb)
 
         if self._first_update[mode][0]:
-            _q[:, self._Tm:, :self._nb] = 1
-            _q[:, 1:, self._nb: 2*self._nb] = 1
-            _q[:, self._Tm:, self._nd: self._nd+self._nb] = 1
-            _q[:, 1:, self._nd+self._nb:] = 1
+            _q[:self._bsz, self._Tm:, :self._nb] = 1
+            _q[:self._bsz, 1:, self._nb: 2*self._nb] = 1
+            _q[:self._bsz, self._Tm:, self._nd: self._nd+self._nb] = 1
+            _q[:self._bsz, 1:, self._nd+self._nb:] = 1
             self._first_update[mode][0] = False
 
     def _update_one_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
@@ -486,32 +480,32 @@ class DmcfAdo(nn.Module):
         _A = self._A if mode == 'main' else self._Atmp
         _G = self._G if mode == 'main' else self._Gtmp
         
-        _p[..., :self._ntau] = ct # (b, T+1, ntau)
-        _p[:, :self._Tm, self._ntau: self._ntau+self._nb] = rho1 + rho2 * _zeta[:, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
-        _p[:, 0, self._ntau+self._nb:] = rho1 + rho2 * _zeta[:, 0, self._ntau+self._nb:] # (b, nb)
+        _p[:self._bsz, :, :self._ntau] = ct # (b, T+1, ntau)
+        _p[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb] = rho1 + rho2 * _zeta[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb] # (b, Tm, nb)
+        _p[:self._bsz, 0, self._ntau+self._nb:] = rho1 + rho2 * _zeta[:self._bsz, 0, self._ntau+self._nb:] # (b, nb)
 
         # equation jacobian
-        _A[:, self._tdx+1, :, self._tdx, :self._ntau] = dy.permute(1, 0, 2, 3) # (T, b, nx, ntau)
-        _A[:, self._tf, :, self._tf, :self._ntau] = -self._cx.T # (T+1, b, nx, ntau)
+        _A[:self._bsz, self._tdx+1, :, self._tdx, :self._ntau] = dy.permute(1, 0, 2, 3) # (T, b, nx, ntau)
+        _A[:self._bsz, self._tf, :, self._tf, :self._ntau] = -self._cx.T # (T+1, b, nx, ntau)
         
         # inequation jacobian
         # brwt: (b, nb, 1, Tm, T+1) @ brm: (b, nb, ntau, T+1, T+1) -> (b, nb, ntau, Tm, T+1)
         # _G: (b, Tm, nb, T+1, ntau)
         brv = (br @ self._cx.T) # (b, T+1, nb, ntau)
         brm = brv.permute(0, 2, 3, 1).diag_embed() # (b, nb, ntau, T+1, T+1)
-        _G[:, :self._Tm, :self._nb, :, :self._ntau] = -(self._brwt.unsqueeze(2) @ brm).permute(0, 3, 1, 4, 2)
-        _G[:, 0, self._nb: 2*self._nb, 0, :self._ntau] = (1 - self._gamma[:, 0, :, 0].unsqueeze(-1)) * brv[:, 0] # (b, nb, ntau)
-        _G[:, 0, self._nb: 2*self._nb, 1, :self._ntau] = -brv[:, 1] # (b, nb, ntau)
-        _G[:, self._tdx, 2*self._nb: self._nd, self._tdx, :self._ntau] = torch.concat([-self._cu.T, self._cu.T], dim=0) # (b, T, nu, ntau)
+        _G[:self._bsz, :self._Tm, :self._nb, :, :self._ntau] = -(self._brwt.unsqueeze(2) @ brm).permute(0, 3, 1, 4, 2)
+        _G[:self._bsz, 0, self._nb: 2*self._nb, 0, :self._ntau] = (1 - self._gamma[:, 0, :, 0].unsqueeze(-1)) * brv[:, 0] # (b, nb, ntau)
+        _G[:self._bsz, 0, self._nb: 2*self._nb, 1, :self._ntau] = -brv[:, 1] # (b, nb, ntau)
+        _G[:self._bsz, self._tdx, 2*self._nb: self._nd, self._tdx, :self._ntau] = torch.concat([-self._cu.T, self._cu.T], dim=0) # (b, T, nu, ntau)
 
         if self._first_update[mode][1]:
             # csI: (T+1, nb, T+1, nb)
-            _G[:, :self._Tm, :self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
-            _G[:, 0, self._nb: 2*self._nb, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, nb, nb)
+            _G[:self._bsz, :self._Tm, :self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:self._bsz, 0, self._nb: 2*self._nb, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, nb, nb)
 
             # for slack
-            _G[:, :self._Tm, self._nd: self._nd+self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
-            _G[:, 0, self._nd+self._nb:, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, 2, nb, nb)
+            _G[:self._bsz, :self._Tm, self._nd: self._nd+self._nb, :, self._ntau: self._ntau+self._nb] = -self._csI[:self._Tm] # (b, Tm, nb, T+1, nb)
+            _G[:self._bsz, 0, self._nd+self._nb:, 0, self._ntau+self._nb:] = -self._csI[0, :, 0, :] # (b, 2, nb, nb)
             self._first_update[mode][1] = False
 
     def _update_two_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, dvneq: Tensor, mode: str='main'):
@@ -529,23 +523,23 @@ class DmcfAdo(nn.Module):
         rho2 = self._slack_weight[1]
         _Q = self._Q if mode == 'main' else self._Qtmp
         
-        _Q[:, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
+        _Q[:self._bsz, self._tf, :self._ntau, self._tf, :self._ntau] = ct.permute(1, 0, 2, 3) # (T+1, b, ntau, ntau)
 
         if self._two_order_mode == 'heading':
-            curv = self._dynamic.heading_curv(_zeta[:, :self._T, :self._ntau], dveq[:, 1:]) # (b, T, ntau, ntau)
-            _Q[:, self._tdx, :self._ntau, self._tdx, :self._ntau] += curv.permute(1, 0, 2, 3)
+            curv = self._dynamic.heading_curv(_zeta[:self._bsz, :self._T, :self._ntau], dveq[:self._bsz, 1:]) # (b, T, ntau, ntau)
+            _Q[:self._bsz, self._tdx, :self._ntau, self._tdx, :self._ntau] += curv.permute(1, 0, 2, 3)
 
 
-        _Q[:, self._T, self._nx: self._ntau, self._T, :] = 0.0 # (b, nu, nv)
-        _Q[:, self._T, :, self._T, self._nx: self._ntau] = 0.0 # (b, nv, nu)
+        _Q[:self._bsz, self._T, self._nx: self._ntau, self._T, :] = 0.0 # (b, nu, nv)
+        _Q[:self._bsz, self._T, :, self._T, self._nx: self._ntau] = 0.0 # (b, nv, nu)
         # cuI: (nu, nu)
-        _Q[:, self._T, self._nx: self._ntau, self._T, self._nx: self._ntau] = 1e-3 * self._cuI # (b, nu, nu)
+        _Q[:self._bsz, self._T, self._nx: self._ntau, self._T, self._nx: self._ntau] = 1e-3 * self._cuI # (b, nu, nu)
 
         # only once
         if self._first_update[mode][2]:
             # csI: (T+1, nb, T+1, nb)
-            _Q[:, :self._Tm, self._ntau: self._ntau+self._nb, :self._Tm, self._ntau: self._ntau+self._nb] = rho2 * self._csI[:self._Tm, :, :self._Tm, :] # (b, Tm, nb, Tm, nb)
-            _Q[:, 0, self._ntau+self._nb:, 0, self._ntau+self._nb:] = rho2 * self._csI[0, :, 0, :] # (b, nb, nb)
+            _Q[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb, :self._Tm, self._ntau: self._ntau+self._nb] = rho2 * self._csI[:self._Tm, :, :self._Tm, :] # (b, Tm, nb, Tm, nb)
+            _Q[:self._bsz, 0, self._ntau+self._nb:, 0, self._ntau+self._nb:] = rho2 * self._csI[0, :, 0, :] # (b, nb, nb)
             self._first_update[mode][2] = False
 
     def _regularize_hessian(self, H: Tensor) -> float:
@@ -570,34 +564,34 @@ class DmcfAdo(nn.Module):
         _vdim = (self._T+1) * self._nv
         _xdim = (self._T+1) * self._nx
         _gdim = self._T * self._ng
-        self._zetav = self._zeta.view(self._bsz, _vdim)
-        self._Qv = self._Q.view(self._bsz, _vdim, _vdim)
-        self._pv = self._p.view(self._bsz, _vdim)
-        self._Av = self._A.view(self._bsz, _xdim, _vdim)
-        self._bv = self._b.view(self._bsz, _xdim)
-        self._Gv = self._G.view(self._bsz, _gdim, _vdim)
-        self._qv = self._q.view(self._bsz, _gdim)
-        self._dveqv = self._dveq.view(self._bsz, _xdim)
-        self._dvneqv = self._dvneq.view(self._bsz, _gdim)
+        self._zetav = self._zeta.view(self._mbsz, _vdim)
+        self._Qv = self._Q.view(self._mbsz, _vdim, _vdim)
+        self._pv = self._p.view(self._mbsz, _vdim)
+        self._Av = self._A.view(self._mbsz, _xdim, _vdim)
+        self._bv = self._b.view(self._mbsz, _xdim)
+        self._Gv = self._G.view(self._mbsz, _gdim, _vdim)
+        self._qv = self._q.view(self._mbsz, _gdim)
+        self._dveqv = self._dveq.view(self._mbsz, _xdim)
+        self._dvneqv = self._dvneq.view(self._mbsz, _gdim)
         # tmp
-        self._Qtmpv = self._Qtmp.view(self._bsz, _vdim, _vdim)
-        self._ptmpv = self._ptmp.view(self._bsz, _vdim)
-        self._Atmpv = self._Atmp.view(self._bsz, _xdim, _vdim)
-        self._btmpv = self._btmp.view(self._bsz, _xdim)
-        self._Gtmpv = self._Gtmp.view(self._bsz, _gdim, _vdim)
-        self._qtmpv = self._qtmp.view(self._bsz, _gdim)
+        self._Qtmpv = self._Qtmp.view(self._mbsz, _vdim, _vdim)
+        self._ptmpv = self._ptmp.view(self._mbsz, _vdim)
+        self._Atmpv = self._Atmp.view(self._mbsz, _xdim, _vdim)
+        self._btmpv = self._btmp.view(self._mbsz, _xdim)
+        self._Gtmpv = self._Gtmp.view(self._mbsz, _gdim, _vdim)
+        self._qtmpv = self._qtmp.view(self._mbsz, _gdim)
 
         # getitem
-        self._zetav = self._zetav[:, :self._vardim]
-        self._Qv = self._Qv[:, :self._vardim, :self._vardim]
-        self._pv = self._pv[:, :self._vardim]
-        self._Av = self._Av[..., :self._vardim]
-        self._Gv = self._Gv[..., :self._vardim]
-        # tmp
-        self._Qtmpv = self._Qtmpv[:, :self._vardim, :self._vardim]
-        self._ptmpv = self._ptmpv[:, :self._vardim]
-        self._Atmpv = self._Atmpv[..., :self._vardim]
-        self._Gtmpv = self._Gtmpv[..., :self._vardim]
+        # self._zetav = self._zetav[:, :self._vardim]
+        # self._Qv = self._Qv[:, :self._vardim, :self._vardim]
+        # self._pv = self._pv[:, :self._vardim]
+        # self._Av = self._Av[..., :self._vardim]
+        # self._Gv = self._Gv[..., :self._vardim]
+        # # tmp
+        # self._Qtmpv = self._Qtmpv[:, :self._vardim, :self._vardim]
+        # self._ptmpv = self._ptmpv[:, :self._vardim]
+        # self._Atmpv = self._Atmpv[..., :self._vardim]
+        # self._Gtmpv = self._Gtmpv[..., :self._vardim]
 
     def _process_qp_result(self, *vs: Tensor) -> List[Tensor]:
         return [v.flatten() for v in vs]
@@ -630,6 +624,7 @@ class DmcfAdo(nn.Module):
     def _buffer_matrix(self, umin: Tensor, umax: Tensor):
         _vdim = (self._T+1) * self._nv
         self._zeta: Tensor
+        self._zeta_cache: Tensor
         self._dveq: Tensor
         self._dvneq: Tensor
         self._umin: Tensor
@@ -652,18 +647,19 @@ class DmcfAdo(nn.Module):
         self._t: Tensor
 
         # register
-        self.register_buffer('_zeta', self._zeros(self._bsz, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_dveq', self._zeros(self._bsz, self._T+1, self._nx), persistent=False)
-        self.register_buffer('_dvneq', self._zeros(self._bsz, self._T, self._ng), persistent=False)
+        self.register_buffer('_zeta', self._zeros(self._mbsz, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_zeta_cache', self._zeros(self._mbsz, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_dveq', self._zeros(self._mbsz, self._T+1, self._nx), persistent=False)
+        self.register_buffer('_dvneq', self._zeros(self._mbsz, self._T, self._ng), persistent=False)
         self.register_buffer('_umin', umin, persistent=False)
         self.register_buffer('_umax', umax, persistent=False)
         
-        self.register_buffer('_Q', self._zeros(self._bsz, self._T+1, self._nv, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_p', self._zeros(self._bsz, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_A', self._zeros(self._bsz, self._T+1, self._nx, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_b', self._zeros(self._bsz, self._T+1, self._nx), persistent=False)
-        self.register_buffer('_G', self._zeros(self._bsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_q', self._zeros(self._bsz, self._T, self._ng), persistent=False)
+        self.register_buffer('_Q', self._zeros(self._mbsz, self._T+1, self._nv, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_p', self._zeros(self._mbsz, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_A', self._zeros(self._mbsz, self._T+1, self._nx, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_b', self._zeros(self._mbsz, self._T+1, self._nx), persistent=False)
+        self.register_buffer('_G', self._zeros(self._mbsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_q', self._zeros(self._mbsz, self._T, self._ng), persistent=False)
 
         self.register_buffer('_cx', self._eye(self._ntau, self._nx), persistent=False)
         self.register_buffer(
@@ -688,12 +684,12 @@ class DmcfAdo(nn.Module):
         self._Gtmp: Tensor
         self._qtmp: Tensor
         
-        self.register_buffer('_Qtmp', self._zeros(self._bsz, self._T+1, self._nv, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_ptmp', self._zeros(self._bsz, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_Atmp', self._zeros(self._bsz, self._T+1, self._nx, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_btmp', self._zeros(self._bsz, self._T+1, self._nx), persistent=False)
-        self.register_buffer('_Gtmp', self._zeros(self._bsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
-        self.register_buffer('_qtmp', self._zeros(self._bsz, self._T, self._ng), persistent=False)
+        self.register_buffer('_Qtmp', self._zeros(self._mbsz, self._T+1, self._nv, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_ptmp', self._zeros(self._mbsz, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_Atmp', self._zeros(self._mbsz, self._T+1, self._nx, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_btmp', self._zeros(self._mbsz, self._T+1, self._nx), persistent=False)
+        self.register_buffer('_Gtmp', self._zeros(self._mbsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
+        self.register_buffer('_qtmp', self._zeros(self._mbsz, self._T, self._ng), persistent=False)
         self._get2Dview()
 
     def to(self, device: Optional[torch.device]=None, dtype: Optional[torch.dtype]=None):

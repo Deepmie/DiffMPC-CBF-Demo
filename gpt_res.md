@@ -1,506 +1,977 @@
-我认为你的方案是合理的，而且建议将**动力学模型预训练独立成一个完整的实验阶段**。预训练完成后冻结动力学网络，再进行 Cost Network 和 Barrier Network 的训练。
+我建议第一版直接在你当前的 `DmcfAdad` 中实现 **Exact Hessian IFT**，保留现有的前向 SQP，单独重写反向传播部分。
 
-不过，采样方案上我有一个比较重要的建议：**不要完全依赖 MetaDrive 内置的 IDMPolicy 进行采样。** 需要有意识地覆盖 MPC 在紧急避障时可能产生的控制动作。
+第一版优先保证数学正确性，暂时接受以下开销：
 
-下面是我建议的第一版实验方案。
+- 每个样本独立构建稠密 KKT 矩阵。
+- 使用 `torch.linalg.solve` 求解伴随系统。
+- 使用自动微分构建精确 Lagrangian Hessian。
+- 暂时不进行活跃集精化、矩阵降维优化和批量并行求解。
 
-# 1. 实验总体设计
-
-| 项目 | 建议配置 |
-|---|---|
-| 实验场景 | Seed 201–210 |
-| 车辆模型 | 与当前 MLE 实验保持一致 |
-| 控制周期 | 0.1 s |
-| 采样策略 | IDMPolicy + 控制扰动 + 随机控制 |
-| 数据规模 | 初期 5–10 万条状态转移 |
-| 网络结构 | Residual MLP |
-| 训练方式 | Offline Supervised Learning |
-| 预测时域 | 1、3、5、10、15 steps |
-| 优化器 | AdamW |
-| 训练目标 | 单步动力学精度、多步递推精度、控制响应精度 |
-
-整个过程分为三个阶段。
-
-```text
-Stage 1   MetaDrive 数据采集
-                    ↓
-Stage 2   Residual Dynamics 监督学习
-                    ↓
-Stage 3   多步预测与控制响应验证
-                    ↓
-          冻结 Dynamics Network
-                    ↓
-          接入 DiffMPC-CBF
-```
-
-# 2. 数据采集方案
-
-## 2.1 采样策略
-
-我检查了当前代码，你已经在 [env/config.py](/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel/experiments/ct-br-mle/env/config.py) 中预留了 IDMPolicy 的接口。
-
-```python
-config = get_config(
-    num_scenarios=10,
-    start_seed=201,
-    use_policy=True,
-)
-```
-
-但是，MetaDrive 内置 IDMPolicy 的默认目标速度为 30 km/h，即约 8.33 m/s，而且正常驾驶过程中很少主动执行极端转向动作。
-
-如果全部使用它采样，很可能导致网络在正常行驶时非常准确，真正需要避障时却表现不佳。
-
-因此建议采用三种采样策略。
-
-| 采样方式 | 比例 | 目的 |
-|---|---:|---|
-| 原始 IDMPolicy | 30% | 正常驾驶、跟车、转弯 |
-| IDMPolicy + Noise | 50% | 扩展正常驾驶附近的状态分布 |
-| 随机控制序列 | 20% | 大转角、急刹车、转向饱和等极端工况 |
-
-如果已有此前 MPC 的训练轨迹，也建议将其作为额外数据加入，因为它们最符合未来实际部署时的控制分布。
-
-### IDMPolicy + Noise
-
-设 IDMPolicy 产生的控制为 \(u_t^{IDM}\)，加入具有时间连续性的扰动。
-
-\[
-u_t=\operatorname{clip}
-\left(u_t^{IDM}+\epsilon_t,u_{\min},u_{\max}\right)
-\]
-
-\[
-\epsilon_t=\rho\epsilon_{t-1}
-+\sqrt{1-\rho^2}\sigma\xi_t
-\]
-
-其中 \(\xi_t\sim\mathcal N(0,I)\)。
-
-```python
-rho = 0.85
-
-sigma = np.array([
-    1.5,                 # acceleration, m/s²
-    np.deg2rad(10.0),    # steering, rad
-])
-
-noise = (
-    rho * noise
-    + np.sqrt(1 - rho**2)
-    * sigma * np.random.randn(2)
-)
-
-u = np.clip(u_idm + noise, umin, umax)
-```
-
-这里的 `u_idm` 需要先转换到 MPC 的控制量空间。
-
-另外，建议随机设置 IDM 的目标速度，例如 20、30、36、45 km/h，使数据覆盖当前 MPC 的 10 m/s 目标速度及其附近工况。
-
-### Random Control
-
-直接在 MPC 的控制范围内采样。
-
-\[
-a\in[-5,2.8]\ \mathrm{m/s^2}
-\]
-
-\[
-\delta\in[-40^\circ,40^\circ]
-\]
-
-建议每隔 3–5 个控制步生成一个新的随机目标控制量，中间通过线性插值过渡，并保留部分突然转向、反向转向的样本。
-
-这样能够同时覆盖平稳运动和快速动态响应。
+下面直接展示需要修改的代码，不改动你的工作区。本次代码依据前面读到的当前实现编写，尚未实际运行验证。
 
 ---
 
-## 2.2 特别注意控制量的一致性
+# 1. 数学原理
 
-这是数据采集过程中最容易出现问题的地方。
+按照你当前 `DmcfAdad` 的符号约定，原始 NLP 为
 
-MetaDrive 内置策略输出的是
+\[
+\begin{aligned}
+\min_z \quad &f(z,\theta)\\
+\text{s.t.}\quad &g(z,\theta)=0\\
+&h(z,\theta)\leq 0
+\end{aligned}
+\]
 
-```python
-action = [steering, throttle_brake]
-```
+定义 Lagrangian：
 
-而你的 MPC 使用的是
+\[
+\mathcal L(z,\lambda,\mu,\theta)
+=f(z,\theta)+\lambda^\top g(z,\theta)
++\mu^\top h(z,\theta).
+\]
 
-```python
-control = [acceleration, delta]
-```
+取活跃不等式集合 \(\mathcal A\)，构造 KKT 残差：
 
-两者不能直接混用。
+\[
+F(w,\theta)=
+\begin{bmatrix}
+\nabla_z\mathcal L\\
+g(z,\theta)\\
+h_{\mathcal A}(z,\theta)
+\end{bmatrix},
+\qquad
+w=
+\begin{bmatrix}
+z\\
+\lambda\\
+\mu_{\mathcal A}
+\end{bmatrix}.
+\]
 
-根据当前 [worker.py](/workspace/DiffMPC-CBF-Demo/examples/metadrive-parallel/experiments/ct-br-mle/env/worker.py#L93) 的转换逻辑，可以使用以下逆映射。
-
-```python
-steer = np.clip(action[0], -1., 1.)
-throttle = np.clip(action[1], -1., 1.)
-
-delta = steer * np.deg2rad(ego.max_steering)
-
-if throttle >= 0:
-    a = 4 * f_engine * throttle / mass
-else:
-    a = 4 * f_brake * throttle / (mass * physics_dt)
-```
-
-这里的 `physics_dt` 是 MetaDrive 物理仿真步长，当前为 0.02 s，区别于 MPC 的 0.1 s。
-
-我更推荐将 IDM 作为外部动作生成器，经过逆映射、扰动和 MPC 控制范围裁剪之后，统一调用现有的 `ctrl2act` 执行动作。此时环境自身应关闭自动 IDM 接管。
-
-这样可以保证采样过程中使用的控制接口与以后 MPC 使用的接口完全一致。
-
-**尤其不要使用实际速度差分 \((v_{t+1}-v_t)/\Delta t\) 作为加速度控制输入。** 它是车辆执行控制后的结果，会引入未来信息。
-
-# 3. 数据集设计
-
-## 3.1 状态与控制量
-
-建议沿用上一次实验效果较好的七维状态。
+其关于 \(w\) 的 Jacobian 为：
 
 \[
 \boxed{
-x_t=[p_x,p_y,\psi,v,v_y,r,\delta_{t-1}]
+K=
+\begin{bmatrix}
+\nabla^2_{zz}\mathcal L&A^\top&G_{\mathcal A}^\top\\
+A&0&0\\
+G_{\mathcal A}&0&0
+\end{bmatrix}
 }
 \]
+
+这里最关键的是：
 
 \[
 \boxed{
-u_t=[a_t,\delta_t]
+\nabla^2_{zz}\mathcal L
+=
+\nabla^2_{zz}f
++\sum_i\lambda_i\nabla^2_{zz}g_i
++\sum_i\mu_i\nabla^2_{zz}h_i
 }
 \]
 
-| 变量 | 含义 |
-|---|---|
-| \(p_x,p_y\) | 世界坐标位置 |
-| \(\psi\) | 航向角 |
-| \(v\) | 速度大小 |
-| \(v_y\) | 车体坐标系横向速度 |
-| \(r\) | 横摆角速度 |
-| \(\delta_{t-1}\) | 上一时刻实际执行转角 |
+不进行特征值截断，不加入 `qp_regs`，也不进行 `0.98/0.02` 的曲率分配。
 
-其中横向速度可以这样获取。
+假设外层训练损失为 \(J\)，反向传播只需要求解一次伴随系统：
+
+\[
+K^\top v=
+\begin{bmatrix}
+\nabla_z J\\
+0\\
+0
+\end{bmatrix}.
+\]
+
+最终梯度为
+
+\[
+\boxed{
+\frac{\partial J}{\partial\theta}
+=
+-v^\top\frac{\partial F}{\partial\theta}
+}
+\]
+
+其中最后一步可以完全交给 PyTorch 自动微分。
+
+---
+
+# 2. 新增 `ExactImplicitStep`
+
+建议放到 `src/diffmpc_cbf/base/batched_qp.py`，与你现有的 `ImplicitStep` 并列。
 
 ```python
-psi = ego.heading_theta
-vx_world, vy_world = ego.velocity
+class ExactImplicitStep(torch.autograd.Function):
+    """
+    Exact-Hessian implicit differentiation of an active-set NLP.
 
-vy = (
-    -np.sin(psi) * vx_world
-    + np.cos(psi) * vy_world
+    Single sample version.
+
+    Inputs:
+        z: (nz,)
+            Converged primal variables.
+        residual: (nz + nc,)
+            Differentiable KKT residual F(w*, theta).
+        K: (nz + nc, nz + nc)
+            Detached exact KKT matrix.
+
+    Output:
+        z: (nz,)
+            Unchanged primal solution.
+    """
+
+    @staticmethod
+    def forward(ctx, z: Tensor, residual: Tensor, K: Tensor):
+        ctx.save_for_backward(K.detach())
+        ctx.nz = z.numel()
+
+        return z.clone()
+
+    @staticmethod
+    def backward(ctx, grad_z: Tensor):
+        K, = ctx.saved_tensors
+        nz = ctx.nz
+
+        # RHS = [dJ/dz, 0, 0]
+        rhs = grad_z.new_zeros(K.shape[0])
+        rhs[:nz] = grad_z
+
+        # K^T v = RHS
+        adjoint = torch.linalg.solve(
+            K.mT,
+            rhs.unsqueeze(-1),
+        ).squeeze(-1)
+
+        if not torch.isfinite(adjoint).all():
+            raise RuntimeError(
+                "Non-finite adjoint in ExactImplicitStep."
+            )
+
+        # dJ/dtheta = -v^T dF/dtheta
+        return None, -adjoint, None
+```
+
+然后在 `dmcf_adad.py` 中修改导入：
+
+```python
+from .base.batched_qp import (
+    solve_qp,
+    ImplicitStep,
+    ExactImplicitStep,
 )
-
-yaw_rate = ego.body.getAngularVelocity()[2]
 ```
 
-建议额外保存原始世界坐标速度向量，便于后续重新构造数据集。
-
-## 3.2 数据存储结构
-
-每个 episode 独立保存。
+这里有一个非常重要的设计：
 
 ```python
-episode = {
-    "seed": seed,
-    "states": states,        # (T+1, 7)
-    "controls": controls,    # (T, 2)
-    "actions": actions,      # (T, 2)
-    "terminated": terminated,
-    "crash": crash,
-    "out": out,
-}
+return None, -adjoint, None
 ```
 
-注意以下几点。
+三个返回值分别对应：
 
-- 保留完整连续轨迹，后续可以构建多步训练样本。
-- 排除受到碰撞冲量影响的状态转移。
-- 保留出界之前的大转角、高风险样本。
-- 不允许训练窗口跨越 episode。
-- 摄取不同随机扰动种子的轨迹，避免反复采集相同的确定性 IDM 数据。
+| 输入 | 返回梯度 | 原因 |
+|---|---|---|
+| `z` | `None` | 前向 SQP 的迭代过程已经被截断 |
+| `residual` | `-adjoint` | 通过残差计算参数梯度 |
+| `K` | `None` | IFT 一阶导数不需要继续对 K 求导 |
 
-# 4. 动力学残差建模
+因此无需手动推导 CostNet、GammaNet 或 DynamicNet 的参数梯度。
 
-我建议第一版直接沿用之前验证过的形式。
+---
 
-## 4.1 基础动力学模型
+# 3. 在 `DmcfAdad` 中添加精确 Hessian 构造函数
 
-使用车体坐标系中的惯性运动作为基础模型。
+我认为你目前的代码结构有一个很好的优势。
 
-\[
-v_x=\sqrt{\max(v^2-v_y^2,\varepsilon)}
-\]
-
-\[
-f_{\mathrm{base}}=
-\begin{bmatrix}
-v_x\Delta t\\
-v_y\Delta t\\
-r\Delta t\\
-v+a\Delta t\\
-v_y\\
-r
-\end{bmatrix}
-\]
-
-这里假设车辆处于正常前进工况。
-
-## 4.2 监督学习标签
-
-首先将真实位置变化投影到当前车辆坐标系。
-
-\[
-\begin{bmatrix}
-\Delta x_b\\
-\Delta y_b
-\end{bmatrix}
-=
-R(-\psi_t)
-\begin{bmatrix}
-p_{x,t+1}-p_{x,t}\\
-p_{y,t+1}-p_{y,t}
-\end{bmatrix}
-\]
-
-构造真实状态转移标签。
-
-\[
-y_t=
-\begin{bmatrix}
-\Delta x_b\\
-\Delta y_b\\
-\operatorname{wrap}(\psi_{t+1}-\psi_t)\\
-v_{t+1}\\
-v_{y,t+1}\\
-r_{t+1}
-\end{bmatrix}
-\]
-
-最终网络学习
-
-\[
-\boxed{
-y_t^{\mathrm{res}}
-=
-y_t-f_{\mathrm{base}}(x_t,u_t)
-}
-\]
-
-预测时
-
-\[
-\hat y_t
-=
-f_{\mathrm{base}}(x_t,u_t)
-+
-f_\theta(x_t,u_t)
-\]
-
-再通过旋转矩阵恢复世界坐标系的位置，并令下一时刻的历史转角为当前执行转角。
-
-该设计的好处是模型不需要学习道路位置、地图形状以及全局航向角与动力学之间无关的关系。
-
-# 5. 神经网络设计
-
-建议直接复用上一次实验的网络规模。
+你已经实现了：
 
 ```python
-class ResidualDynamics(nn.Module):
+_prepare_terms(...)
+_update_zero_order_term(...)
+_update_one_order_term(...)
+```
 
-    def __init__(self):
-        super().__init__()
+并且能够构造：
 
-        self.net = nn.Sequential(
-            nn.Linear(16, 48),
-            nn.SiLU(),
-            nn.Linear(48, 48),
-            nn.SiLU(),
-            nn.Linear(48, 6),
+```python
+self._pv
+self._Av
+self._Gv
+```
+
+因此，我们可以直接利用：
+
+\[
+\nabla_z\mathcal L=p+A^\top\lambda+G^\top\mu
+\]
+
+再对这个表达式求一次自动微分，就得到了精确 Hessian。
+
+这样可以避免重新手写动力学和 HOCBF 的乘子加权逻辑。
+
+在 `DmcfAdad` 中新增：
+
+```python
+def _exact_lagrangian_hessian(
+    self,
+    zeta: Tensor,
+    stationarity: Tensor,
+) -> Tensor:
+    """
+    Construct the exact Lagrangian Hessian.
+
+    Arguments:
+        zeta:
+            (b, T+1, nv)
+        stationarity:
+            (b, vd)
+
+    Returns:
+        H:
+            (b, T+1, nv, nv)
+
+    Assumption:
+        The Lagrangian is stage-separable with respect
+        to the primal decision variables.
+    """
+
+    b = self._bsz
+
+    grad_lag = stationarity.reshape(
+        b,
+        self._T + 1,
+        self._nv,
+    )
+
+    # Sum over independent batch and time dimensions.
+    # Shape: (nv,)
+    grad_sum = grad_lag.sum(dim=(0, 1))
+
+    hessian_rows = []
+
+    for j in range(self._nv):
+
+        row = torch.autograd.grad(
+            outputs=grad_sum[j],
+            inputs=zeta,
+            retain_graph=True,
+            create_graph=False,
+        )[0]
+
+        # row: (b, T+1, nv)
+        hessian_rows.append(row)
+
+    # (b, T+1, nv, nv)
+    H = torch.stack(hessian_rows, dim=2)
+
+    # Remove floating-point asymmetry.
+    H = 0.5 * (H + H.mT)
+
+    return H.detach()
+```
+
+这里没有使用你现有的 `_update_two_order_term()`。
+
+因为它包含前向 SQP 所需要的约化、凸化等操作，而反向需要原始曲率。
+
+## 为什么可以对时间维度求和？
+
+你当前的动力学等式为：
+
+\[
+g_t=f(x_t,u_t)-x_{t+1}.
+\]
+
+其中 \(x_{t+1}\) 是线性项，因此其二阶导数为零。
+
+而 HOCBF 可以写成：
+
+\[
+h_{\mathrm{hocbf}}=W_\gamma h(x)-s.
+\]
+
+当前 `_perception()` 在 SQP 开始前计算并固定了 \(\gamma\)，所以在本次 NLP 中，\(W_\gamma\) 相对于决策变量是常量。
+
+因此：
+
+\[
+\nabla^2_{zz}\mathcal L
+=
+\operatorname{blkdiag}(H_0,H_1,\ldots,H_T).
+\]
+
+虽然约束 Jacobian 存在跨时刻项，Lagrangian Hessian 仍然可以按阶段构造。
+
+你目前的参数为：
+
+```python
+nx = 7
+nu = 2
+nb = 5
+
+nv = 19
+T = 15
+```
+
+所以这里只需要调用 19 次 `autograd.grad`，就可以得到所有时刻的 Hessian。
+
+后续可以进一步使用 `is_grads_batched=True` 优化。
+
+---
+
+# 4. 去除填充变量
+
+这一步非常重要。
+
+你当前的完整决策变量维度为：
+
+\[
+16\times19=304.
+\]
+
+但其中包含大量占位变量：
+
+- 终端时刻的控制变量。
+- 最后两个时刻不存在的高阶 CBF slack。
+- 除初始时刻外不存在的低阶 CBF slack。
+
+前向 QP 可以通过数值正则化处理这些变量。
+
+精确 KKT 系统中，如果直接保留它们，很容易出现奇异矩阵。
+
+实际有效变量维度为：
+
+\[
+\begin{aligned}
+n_z
+&=16\times7+15\times2\\
+&\quad+14\times5+5\\
+&=217.
+\end{aligned}
+\]
+
+在 `DmcfAdad` 中添加：
+
+```python
+def _get_ift_primal_indices(self) -> Tensor:
+    """
+    Return indices of physical primal variables.
+
+    Exclude dummy terminal controls and padded slacks.
+    """
+
+    valid = torch.zeros(
+        self._T + 1,
+        self._nv,
+        dtype=torch.bool,
+        device=self._device,
+    )
+
+    # State variables: x_0,...,x_T
+    valid[:, :self._nx] = True
+
+    # Control variables: u_0,...,u_{T-1}
+    valid[:self._T, self._nx:self._ntau] = True
+
+    # High-order CBF slack variables
+    valid[
+        :self._Tm,
+        self._ntau:self._ntau + self._nb,
+    ] = True
+
+    # Initial lower-order CBF slack variables
+    valid[
+        0,
+        self._ntau + self._nb:,
+    ] = True
+
+    return valid.flatten().nonzero(
+        as_tuple=True
+    )[0]
+```
+
+该索引后续可以在 `_buffer_matrix()` 中提前缓存。
+
+---
+
+# 5. 构建精确 KKT 系统
+
+这是整个实现的核心。
+
+新增以下方法：
+
+```python
+def _exact_implicit_step(
+    self,
+    zeta_final: Tensor,
+    x0: Tensor,
+    params: SystemParams,
+) -> Tensor:
+    """
+    Exact-Hessian implicit differentiation.
+
+    Forward:
+        Keep the converged SQP solution unchanged.
+
+    Backward:
+        Solve the exact active-set KKT adjoint system.
+    """
+
+    b = self._bsz
+
+    if self._m != 2:
+        raise NotImplementedError(
+            "Exact IFT currently supports m=2 only."
         )
+
+    # --------------------------------------------------
+    # 1. Independent primal variable at the SQP solution
+    # --------------------------------------------------
+
+    zeta = (
+        zeta_final
+        .detach()
+        .clone()
+        .reshape(b, self._T + 1, self._nv)
+        .requires_grad_(True)
+    )
+
+    # Use the multipliers corresponding to the
+    # converged QP subproblem.
+    _, dveq, dvneq = self._solution
+
+    dveq = dveq.detach()
+    dvneq = dvneq.detach()
+
+    # --------------------------------------------------
+    # 2. Rebuild the differentiable NLP residual
+    # --------------------------------------------------
+
+    pm0, pm1, _ = self._prepare_terms(
+        zeta,
+        params,
+        orders=(0, 1),
+    )
+
+    self._update_zero_order_term(
+        zeta,
+        x0,
+        pm0["dynamic"],
+        pm0["barrier"],
+    )
+
+    self._update_one_order_term(
+        zeta,
+        pm1["cost"],
+        pm1["dynamic"],
+        pm1["barrier"],
+    )
+
+    self._get2Dview()
+
+    p = self._pv[:b]
+    A = self._Av[:b]
+    G = self._Gv[:b]
+
+    # Original NLP residuals
+    #
+    # A delta = b
+    # G delta <= q
+    #
+    # Therefore:
+    # g(z) = -b
+    # h(z) = -q
+
+    g = -self._bv[:b]
+    h = -self._qv[:b]
+
+    # --------------------------------------------------
+    # 3. Estimate the active inequality set
+    # --------------------------------------------------
+
+    with torch.no_grad():
+
+        valid_ineq = G.detach().abs().amax(
+            dim=-1
+        ) > 0.0
+
+        active = (
+            (dvneq > 1e-5)
+            & (h.detach().abs() < 1e-5)
+            & valid_ineq
+        )
+
+        # Inactive multipliers are zero in the
+        # active-set KKT system.
+        mu = torch.where(
+            active,
+            dvneq,
+            torch.zeros_like(dvneq),
+        )
+
+    # --------------------------------------------------
+    # 4. Differentiable stationarity residual
+    # --------------------------------------------------
+
+    stationarity = (
+        p
+        + bmv(A.mT, dveq)
+        + bmv(G.mT, mu)
+    )
+
+    # --------------------------------------------------
+    # 5. Exact Lagrangian Hessian
+    # --------------------------------------------------
+
+    H_blocks = self._exact_lagrangian_hessian(
+        zeta,
+        stationarity,
+    )
+
+    # H_blocks: (b, T+1, nv, nv)
+
+    # --------------------------------------------------
+    # 6. Remove padded primal variables
+    # --------------------------------------------------
+
+    ix = self._get_ift_primal_indices()
+
+    nz = ix.numel()
+
+    outputs = []
+
+    # --------------------------------------------------
+    # 7. Construct an independent KKT system per sample
+    # --------------------------------------------------
+
+    for i in range(b):
+
+        if self._status[i].item() != SQPStatus.CONVERGED.value:
+
+            outputs.append(
+                zeta_final[i].detach()
+            )
+
+            continue
+
+        act = active[i]
+
+        # ----------------------------------------------
+        # Exact Hessian and constraint Jacobian
+        # ----------------------------------------------
+
+        with torch.no_grad():
+
+            H_full = torch.block_diag(
+                *H_blocks[i].unbind(dim=0)
+            )
+
+            H = H_full[ix][:, ix]
+
+            Ai = A[i].detach()[:, ix]
+            Gi = G[i].detach()[act][:, ix]
+
+            C = torch.cat(
+                [Ai, Gi],
+                dim=0,
+            )
+
+            nc = C.shape[0]
+
+            K = H.new_zeros(
+                nz + nc,
+                nz + nc,
+            )
+
+            K[:nz, :nz] = H
+            K[:nz, nz:] = C.mT
+            K[nz:, :nz] = C
+
+            if not torch.isfinite(K).all():
+                raise RuntimeError(
+                    f"Invalid KKT matrix at batch {i}."
+                )
+
+        # ----------------------------------------------
+        # Differentiable KKT residual
+        # ----------------------------------------------
+
+        residual = torch.cat(
+            [
+                stationarity[i, ix],
+                g[i],
+                h[i, act],
+            ],
+            dim=0,
+        )
+
+        # ----------------------------------------------
+        # Attach the exact implicit backward
+        # ----------------------------------------------
+
+        primal = ExactImplicitStep.apply(
+            zeta_final[i, ix].detach(),
+            residual,
+            K,
+        )
+
+        # Restore the original padded representation.
+        z_out = zeta_final[i].detach().index_copy(
+            0,
+            ix,
+            primal,
+        )
+
+        outputs.append(z_out)
+
+    return torch.stack(
+        outputs,
+        dim=0,
+    )
 ```
 
-输入特征使用之前验证过的 16 维特征。
+这里特别需要注意两个地方。
+
+### 5.1 应当使用 `_solution` 中的乘子
 
 ```python
-features = torch.stack([
-    v, vy, r, delta_prev, a, delta,
-    vy * r,
-    vy.square(),
-    r * v,
-    delta * v,
-    a * delta,
-    a.abs(),
-    delta.abs(),
-    v.square(),
-    delta - 0.1 * vy,
-    delta_prev - delta,
-], dim=-1)
+_, dveq, dvneq = self._solution
 ```
 
-输入和残差输出分别进行标准化。
-
-\[
-\tilde z=\frac{z-\mu_z}{\sigma_z}
-\]
-
-\[
-\tilde y^{res}=
-\frac{y^{res}-\mu_y}{\sigma_y}
-\]
-
-归一化参数只使用训练集计算，并通过 `register_buffer` 与模型一起保存。
-
-由于后面需要接入 SQP，激活函数建议保持 SiLU。正式接入前，可以将绝对值特征替换为平滑近似，并重新验证控制梯度。
-
-具体实现可以直接参考之前的 [transition.py](/workspace/DiffMPC-CBF-Demo/.codex/workspace/mle_gap/transition.py)。
-
-# 6. Loss 与训练流程
-
-我建议第一版不要加入太多复杂的 Loss。
-
-## 阶段一：单步监督学习
-
-\[
-\mathcal L_{\mathrm{one}}
-=
-\operatorname{SmoothL1}
-\left(
-f_\theta(\tilde z_t),
-\tilde y_t^{res}
-\right)
-\]
+不要直接使用：
 
 ```python
-loss = F.smooth_l1_loss(
-    pred_residual,
-    target_residual,
-    beta=0.2,
+self._dveq
+self._dvneq
+```
+
+因为按照你当前的 `_forward()` 实现，收敛时保存到 `_solution` 的是当前 QP 给出的乘子，而 `_dveq` 和 `_dvneq` 可能仍然是上一轮接受步对应的乘子。
+
+### 5.2 `residual` 必须保留计算图
+
+```python
+residual = torch.cat([
+    stationarity[i, ix],
+    g[i],
+    h[i, act],
+])
+```
+
+这里不能使用 `detach()`。
+
+需要保留的梯度路径包括：
+
+\[
+\frac{\partial \nabla_z f}{\partial\theta_{\text{cost}}},
+\]
+
+\[
+\frac{\partial G^\top\mu}{\partial\theta_{\gamma}},
+\]
+
+以及
+
+\[
+\frac{\partial h_{\mathcal A}}{\partial\theta_{\gamma}}.
+\]
+
+而 KKT 矩阵 `K` 可以直接 `detach()`，因为我们只需要一阶隐式导数。
+
+---
+
+# 6. 修改现有 `forward()`
+
+建议增加一个可切换的反向模式，方便你后续对照。
+
+在 `__init__()` 中增加：
+
+```python
+backward_mode: str = 'qp',  # 'qp', 'exact'
+```
+
+保存：
+
+```python
+if backward_mode not in ('qp', 'exact'):
+    raise ValueError(
+        f"Unknown backward_mode: {backward_mode}"
+    )
+
+if backward_mode == 'exact' and not only_grad:
+    raise ValueError(
+        "Exact IFT requires only_grad=True."
+    )
+
+self._backward_mode = backward_mode
+```
+
+然后找到你现在 `forward()` 中的这一段：
+
+```python
+# converged
+zeta_final = self._zeta.detach().view(
+    self._mbsz, -1
+)[:self._bsz, :self._vardim].clone()
+
+zeta_delta = self._solution[0]
+
+if torch.is_grad_enabled() and (
+    self._status == SQPStatus.CONVERGED.value
+).any():
+
+    zeta_delta, _, _, _ = self._solve_qp_subproblem(
+        self._zeta.detach().clone(),
+        x0,
+        params,
+        grad=True,
+    )
+
+if self._only_grad:
+    zeta_delta = zeta_delta - zeta_delta.detach()
+
+zeta_final = zeta_final + zeta_delta
+```
+
+整个替换为：
+
+```python
+# ------------------------------------------------------
+# Differentiable solution
+# ------------------------------------------------------
+
+zeta_final = (
+    self._zeta
+    .detach()
+    .view(self._mbsz, -1)
+    [:self._bsz, :self._vardim]
+    .clone()
+)
+
+has_converged = (
+    self._status == SQPStatus.CONVERGED.value
+).any()
+
+if self._backward_mode == 'exact':
+
+    if torch.is_grad_enabled() and has_converged:
+
+        zeta_final = self._exact_implicit_step(
+            zeta_final,
+            x0,
+            params,
+        )
+
+elif self._backward_mode == 'qp':
+
+    zeta_delta = self._solution[0]
+
+    if torch.is_grad_enabled() and has_converged:
+
+        zeta_delta, _, _, _ = self._solve_qp_subproblem(
+            self._zeta.detach().clone(),
+            x0,
+            params,
+            grad=True,
+        )
+
+    if self._only_grad:
+        zeta_delta = (
+            zeta_delta - zeta_delta.detach()
+        )
+
+    zeta_final = zeta_final + zeta_delta
+```
+
+之后已有的 buffer 清理、缓存更新、状态返回逻辑全部保留：
+
+```python
+# final process
+self._Q = self._Q.detach().clone()
+self._p = self._p.detach().clone()
+self._A = self._A.detach().clone()
+self._b = self._b.detach().clone()
+self._G = self._G.detach().clone()
+self._q = self._q.detach().clone()
+
+self._get2Dview()
+
+...
+```
+
+---
+
+# 7. 在你的 `main.py` 中启用
+
+只需要在初始化时增加：
+
+```python
+mpc = DmcfAdad(
+    nx             = nx,
+    nu             = nu,
+    nb             = nb,
+    T              = T,
+    m              = 2,
+    max_batch_size = batch_size,
+
+    cost           = cost,
+    dynamic        = dynamic,
+    barrier        = barrier,
+
+    umin           = umin,
+    umax           = umax,
+
+    ls_type        = 'dynamics',
+    two_order_mode = 'reduced',
+
+    dynamic_hidden = 'nouse',
+
+    qp_objective_scale = 10.0,
+
+    only_grad      = True,
+    backward_mode  = 'exact',
+
+    device         = device,
+    dtype          = dtype,
+    slack_weight   = slack_weight,
 )
 ```
 
-推荐初始超参数。
+Trainer 的损失函数和反向传播接口均无需调整。
 
-| 参数 | 数值 |
-|---|---:|
-| Batch size | 512 |
-| Learning rate | 0.003 |
-| Weight decay | \(10^{-5}\) |
-| Epoch | 50–100 |
-| Optimizer | AdamW |
-| Scheduler | CosineAnnealingLR |
-| Early stopping patience | 10 |
+```python
+zeta, status = mpc(x0, params)
 
-## 阶段二：多步递推微调
+loss = ...
 
-当单步模型收敛后，再考虑加入多步损失。
-
-\[
-\hat x_{t+j+1}
-=
-f_{\mathrm{dyn}}(\hat x_{t+j},u_{t+j})
-\]
-
-\[
-\mathcal L_{\mathrm{roll}}
-=
-\frac1H
-\sum_{j=1}^{H}
-\operatorname{SmoothL1}
-\left(
-W(\hat x_{t+j}-x_{t+j})
-\right)
-\]
-
-其中航向角误差需要进行 wrap，\(W\) 用于平衡不同物理量的尺度。
-
-最终
-
-\[
-\mathcal L=
-\mathcal L_{\mathrm{one}}
-+\lambda\mathcal L_{\mathrm{roll}}
-\]
-
-建议从 \(H=5,\lambda=0.1\) 开始尝试，学习率降低到 \(3\times10^{-4}\)。
-
-不过，如果单步训练得到的多步递推精度已经足够好，可以直接跳过第二阶段。
-
-**第一版暂时不建议加入 Barrier Loss、Tracking Loss 或直接针对最低余量的 Loss。** 先让动力学网络尽可能准确地描述物理运动，保持各个网络的职责独立。
-
-# 7. 数据集划分与验收标准
-
-尽管你只研究这 10 个场景，我仍然建议第一版按照场景划分。
-
-| 数据集 | Seed |
-|---|---|
-| Training | 201–207 |
-| Validation | 208 |
-| Testing | 209–210 |
-
-不要随机打乱所有状态转移后直接划分数据集，否则相邻状态极其相似，容易得到过于乐观的验证结果。
-
-最终确定模型结构之后，可以进行十折交叉验证，再使用全部十个场景的数据训练最终部署模型。
-
-## 建议验收标准
-
-以下是结合上次实验结果给出的初步目标，并非硬性理论要求。
-
-| 指标 | 第一版目标 |
-|---|---:|
-| 单步位置 MAE | < 0.01 m |
-| 单步航向 MAE | < 0.2° |
-| 单步速度 MAE | < 0.05 m/s |
-| 5 步位置 MAE | < 0.05 m |
-| 15 步位置 MAE | < 0.15 m |
-| 15 步最低道路余量 MAE | < 0.10 m |
-| 大转角下一步道路余量 MAE | < 0.03 m |
-
-另外，必须单独统计以下工况。
-
-- \(|\delta|>20^\circ\)
-- \(|\delta_t-\delta_{t-1}|>10^\circ\)
-- 高速转弯
-- 紧急制动
-- 转向方向发生反转
-
-最后再使用少量相同初始状态、不同控制动作的分叉仿真，检查网络对控制输入扰动的响应是否准确。
-
-这对于未来接入 SQP 尤其重要。
-
----
-
-# 8. 建议的实验目录
-
-可以新建一个独立实验，例如 `dyn-pretrain`。
-
-```text
-dyn-pretrain/
-├── env/
-│   ├── config.py
-│   └── collector.py
-├── collect.py
-├── dataset.py
-├── dynamic.py
-├── trainer.py
-├── main.py
-├── evaluate.py
-└── config.py
+loss.backward()
 ```
 
-其中 `dynamic.py` 最好直接按照后续 DiffMPC 使用的接口设计，避免预训练完成后重新编写一套动力学方程。
+---
+
+# 8. 整个计算流程
+
+修改后的前向与反向关系如下：
+
+```text
+              CostNet / GammaNet
+                      │
+                      ▼
+                 _perception
+                      │
+         ┌────────────┴────────────┐
+         │                         │
+         ▼                         │
+   Forward SQP                     │
+   torch.no_grad()                 │
+         │                         │
+   Reduced Hessian                 │
+   Regularization                  │
+   Line Search                     │
+         │                         │
+         ▼                         │
+    z*, λ*, μ*                     │
+         │                         │
+         └────────────┬────────────┘
+                      ▼
+            Rebuild NLP residual
+                      │
+            ┌─────────┴─────────┐
+            ▼                   ▼
+     Exact Hessian         F(w*, θ)
+            │              retain graph
+            ▼                   │
+      KKT matrix K              │
+        detached                │
+            │                   │
+            └─────────┬─────────┘
+                      ▼
+             ExactImplicitStep
+                      │
+                      ▼
+                   Loss J
+                      │
+                 backward()
+                      │
+                      ▼
+               Kᵀ v = dJ/dw
+                      │
+                      ▼
+               -vᵀ ∂F/∂θ
+                      │
+                      ▼
+               Network grads
+```
 
 ---
 
-**我的最终建议是，你目前的方案完全可以开始实施。**
+# 9. 第一版需要特别注意的问题
 
-第一版就做最简单的组合。
+### ① 精确 Hessian 不保证正定
 
-> IDM 混合扰动采样 + 七维车辆状态 + 惯性模型残差 + 16-48-48-6 MLP + 单步 SmoothL1Loss。
+前面实验中，通过局部检查的 43 个样本，其完整 Lagrangian Hessian 全部存在负特征值。
 
-暂时不需要引入 RNN、Transformer、复杂的轮胎动力学或者额外的安全性损失。此前实验已经证明这个规模的模型具有很强的拟合潜力。
+因此这里应该使用：
 
-这一阶段最重要的是**数据覆盖范围、控制量映射一致性以及多步预测能力**。这三点做好之后，再考虑进一步增加模型复杂度。
+```python
+torch.linalg.solve(K.mT, rhs)
+```
+
+不要使用：
+
+```python
+torch.linalg.cholesky(...)
+```
+
+KKT 矩阵本身就是对称不定矩阵。
+
+### ② 活跃集判断可能是第一版最大的误差来源
+
+目前暂时采用：
+
+```python
+active = (
+    (dvneq > 1e-5)
+    & (h.abs() < 1e-5)
+)
+```
+
+而你的 SQP 收敛阈值是 `1e-3`，所以存在漏选活跃约束的可能，也可能遇到活跃约束线性相关导致 KKT 奇异的情况。
+
+第一版建议遇到奇异矩阵就直接报错，保留问题样本进行分析。暂时不要加正则或伪逆掩盖这个问题。
+
+### ③ 目前是精确 Hessian 加近似收敛点
+
+论文的精确隐式导数建立在真实 KKT 解上。
+
+当前版本使用 SQP 已经接受的收敛点和相应乘子，尚未执行之前实验中的 KKT Newton 精化。
+
+因此不能直接期待达到此前有限差分实验中 \(10^{-9}\) 量级的相对误差。
+
+### ④ 当前实现依赖阶段可分性
+
+如果以后将 GammaNet 改为在每轮 SQP 中根据决策变量重新计算，或者加入跨时刻控制变化代价，例如
+
+\[
+\|u_t-u_{t-1}\|^2,
+\]
+
+就需要重新处理 Hessian 的跨时刻非对角块。
+
+---
+
+# 10. 我建议的后续优化顺序
+
+| 阶段 | 内容 | 目的 |
+|---|---|---|
+| V1 | 本次实现 | 跑通独立精确 Hessian IFT |
+| V2 | KKT Newton 精化与活跃集修正 | 提升梯度准确性 |
+| V3 | Hessian 向量化 | 消除 19 次 Python 循环 |
+| V4 | 批量 KKT 求解 | 提升 GPU 利用率 |
+| V5 | 结构化消元或 Riccati 分解 | 降低求解复杂度及显存 |
+
+**我最推荐先实现这个 V1。** 它只涉及一个新的 `autograd.Function`、三个 `DmcfAdad` 方法以及前向末尾的模式切换。当前已经验证过的 SQP 前向算法可以完整保留，也方便之后直接对照 `backward_mode='qp'` 和 `backward_mode='exact'` 的训练效果。

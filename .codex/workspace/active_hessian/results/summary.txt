@@ -1,0 +1,97 @@
+paired reduced dynamics all 159/180 (88.33%) calls=19.17 median=9.0 p95=80 ok<=20=139 mean_s=3.586 backtracks=1509 failed_before_search=5 failures={3: 15, 8: 6}
+paired reduced dynamics cold 102/120 (85.00%) calls=21.17 median=9.0 p95=80 ok<=20=90 mean_s=3.883 backtracks=1059 failed_before_search=5 failures={3: 12, 8: 6}
+paired reduced dynamics warm 57/60 (95.00%) calls=15.18 median=7.0 p95=71 ok<=20=49 mean_s=2.990 backtracks=450 failed_before_search=0 failures={3: 3}
+paired reduced active all 169/180 (93.89%) calls=16.59 median=9.0 p95=48 ok<=20=146 mean_s=3.023 backtracks=710 failed_before_search=5 failures={8: 6, 3: 5}
+paired reduced active cold 110/120 (91.67%) calls=19.41 median=9.0 p95=54 ok<=20=94 mean_s=3.501 backtracks=543 failed_before_search=5 failures={8: 5, 3: 5}
+paired reduced active warm 59/60 (98.33%) calls=10.95 median=7.5 p95=25 ok<=20=52 mean_s=2.067 backtracks=167 failed_before_search=0 failures={8: 1}
+left/right success {(True, True): 157, (False, True): 12, (False, False): 9, (True, False): 2} median abs obj gap 1.4017324190263025e-08 obj gap >1e-3 13 max abs steer gap 0.6377058664727332
+right wins [(203, 60, False), (203, 65, True), (204, 65, False), (205, 135, False), (205, 240, False), (206, 55, False), (206, 75, True), (206, 115, False), (206, 115, True), (207, 80, False), (211, 115, False), (212, 235, False)]
+left wins [(204, 65, True), (206, 140, False)]
+eligible False 46 calls 6.782608695652174 6.782608695652174
+eligible True 134 calls 23.425373134328357 19.955223880597014
+paired gn dynamics all 120/180 (66.67%) calls=52.44 median=49.0 p95=86 ok<=20=17 mean_s=8.463 backtracks=7791 failed_before_search=5 failures={3: 49, 8: 11}
+paired gn dynamics cold 72/120 (60.00%) calls=59.27 median=57.5 p95=88 ok<=20=0 mean_s=9.524 backtracks=5861 failed_before_search=5 failures={3: 39, 8: 9}
+paired gn dynamics warm 48/60 (80.00%) calls=38.77 median=33.0 p95=83 ok<=20=17 mean_s=6.342 backtracks=1930 failed_before_search=0 failures={3: 10, 8: 2}
+paired gn active all 124/180 (68.89%) calls=51.07 median=48.0 p95=87 ok<=20=16 mean_s=8.763 backtracks=7521 failed_before_search=5 failures={3: 46, 8: 10}
+paired gn active cold 74/120 (61.67%) calls=59.23 median=56.5 p95=89 ok<=20=0 mean_s=10.034 backtracks=5784 failed_before_search=5 failures={3: 37, 8: 9}
+paired gn active warm 50/60 (83.33%) calls=34.75 median=27.0 p95=80 ok<=20=16 mean_s=6.222 backtracks=1737 failed_before_search=0 failures={3: 9, 8: 1}
+left/right success {(True, True): 112, (False, True): 12, (False, False): 48, (True, False): 8} median abs obj gap 5.357919761195262e-07 obj gap >1e-3 1 max abs steer gap 0.0006244142919280549
+right wins [(203, 20, False), (203, 55, False), (203, 75, True), (204, 20, False), (204, 55, False), (205, 85, True), (206, 55, False), (206, 75, True), (207, 65, True), (209, 125, False), (211, 15, False), (212, 185, False)]
+left wins [(205, 25, True), (206, 25, True), (207, 105, False), (207, 240, False), (207, 270, False), (208, 100, False), (208, 130, False), (209, 20, False)]
+eligible False 13 calls 10.692307692307692 10.692307692307692
+eligible True 167 calls 55.68862275449102 54.21556886227545
+scaled reduced dynamics all 169/180 (93.89%) calls=16.79 median=9.0 p95=80 ok<=20=143 mean_s=3.471 backtracks=1584 failed_before_search=0 failures={3: 11}
+scaled reduced dynamics cold 110/120 (91.67%) calls=18.86 median=10.5 p95=80 ok<=20=93 mean_s=3.959 backtracks=1260 failed_before_search=0 failures={3: 10}
+scaled reduced dynamics warm 59/60 (98.33%) calls=12.67 median=7.0 p95=38 ok<=20=50 mean_s=2.495 backtracks=324 failed_before_search=0 failures={3: 1}
+scaled reduced active all 179/180 (99.44%) calls=13.36 median=9.0 p95=35 ok<=20=151 mean_s=2.724 backtracks=822 failed_before_search=0 failures={5: 1}
+scaled reduced active cold 119/120 (99.17%) calls=15.03 median=10.0 p95=42 ok<=20=97 mean_s=3.095 backtracks=652 failed_before_search=0 failures={5: 1}
+scaled reduced active warm 60/60 (100.00%) calls=10.00 median=7.0 p95=29 ok<=20=54 mean_s=1.983 backtracks=170 failed_before_search=0 failures={}
+left/right success {(True, True): 168, (True, False): 1, (False, True): 11} median abs obj gap 1.932076632016333e-08 obj gap >1e-3 19 max abs steer gap 0.7612441252437413
+right wins [(203, 60, False), (204, 65, False), (205, 135, False), (205, 240, False), (206, 55, False), (206, 75, True), (206, 115, False), (206, 140, False), (207, 80, False), (211, 115, False), (212, 235, False)]
+left wins [(208, 60, False)]
+eligible False 41 calls 6.634146341463414 6.634146341463414
+eligible True 139 calls 19.79136690647482 15.338129496402878
+reduced vs GN (active)
+left/right success {(True, True): 124, (True, False): 45, (False, False): 11} median abs obj gap 1.2173616976696167e-06 obj gap >1e-3 3 max abs steer gap 0.22358151022643674
+right wins []
+left wins [(203, 25, True), (203, 60, False), (203, 75, False), (204, 25, True), (204, 50, False), (204, 55, True), (204, 65, False), (205, 25, True), (205, 80, False), (205, 95, True), (205, 135, False), (205, 190, False), (205, 240, False), (205, 295, False), (206, 25, True), (206, 85, True), (206, 100, False), (206, 115, False), (206, 115, True), (206, 155, False), (207, 25, True), (207, 80, False), (207, 105, False), (207, 190, False), (207, 240, False), (207, 270, False), (208, 60, False), (208, 75, False), (208, 100, False), (208, 115, False), (208, 130, False), (209, 20, False), (209, 75, False), (209, 145, False), (210, 60, False), (210, 75, False), (210, 90, False), (210, 105, False), (210, 120, False), (211, 85, False), (211, 115, False), (211, 140, False), (212, 160, False), (212, 235, False), (212, 290, False)]
+1 vs 10 (active)
+left/right success {(True, True): 168, (False, True): 11, (True, False): 1} median abs obj gap 6.27369267647282e-10 obj gap >1e-3 2 max abs steer gap 0.0011948460805240035
+right wins [(203, 70, False), (204, 65, True), (204, 70, False), (206, 70, False), (206, 140, False), (208, 160, False), (209, 200, False), (210, 165, False), (211, 55, False), (211, 70, False), (211, 155, False)]
+left wins [(208, 60, False)]
+GPU dynamics Counter({1: 159, 3: 15, 8: 6}) mean calls 45.888888888888886 mean seconds 10.779964603212042 different status from CPU 0
+GPU active Counter({1: 170, 8: 5, 3: 5}) mean calls 35.05555555555556 mean seconds 7.8152729196008295 different status from CPU 1
+Closed loop, QP scale 1
+dynamics 203 222/231 (96.10%) calls=12.76 median=7 p95=78 ok<=20=208 mean_s=1.814 backtracks=1406 failed_before_search=0 failures={3: 9} progress 0.9781 ['arrive']
+dynamics 204 257/272 (94.49%) calls=13.74 median=7.0 p95=80 ok<=20=242 mean_s=2.283 backtracks=1877 failed_before_search=0 failures={3: 15} progress 0.9834 ['arrive']
+dynamics 205 250/255 (98.04%) calls=11.09 median=7 p95=36 ok<=20=235 mean_s=1.591 backtracks=1186 failed_before_search=0 failures={3: 5} progress 0.98 ['arrive']
+dynamics 206 104/132 (78.79%) calls=11.75 median=8.0 p95=26 ok<=20=92 mean_s=1.977 backtracks=439 failed_before_search=22 failures={3: 2, 8: 26} progress 0.6032 ['crash']
+dynamics 207 253/263 (96.20%) calls=14.79 median=9 p95=63 ok<=20=226 mean_s=2.248 backtracks=1768 failed_before_search=0 failures={3: 10} progress 0.9759 ['arrive']
+dynamics pooled 1086/1153 (94.19%) calls=12.97 median=7 p95=58 ok<=20=1003 mean_s=1.993 backtracks=6676 failed_before_search=22 failures={3: 41, 8: 26} mean per seed % 92.723
+active 203 230/234 (98.29%) calls=11.93 median=7.0 p95=27 ok<=20=215 mean_s=1.769 backtracks=745 failed_before_search=0 failures={3: 4} progress 0.9787 ['arrive']
+active 204 66/76 (86.84%) calls=9.32 median=6.0 p95=26 ok<=20=60 mean_s=1.439 backtracks=118 failed_before_search=8 failures={8: 10} progress 0.2151 ['crash']
+active 205 254/256 (99.22%) calls=8.15 median=7.0 p95=16 ok<=20=247 mean_s=1.379 backtracks=377 failed_before_search=1 failures={8: 2} progress 0.9805 ['arrive']
+active 206 102/131 (77.86%) calls=11.17 median=8 p95=27 ok<=20=90 mean_s=1.990 backtracks=278 failed_before_search=27 failures={8: 28, 3: 1} progress 0.6164 ['crash']
+active 207 258/261 (98.85%) calls=10.00 median=7 p95=23 ok<=20=242 mean_s=1.538 backtracks=745 failed_before_search=1 failures={3: 2, 8: 1} progress 0.9767 ['arrive']
+active pooled 910/958 (94.99%) calls=10.08 median=7.0 p95=24 ok<=20=854 mean_s=1.606 backtracks=2263 failed_before_search=37 failures={3: 7, 8: 41} mean per seed % 92.213
+Closed loop, QP scale 10
+dynamics 203 220/231 (95.24%) calls=13.49 median=7 p95=76 ok<=20=205 mean_s=2.121 backtracks=1551 failed_before_search=0 failures={3: 11} progress 0.9784 ['arrive']
+dynamics 204 264/278 (94.96%) calls=12.41 median=7.0 p95=80 ok<=20=255 mean_s=1.819 backtracks=1775 failed_before_search=0 failures={3: 14} progress 0.9819 ['arrive']
+dynamics 205 242/255 (94.90%) calls=12.91 median=7 p95=80 ok<=20=227 mean_s=1.862 backtracks=1747 failed_before_search=0 failures={3: 13} progress 0.9797 ['arrive']
+dynamics 206 78/79 (98.73%) calls=10.01 median=6 p95=39 ok<=20=74 mean_s=1.493 backtracks=178 failed_before_search=0 failures={3: 1} progress 0.4163 ['out']
+dynamics 207 253/262 (96.56%) calls=12.78 median=8.0 p95=36 ok<=20=234 mean_s=1.990 backtracks=1627 failed_before_search=0 failures={3: 9} progress 0.9754 ['arrive']
+dynamics pooled 1057/1105 (95.66%) calls=12.67 median=7 p95=60 ok<=20=995 mean_s=1.909 backtracks=6878 failed_before_search=0 failures={3: 48} mean per seed % 96.081
+active 203 232/232 (100.00%) calls=9.54 median=7.0 p95=22 ok<=20=219 mean_s=1.251 backtracks=619 failed_before_search=0 failures={} progress 0.9801 ['arrive']
+active 204 77/77 (100.00%) calls=10.81 median=6 p95=36 ok<=20=66 mean_s=1.674 backtracks=214 failed_before_search=0 failures={} progress 0.223 ['crash']
+active 205 255/255 (100.00%) calls=8.38 median=7 p95=19 ok<=20=246 mean_s=1.123 backtracks=448 failed_before_search=0 failures={} progress 0.9801 ['arrive']
+active 206 80/80 (100.00%) calls=9.38 median=7.0 p95=26 ok<=20=74 mean_s=1.438 backtracks=150 failed_before_search=0 failures={} progress 0.4234 ['out']
+active 207 260/261 (99.62%) calls=9.99 median=7 p95=22 ok<=20=245 mean_s=1.474 backtracks=817 failed_before_search=0 failures={3: 1} progress 0.977 ['arrive']
+active pooled 904/905 (99.89%) calls=9.44 median=7 p95=23 ok<=20=850 mean_s=1.332 backtracks=2248 failed_before_search=0 failures={3: 1} mean per seed % 99.923
+seed 204 scaled active 77 converged 77 first frame with vehicle slack >1e-4 56 peak vehicle slack 0.3364891104707809 last min vehicle h0 -0.21843090748602778
+valid 43 active CBF 22 indefinite full H 43
+max KKT 9.064369393962934e-11 max polish du 0.00019942783685500398
+skipped [{'seed': 204, 'frame': 65, 'warm': True, 'skip': 'forward failed'}, {'seed': 210, 'frame': 110, 'warm': False, 'skip': 'forward failed'}]
+group n method median max relative error vs FD at h=5e-5
+all 43 fd 1.485e-09 1.124e-06
+all 43 exact 6.394e-10 3.871e-07
+all 43 gn 0.5867 9.875
+all 43 reduced 6.394e-10 0.4331
+all 43 reg 0.0001099 0.4329
+all 43 implicit 0.0006011 0.4332
+unclipped 37 fd 1.171e-09 3.162e-08
+unclipped 37 exact 6.204e-10 1.01e-08
+unclipped 37 gn 0.5907 9.875
+unclipped 37 reduced 6.203e-10 1.01e-08
+unclipped 37 reg 0.0001098 0.002583
+unclipped 37 implicit 0.0005996 0.03607
+clipped 6 fd 7.131e-08 1.124e-06
+clipped 6 exact 2.245e-08 3.871e-07
+clipped 6 gn 0.301 3.907
+clipped 6 reduced 0.07317 0.4331
+clipped 6 reg 0.07316 0.4329
+clipped 6 implicit 0.06813 0.4332
+(207, 105, True) active 8 gap 8.29 errors 8.19e-08 0.433 0.433
+(206, 105, False) active 16 gap 881 errors 3.87e-07 0.113 0.113
+(207, 65, True) active 5 gap 1.29e+03 errors 3.46e-08 0.084 0.0838
+(208, 105, False) active 9 gap 1.61 errors 1.03e-08 0.0623 0.0524
+(209, 10, False) active 1 gap 2.2e-14 errors 6.2e-10 6.2e-10 0.0361

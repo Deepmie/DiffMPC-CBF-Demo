@@ -1,0 +1,2 @@
+Max error J.T @ W @ J on 45 inputs, full Lagrangian and reduced Hessian on 6 inputs
+3.552713678800501e-15 3.552713678800501e-15 7.958078640513122e-13

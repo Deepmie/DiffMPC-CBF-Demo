@@ -25,26 +25,44 @@ class DerivativesFunctionWrapper:
             two[b, N, nf, nx, nx]
         '''
         ps, psdims = params
-        
-        def _one(ipt: Tensor, param: Dict[str, Any]):
-            with torch.enable_grad():
-                # ipt = ipt.detach().requires_grad_()
-                # if not self._is_detect: self._detect_function(ipt, value)
 
-                # directly return
-                if order == 0:
-                    value = self._func(ipt, param)
-                    return value
+        if order == 0:
+            @torch.enable_grad()
+            def _one(ipt: Tensor, param: Dict[str, Any]) -> Tensor:
+                '''
+                Arguments:
+                    - ipt[N, nx]
+                '''
+                value = self._func(ipt, param)
+                return value
 
-                elif order == 1:
-                    grad: Tensor = jacrev(self._func)(ipt, param)
-                    return grad.diagonal(dim1=0, dim2=2).permute(2, 0, 1)
+        elif order == 1:
+            @torch.enable_grad()
+            def _one(ipt: Tensor, param: Dict[str, Any]) -> Tensor:
+                '''
+                Arguments:
+                    - ipt[N, nx]
+                '''
+                grad: Tensor = jacrev(self._func_sum)(ipt, param) # (nf, N, nx)
+                return grad.permute(1, 0, 2)
 
-                elif order == 2:
-                    hess: Tensor = hessian(self._func)(ipt, param)
-                    return hess.diagonal(dim1=0, dim2=2).diagonal(dim1=2, dim2=4).permute(3, 0, 1, 2)
-        
+        elif order == 2:
+            @torch.enable_grad()
+            def _one(ipt: Tensor, param: Dict[str, Any]) -> Tensor:
+                '''
+                Arguments:
+                    - ipt[N, nx]
+                '''
+                def _sum_jac(x: Tensor) -> Tensor: #  (N, nx)
+                    jac = jacrev(self._func_sum)(x, param) # (nf, N, nx)
+                    return jac.sum(dim=1) # (nf, nx)
+                
+                hessian = jacrev(_sum_jac)(ipt) # (nf, nx, N, nx)
+                return hessian.permute(2, 0, 1, 3) # (N, nf, nx, nx)
         return vmap(_one, in_dims=(0, psdims))(ipts, ps)
+
+    def _func_sum(self, x: Tensor, param: Dict[str, Any]) -> Tensor: # (N, nx) -> (nf)
+        return self._func(x, param).sum(dim=0)
     
     def _detect_function(self, ipt: Tensor, value: Tensor):
         nx = ipt.ndimension()

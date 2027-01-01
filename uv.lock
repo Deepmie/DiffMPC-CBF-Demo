@@ -311,7 +311,7 @@ requires-dist = [
     { name = "plotly", specifier = ">=7.3.0" },
     { name = "qpth", editable = "thirdparty/qpth" },
     { name = "tensorboard", specifier = ">=2.21.0" },
-    { name = "torch", path = "../torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" },
+    { name = "torch", path = "/workspace/torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" },
 ]
 
 [[package]]
@@ -1281,7 +1281,7 @@ requires-dist = [
     { name = "cvxpy", marker = "extra == 'cvxpy'", specifier = ">=1.6" },
     { name = "numpy", specifier = ">=2.0,<3" },
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8" },
-    { name = "torch", path = "../torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" },
+    { name = "torch", path = "/workspace/torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" },
 ]
 provides-extras = ["cvxpy", "test"]
 
@@ -1451,7 +1451,7 @@ wheels = [
 [[package]]
 name = "torch"
 version = "2.11.0+cu128"
-source = { path = "../torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" }
+source = { path = "/workspace/torch-2.11.0+cu128-cp311-cp311-manylinux_2_28_x86_64.whl" }
 dependencies = [
     { name = "cuda-bindings", marker = "sys_platform == 'linux'" },
     { name = "cuda-toolkit", extra = ["cublas", "cudart", "cufft", "cufile", "cupti", "curand", "cusolver", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "sys_platform == 'linux'" },

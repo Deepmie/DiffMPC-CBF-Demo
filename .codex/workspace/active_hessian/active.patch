@@ -1,0 +1,117 @@
+--- a/src/diffmpc_cbf/dmcf_adad.py
++++ b/src/diffmpc_cbf/dmcf_adad.py
+@@ -65,6 +65,10 @@
+         self._ls_alpha_init = ls_alpha_init
+         self._ls_max_num = ls_max_num
+         self._ls_decay_rate = ls_decay_rate
++        if ls_type not in ('off', 'dynamics', 'active'):
++            raise ValueError(f'Unknown ls_type {ls_type}')
++        if ls_type == 'active' and m != 2:
++            raise ValueError('Active correction requires m=2')
+         self._ls_type = ls_type
+         self._two_order_mode = two_order_mode
+         self._dynamic_hidden = dynamic_hidden
+@@ -206,7 +210,7 @@
+ 
+         if self._ls_type == 'off':
+             accepted, alphas, zeta_acpt = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
+-        elif self._ls_type == 'dynamics':
++        elif self._ls_type in ('dynamics', 'active'):
+             accepted, alphas, zeta_acpt = self._line_search_crd(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
+         
+         take      = search & accepted
+@@ -384,7 +388,8 @@
+             dft: Tensor = torch.concat([x0.unsqueeze(1), dy], dim=1) - _zeta_tmp[:, :, :self._nx] # (b, T+1, nx)
+             _zeta_tmp_delta: Tensor = torch.linalg.solve_triangular(_Ax, dft.view(self._bsz, self._xdim, 1), upper=False, unitriangular=True)
+             _zeta_tmp[:, :, :self._nx] += _zeta_tmp_delta.view(self._bsz, self._T+1, self._nx)
+-            # if s._correction == "active": active_correct(s, z, step, alpha, ineq, params, L)
++            if self._ls_type == 'active':
++                self._active_correct(_zeta_tmp, zeta_delta, _alphas, dvneq, params, _Ax, pending)
+ 
+             # brwt: (b, nb, Tm, T+1), gamma: (b, T, nb, m)
+             br = self._barrier.forward(_zeta_tmp[:, :, :self._nx], self._tcon(brpm, 'full')) # (b, T+1, nb)
+@@ -400,6 +405,51 @@
+             _alphas = torch.where(pending & ~ok, _alphas * self._ls_decay_rate, _alphas)
+         return accepted, _alphas, zeta_acpt
+ 
++    def _active_correct(self, z, step, alpha, ineq, params, L, pending):
++        """Remove second-order residual in the binding HOCBF rows along the
++        linearized dynamics null space, excluding controls at their bounds."""
++        b = self._bsz
++        t = self._T
++        n = self._nb
++
++        def rows(v):
++            v = v.reshape(b, t, -1)
++            return torch.cat([v[:, : self._Tm, :n].flatten(1), v[:, 0, n : 2 * n]], 1)
++
++        lam = rows(ineq)
++        use = (lam > 1e-3) & (lam < self._slack_weight[0] - 1e-3)
++        use &= pending[:, None]
++        if not use.any():
++            return
++        # The residual after restoration should equal that of the original linear model.
++        h = self._barrier(z[:, :, : self._nx], self._tcon(params["barrier"], "full"))
++        hoc = (self._brwt @ h.transpose(1, 2).unsqueeze(-1)).squeeze(-1).transpose(1, 2)
++        low = h[:, 1] - (1 - self._gamma[:, 0, :, 0]) * h[:, 0]
++        margin = torch.cat([hoc.flatten(1), low], 1)
++        target = rows(self._qv[:b] - alpha[:, None] * (self._Gv[:b] @ step.flatten(1).unsqueeze(-1)).squeeze(-1))
++        slack = torch.cat([z[:, : self._Tm, self._ntau : self._ntau + n].flatten(1), z[:, 0, self._ntau + n :]], 1)
++        err = (margin + slack - target) * use
++        GZ = (self._Gv[:b] @ self._Z).view(b, t, self._ng, -1)
++        J = torch.cat([GZ[:, : self._Tm, :n].flatten(1, 2), GZ[:, 0, n : 2 * n]], 1)
++        u = z[:, :t, self._nx : self._ntau]
++        free = ((u > self._umin + 1.0e-5) & (u < self._umax - 1.0e-5)).flatten(1)
++        J = J * use[:, :, None] * free[:, None, :]
++        mat = J.mT @ J
++        mat.diagonal(dim1=-2, dim2=-1).add_(1.0e-7)
++        du = torch.linalg.solve(mat, J.mT @ err.unsqueeze(-1)).view_as(u)
++        du = (u + du).clamp(self._umin, self._umax) - u
++        change = (self._Z @ du.flatten(1).unsqueeze(-1)).view_as(z)
++        good = change.flatten(1).norm(dim=1) < 0.5 * alpha * step.flatten(1).norm(dim=1)
++        z[good] += change[good]
++        f = self._dynamic(z[:, :t, : self._ntau], self._tcon(params["dynamic"]))
++        d = f - z[:, 1:, : self._nx]
++        d = torch.cat([torch.zeros_like(d[:, :1]), d], 1)
++        # A different batch member may be the only one with an active constraint.
++        adjust = torch.linalg.solve_triangular(
++            L, d.flatten(1).unsqueeze(-1), upper=False, unitriangular=True
++        ).view_as(d)
++        z[:, :, : self._nx] += torch.where(use.any(dim=1)[:, None, None], adjust, 0.0)
++
+     def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: SystemParams, mode: str='main') -> Tensor:
+         '''
+         Arguments:
+@@ -613,15 +663,8 @@
+ 
+         _Qv = _Q[:self._bsz].view(self._bsz, self._vardim, self._vardim) # (b, vd, vd)
+ 
+-        if self._two_order_mode == 'reduced':
++        if self._two_order_mode == 'reduced' or self._ls_type == 'active':
+             with torch.no_grad():
+-                w = bmv(self._brwt.detach().permute(0, 1, 3, 2), dvneq[:self._bsz, :self._Tm, :self._nb].permute(0, 2, 1)).permute(0, 2, 1) # (b, T+1, nb)
+-                lw = dvneq[:self._bsz, 0, self._nb: 2*self._nb] # (b, nb)
+-                w[:, 1] += lw
+-                w[:, 0] -= lw * (1 - self._gamma[:, 0, :, 0].detach()) # (b, nb)
+-                _Qrm = torch.zeros_like(ct) # (b, T+1, ntau, ntau)
+-                _Qrm[:, :self._T] += (dveq[:self._bsz, 1:].view(self._bsz, self._T, self._nx, 1, 1) * dy).sum(2) # (b, T, nx, ntau, ntau)
+-                _Qrm[:, :, :self._ntau, :self._ntau] += -(w.view(self._bsz, self._T+1, self._nb, 1, 1) * (self._cx @ br @ self._cx.T)).sum(2) # (b, T+1, nb, ntau, ntau)
+                 _Ax = _A[:self._bsz, :, :, :, :self._nx].reshape(self._bsz, self._xdim, self._xdim) # (b, xd, xd)
+                 _Au = _A[:self._bsz, :, :, :self._T, self._nx: self._ntau].reshape(self._bsz, self._xdim, self._udim) # (b, xd, ud)
+                 _Z = self._zeros(self._bsz, self._T+1, self._nv, self._udim) # (b, T+1, nv, ud)
+@@ -633,6 +676,15 @@
+ 
+                 if self._ls_type == 'active': self._Z = _Zv
+ 
++        if self._two_order_mode == 'reduced':
++            with torch.no_grad():
++                w = bmv(self._brwt.detach().permute(0, 1, 3, 2), dvneq[:self._bsz, :self._Tm, :self._nb].permute(0, 2, 1)).permute(0, 2, 1) # (b, T+1, nb)
++                lw = dvneq[:self._bsz, 0, self._nb: 2*self._nb] # (b, nb)
++                w[:, 1] += lw
++                w[:, 0] -= lw * (1 - self._gamma[:, 0, :, 0].detach()) # (b, nb)
++                _Qrm = torch.zeros_like(ct) # (b, T+1, ntau, ntau)
++                _Qrm[:, :self._T] += (dveq[:self._bsz, 1:].view(self._bsz, self._T, self._nx, 1, 1) * dy).sum(2) # (b, T, nx, ntau, ntau)
++                _Qrm[:, :, :self._ntau, :self._ntau] += -(w.view(self._bsz, self._T+1, self._nb, 1, 1) * (self._cx @ br @ self._cx.T)).sum(2) # (b, T+1, nb, ntau, ntau)
+                 # reduced Hessian
+                 base = _Zv.permute(0, 2, 1) @ _Qv @ _Zv # (b, ud, ud)
+                 curv = (_Zt.permute(0, 1, 3, 2) @ _Qrm @ _Zt).sum(1) # (b, ud, ud)

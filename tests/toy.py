@@ -1,21 +1,26 @@
+from torch.func import jacrev, hessian, vmap
 import torch
-import numpy as np
-from typing import List
 
-class EnvSeedSampler:
-    def __init__(self, start: int, end: int):
-        self._start = start
-        self._end = end
 
-    def sample(self, N: int) -> List[int]:
-        return np.random.randint(self._start, self._end, size=N).tolist()
+def main():
+    Nx = 15
+    Nf = 20
+    nx = 4
+    nf = 2
 
-def test():
-    envseed_sampler = EnvSeedSampler(0, 100)
-    s = envseed_sampler.sample(100)
+    def _func(x):
+        return torch.rand(Nf, nf)
+    
+    x = torch.rand(Nx, nx)
 
-    print(s)
+    jc = jacrev(_func)(x)
 
+    print(jc.shape)
+
+    print(jc.diagonal(dim1=0, dim2=2).shape)
+    
+    print(x.diagonal().shape)
+    
 
 if __name__ == '__main__':
-    test()
+    main()

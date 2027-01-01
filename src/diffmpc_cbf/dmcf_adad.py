@@ -1,12 +1,11 @@
 from . import Cost, Dynamic, Barrier
-from .base import SQPStatus, SystemParams, EMPTYPARAM
+from .base import SQPStatus, SystemParams, EMPTYPARAM, solve_qp, ImplicitStep, ExactImplicitStep
 from .utils import *
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 import torch.nn as nn
 from typing import List, Dict, Tuple, Optional, Union, Any, cast
-from .base.batched_qp import solve_qp, ImplicitStep
 from copy import deepcopy
 
 class DmcfAdad(nn.Module):
@@ -35,14 +34,15 @@ class DmcfAdad(nn.Module):
         ls_alpha_init: float =1.0,
         ls_max_num: int = 10,
         ls_decay_rate: float = 0.5,
+        ls_type: str = 'dynamics',  # 'off', 'dynamics', 'active'
         two_order_mode: str = 'reduced', # 'heading', 'reduced', 'none'
-        dynamic_hidden: str = 'use', # 'use', 'nouse'
+        dynamic_hidden: str = 'nouse', # 'use', 'nouse'
+        backward_mode: str = 'exact', # 'qp', 'exact'
         device: torch.device = torch.device('cpu'),
         dtype: torch.dtype = torch.float32,
         qp_objective_scale: float = 1.0,
         qp_retry_scale: Optional[float] = None,
         only_grad: bool = True,
-        corr_type: str = 'off',  # 'off', 'dynamics', 'active'
     ):
         super().__init__()
         self._nx = nx
@@ -65,14 +65,15 @@ class DmcfAdad(nn.Module):
         self._ls_alpha_init = ls_alpha_init
         self._ls_max_num = ls_max_num
         self._ls_decay_rate = ls_decay_rate
+        self._ls_type = ls_type
         self._two_order_mode = two_order_mode
         self._dynamic_hidden = dynamic_hidden
+        self._backward_mode = backward_mode
         self._device = device
         self._dtype = dtype
         self._qp_config = [{'eps': qc[0], 'maxIter': qc[1]} for qc in qp_config]
         self._qp_objective_scale = qp_objective_scale
         self._only_grad = only_grad
-        self._corr_type = corr_type
         if qp_retry_scale is not None: self._qp_config.append(dict(self._qp_config[-1], scale=qp_retry_scale)) 
 
         self._ntau = nx + nu
@@ -83,6 +84,7 @@ class DmcfAdad(nn.Module):
         self._taudim = (T + 1) * self._ntau
         self._slackdim = (T + 1) * (2*nb)
         self._vardim = self._taudim + self._slackdim
+        self._vdim = (self._T+1) * self._nv
         self._xdim = (self._T + 1) * self._nx
         self._udim = self._T * self._nu
         
@@ -117,19 +119,12 @@ class DmcfAdad(nn.Module):
         with torch.no_grad():
             self._reconstruct_slack(params)
             self._solution = tuple(torch.zeros_like(v)[:self._bsz] for v in (self._zetav, self._dveqv, self._dvneqv))
-            self._run_iterations(x0, params, self._qp_reg_init)
+            self._run_iterations(x0, params)
 
         if (self._status == SQPStatus.NEXT_SQP.value).any():
             raise RuntimeError(f'Failed, status: {self._status}.')
 
-        # converged
-        zeta_final = self._zeta.detach().view(self._mbsz, -1)[:self._bsz, :self._vardim].clone() # (b, vd)
-        zeta_delta = self._solution[0]
-        if torch.is_grad_enabled() and (self._status == SQPStatus.CONVERGED.value).any():
-            zeta_delta, _, _, _ = self._solve_qp_subproblem(self._zeta.detach().clone(), x0, params, grad=True)
-        
-        if self._only_grad: zeta_delta = zeta_delta - zeta_delta.detach()
-        zeta_final = zeta_final + zeta_delta
+        zeta_final = self._forward_final(x0, params)
 
         # final process
         self._Q = self._Q.detach().clone()
@@ -157,7 +152,7 @@ class DmcfAdad(nn.Module):
             for retry in range(self._max_reg_nums):
                 self._forward(retry, x0, params, working)
                 working: Tensor = self._status == SQPStatus.RETRY_REG.value
-                if not working.any(): return
+                if not working.any(): break
             else:
                 self._status[working] = SQPStatus.LINE_SEARCH_FAILED.value
         self._status[self._status == SQPStatus.NEXT_SQP.value] = SQPStatus.MAX_ITERATIONS.value
@@ -203,14 +198,19 @@ class DmcfAdad(nn.Module):
         
         search     = working & ~converged & (metric_dir < 0)
         no_descent = working & ~converged & ~search
-        accepts, alphas = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
+
+        if self._ls_type == 'off':
+            accepted, alphas, zeta_acpt = self._line_search(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
+        elif self._ls_type == 'dynamics':
+            accepted, alphas, zeta_acpt = self._line_search_crd(zeta_deltaw, dveq_qp, dvneq_qp, metric_dir.detach(), x0, params, search)
         
-        take      = search & accepts
+        take      = search & accepted
         unit      = take & (alphas >= 1.0 - 1e-8)
-        rejected  = search & ~accepts
+        rejected  = search & ~accepted
         retry_reg = (bad_qp | no_descent | rejected) & can_retry
         failed    = rejected & ~can_retry
-        self._zetav[:self._bsz][take] += alphas[take].unsqueeze(-1) * zeta_delta[take]
+        
+        if zeta_acpt is not None: self._zeta[:self._bsz][take] = zeta_acpt[take] # line search update
         self._dveqv[:self._bsz][take] = dveq_qp[take]
         self._dvneqv[:self._bsz][take] = dvneq_qp[take]
         self._qp_regs[unit] = (self._qp_regs[unit] / self._reg_factor).clamp_min(self._qp_reg_init)
@@ -226,13 +226,69 @@ class DmcfAdad(nn.Module):
         self._status[take] = SQPStatus.NEXT_SQP.value
         self._status[failed] = SQPStatus.LINE_SEARCH_FAILED.value
         return dveq_qp, dvneq_qp
+    
+    def _forward_final(self, x0: Tensor, params: SystemParams) -> Tensor:
+        zeta_final = self._zeta.detach().view(self._mbsz, -1)[:self._bsz, :self._vardim].clone() # (b, vd)
+        has_converged: bool = (self._status == SQPStatus.CONVERGED.value).any()
+        if not has_converged: return zeta_final
+        if not torch.is_grad_enabled() and self._only_grad: return zeta_final
+
+        if self._backward_mode == 'qp':
+            zeta_delta = self._solution[0]
+            zeta_delta, _, _, _ = self._solve_qp_subproblem(self._zeta.detach().clone(), x0, params, grad=True)
+            
+            if self._only_grad: zeta_delta = zeta_delta - zeta_delta.detach()
+            zeta_final = zeta_final + zeta_delta
+        elif self._backward_mode == 'exact':
+            _zeta = zeta_final.detach().clone().view(self._bsz, self._T+1, self._nv)
+            _, dveq, dvneq = self._solution
+            dveq = dveq.detach()
+            dvneq = dvneq.detach()
+            pm0, pm1, pm2 = self._prepare_terms(_zeta, params, orders=(0, 1, 2))
+            self._update_zero_order_term(_zeta, x0, pm0['dynamic'], pm0['barrier'])
+            self._update_one_order_term(_zeta, pm1['cost'], pm1['dynamic'], pm1['barrier'])
+            self._get2Dview()
+
+            with torch.no_grad():
+                active = (dvneq > 1e-5) & (self._qv[:self._bsz].detach().abs() < 1e-5) & (self._Gv[:self._bsz].detach().abs().amax(dim=-1) > 0.0) # (b, gd)
+                mu = torch.where(active, dvneq, torch.zeros_like(dvneq)) # (b, gd)
+
+            dveqv = dveq.view(self._bsz, self._T+1, self._nx)
+            muv = mu.view(self._bsz, self._T, self._ng)
+            H_blk = self._update_exact_hessian(pm2['cost'], pm2['dynamic'], pm2['barrier'], dveqv, muv)
+            
+            # vrd: (T+1, nv)
+            nz = self._vrd.numel() # (vdv)
+            keep: Tensor = (self._status == SQPStatus.CONVERGED.value).nonzero(as_tuple=True)[0] # (bk, )
+            bk = keep.numel()
+            act = active[keep] # (bk, gd)
+            na = int(act.sum(-1).max())
+            nc = self._xdim + na
+            idx = act.to(torch.uint8).argsort(dim=-1, descending=True, stable=True)[:, :na] # (bk, na)
+            valid = act.gather(1, idx) # (bk, na)
+
+            # H: (b, T+1, nv, nv)
+            with torch.no_grad():
+                H_full = self._zeros(bk, self._T+1, self._nv, self._T+1, self._nv)
+                H_full[:, self._tf, :, self._tf, :] = H_blk[keep].permute(1, 0, 2, 3) # (bk, T+1, nv, nv)
+                H = H_full.view(bk, self._vdim, self._vdim)[:, self._vrd, :][:, :, self._vrd] # (bk, vdv, vdv)
+                Ga = self._Gv[:self._bsz][keep][:, :, self._vrd].gather(1, idx.unsqueeze(-1).expand(-1, -1, nz)) # (bk, na, vdv)
+                Ga = torch.where(valid.unsqueeze(-1), Ga, 0.0) # (bk, na, vdv)
+            
+            stat = self._pv[:self._bsz] + bmv(self._Av[:self._bsz].permute(0, 2, 1), dveq) + bmv(self._Gv[:self._bsz].permute(0, 2, 1), mu) # (b, vd)
+            ha = torch.where(valid, -self._qv[:self._bsz][keep].gather(1, idx), 0.0) # (bk, na)
+            residual = torch.concat([stat[keep][:, self._vrd], -self._bv[:self._bsz][keep], ha], dim=-1) # (bk, nz+xd+na)
+
+            primal = ExactImplicitStep.apply(zeta_final[keep][:, self._vrd].detach(), residual, H, Ga, self._Av[:self._bsz][keep][:, :, self._vrd], valid)
+            zeta_final[keep.unsqueeze(-1), self._vrd] = primal
+        return zeta_final
         
     def reset(self, ids: Union[ndarray, Tensor, None] = None):
         self._first_forward: bool = True
         self._first_update: Dict[List] = dict()
 
         for mode in ['main', 'temp']:
-            _fum = [True for _ in range(3)]
+            _fum = [True for _ in range(4)]
             self._first_update[mode] = _fum
 
         if ids is None:
@@ -290,7 +346,13 @@ class DmcfAdad(nn.Module):
                 break
             
             Q, p, G, q, A, b, Gs, qs, As, bs = (v[ids] for v in (_Qv, _pv, _Gv, _qv, _Av, _bv, _Gs, _qs, _As, _bs))
-            zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, _Gs[ids], _qs[ids], _As[ids], _bs[ids], eps, maxIter)
+            scale = qc.get('scale', self._qp_objective_scale)
+            if scale == 1.0:
+                zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, Gs, qs, As, bs, eps, maxIter)
+            else:
+                zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q/scale, p/scale, Gs, qs, As, bs, eps/scale, maxIter)
+                dveq_qp, dvneq_qp = dveq_qp * scale, dvneq_qp * scale
+            
             zeta_delta, dveq_qp, dvneq_qp = [cast(Tensor, v) for v in [zeta_delta, dveq_qp, dvneq_qp]]
             dveq_qp = dveq_qp / scale_a[ids]
             dvneq_qp = dvneq_qp / scale_g[ids]
@@ -328,25 +390,66 @@ class DmcfAdad(nn.Module):
         kkt_ok  = stat_ok & (r_dv < 1e-3) & (r_cp < 1e-3)
         return kkt_ok, stat_ok
 
-    def _line_search(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, pred: Tensor, x0: Tensor, params: SystemParams, active: Tensor) -> Tuple[Tensor, Tensor]:
-        _alphas: Tensor = self._ls_alpha_init * self._ones(self._bsz)
-        accepts: Tensor = torch.zeros(self._bsz, dtype=torch.bool, device=self._device)
+    def _line_search(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, pred: Tensor, x0: Tensor, params: SystemParams, active: Tensor) -> Tuple[Tensor, Tensor, Optional[Tensor]]:
+        _alphas: Tensor = self._ls_alpha_init * self._ones(self._bsz) # (b, )
+        accepted: Tensor = self._zeros(self._bsz).to(torch.bool)
+        zeta_acpt: Tensor = self._zeta[:self._bsz].clone()
         if not active.any():
-            return accepts, _alphas
+            return accepted, _alphas, None
         _metric_curr = self._metricfunc(self._zeta, dveq, dvneq, x0, params) # (b, )
         
-        for j in range(self._ls_max_num):
-            pending = active & ~accepts
+        for _ in range(self._ls_max_num):
+            pending = active & ~accepted
             if not pending.any():
                 break
 
-            _zeta_tmp = self._zeta[:self._bsz] + _alphas.unsqueeze(-1).unsqueeze(-1) * zeta_delta
+            _zeta_tmp = self._zeta[:self._bsz] + _alphas.view(self._bsz, 1, 1) * zeta_delta # (b, T+1, nv)
             _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp') # (b, )
             
             ok = pending & (_metric_tmp <= _metric_curr + 1e-4 * _alphas * pred + 1e-8) # (b, )
-            accepts = accepts | ok
+            zeta_acpt[ok] = _zeta_tmp[ok]
+            accepted = accepted | ok
             _alphas = torch.where(pending & ~ok, _alphas * self._ls_decay_rate, _alphas)
-        return accepts, _alphas
+        return accepted, _alphas, zeta_acpt
+
+    def _line_search_crd(self, zeta_delta: Tensor, dveq: Tensor, dvneq: Tensor, pred: Tensor, x0: Tensor, params: SystemParams, active: Tensor) -> Tuple[Tensor, Tensor, Optional[Tensor]]:
+        _alphas: Tensor = self._ls_alpha_init * self._ones(self._bsz) # (b, )
+        accepted: Tensor = self._zeros(self._bsz).to(torch.bool)
+        zeta_acpt: Tensor = self._zeta[:self._bsz].clone()
+        dypm = params['dynamic']
+        brpm = params['barrier']
+        if not active.any():
+            return accepted, _alphas, None
+        _metric_curr = self._metricfunc(self._zeta, dveq, dvneq, x0, params) # (b, )
+        _Ax = -self._A[:self._bsz, :, :, :, :self._nx].reshape(self._bsz, self._xdim, self._xdim) # (b, xd, xd)
+        
+        for _ in range(self._ls_max_num):
+            pending = active & ~accepted
+            if not pending.any():
+                break
+
+            _zeta_tmp = self._zeta[:self._bsz] + _alphas.view(self._bsz, 1, 1) * zeta_delta # (b, T+1, nv)
+            
+            # add dy & br correction
+            dy = self._dynamic.forward(_zeta_tmp[:, :self._T, :self._ntau], self._tcon(dypm)) # (b, T, nx)
+            dft: Tensor = torch.concat([x0.unsqueeze(1), dy], dim=1) - _zeta_tmp[:, :, :self._nx] # (b, T+1, nx)
+            _zeta_tmp_delta: Tensor = torch.linalg.solve_triangular(_Ax, dft.view(self._bsz, self._xdim, 1), upper=False, unitriangular=True)
+            _zeta_tmp[:, :, :self._nx] += _zeta_tmp_delta.view(self._bsz, self._T+1, self._nx)
+            # if s._correction == "active": active_correct(s, z, step, alpha, ineq, params, L)
+
+            # brwt: (b, nb, Tm, T+1), gamma: (b, T, nb, m)
+            br = self._barrier.forward(_zeta_tmp[:, :, :self._nx], self._tcon(brpm, 'full')) # (b, T+1, nb)
+            brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
+            _zeta_tmp[:, :self._Tm, self._ntau: self._ntau+self._nb] = (-brm).relu()
+            _zeta_tmp[:, 0, self._ntau+self._nb:] = ((1 - self._gamma[:, 0, :, 0]) * br[:, 0] - br[:, 1]).relu()
+            
+            _metric_tmp = self._metricfunc(_zeta_tmp, dveq, dvneq, x0, params, mode='temp')
+            
+            ok = pending & (_metric_tmp <= _metric_curr + 1e-4 * _alphas * pred + 1e-8) # (b, )
+            zeta_acpt[ok] = _zeta_tmp[ok]
+            accepted = accepted | ok
+            _alphas = torch.where(pending & ~ok, _alphas * self._ls_decay_rate, _alphas)
+        return accepted, _alphas, zeta_acpt
 
     def _metricfunc(self, zeta: Tensor, dveq: Tensor, dvneq: Tensor, x0: Tensor, params: SystemParams, mode: str='main') -> Tensor:
         '''
@@ -443,7 +546,7 @@ class DmcfAdad(nn.Module):
     def _update_zero_order_term(self, _zeta: Tensor, x0: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
         '''
         Arguments:
-            - _zeta[b, T+1, nze]
+            - _zeta[b, T+1, nv]
             - x0[b, nx]
             - dy[b, T, nx]
             - br[b, T+1, nb]
@@ -466,7 +569,7 @@ class DmcfAdad(nn.Module):
         brm = bmv(self._brwt, br.permute(0, 2, 1)).permute(0, 2, 1) # (b, Tm, nb)
         _q[:self._bsz, :self._Tm, :self._nb] = brm + _slack1
         # add (m-1)-th constraint
-        _q[:self._bsz, 0, self._nb: 2*self._nb] = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0, :] + _slack2 # (b, nb)
+        _q[:self._bsz, 0, self._nb: 2*self._nb] = br[:, 1, :] - (1 - self._gamma[:, 0, :, 0]) * br[:, 0] + _slack2 # (b, nb)
         
         _q[:self._bsz, :, 2*self._nb: self._nd] = torch.concat([
             u - self._umin, # (b, T, nu)
@@ -485,7 +588,7 @@ class DmcfAdad(nn.Module):
     def _update_one_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, mode: str='main'):
         '''
         Arguments:
-            - _zeta[b, T+1, nze]
+            - _zeta[b, T+1, nv]
             - ct[b, T+1, ntau]: 1-order cost
             - dy[b, T, nx, ntau]: 1-order dynamic
             - br[b, T+1, nb, nx]: 1-order barrier
@@ -528,7 +631,7 @@ class DmcfAdad(nn.Module):
     def _update_two_order_term(self, _zeta: Tensor, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, dvneq: Tensor, mode: str='main') -> Tensor:
         '''
         Arguments:
-            - _zeta[b, T+1, nze]
+            - _zeta[b, T+1, nv]
             - ct[b, T+1, ntau, ntau]: 2-order cost
             - dy[b, T, nx, ntau, ntau]: 2-order dynamic
             - br[b, T+1, nb, nx, nx]: 2-order barrier
@@ -559,38 +662,39 @@ class DmcfAdad(nn.Module):
             _Q[:self._bsz, 0, self._ntau+self._nb:, 0, self._ntau+self._nb:] = rho2 * self._csI[0, :, 0, :] # (b, nb, nb)
             self._first_update[mode][2] = False
 
-        _Qv = _Q[:self._bzs].view(self._bsz, self._vardim, self._vardim) # (b, vd, vd)
+        _Qv = _Q[:self._bsz].view(self._bsz, self._vardim, self._vardim) # (b, vd, vd)
 
         if self._two_order_mode == 'reduced':
-            w = bmv(self._brwt.detach().permute(0, 1, 3, 2), dvneq[:self._bsz, :self._Tm, :self._nb].permute(0, 2, 1)).permute(0, 2, 1) # (b, T+1, nb)
-            lw = dvneq[:self._bsz, 0, self._nb: 2*self._nb] # (b, nb)
-            w[:, 1] += lw
-            w[:, 0] -= lw * (1 - self._gamma[:, 0, :, 0].detach()) # (b, nb)
-            _Qrm = torch.zeros_like(ct) # (b, T+1, ntau, ntau)
-            _Qrm[:, :self._T] += (dveq[:self._bsz, 1:].view(self._bsz, self._T, self._nx, 1, 1) * dy).sum(2) # (b, T, nx, ntau, ntau)
-            _Qrm[:, :, :self._ntau, :self._ntau] += -(w.view(self._bsz, self._T+1, self._nb, 1, 1) * (self._cx @ br @ self._cx.T)).sum(2) # (b, T+1, nb, ntau, ntau)
-            _Ax = _A[:self._bsz, :, :, :, :self._nx].view(self._bsz, self._xdim, self._xdim) # (b, xd, xd)
-            _Au = _A[:self._bsz, :, :, :, self._nx: self._ntau].view(self._bsz, self._xdim, self._udim) # (b, xd, ud)
-            _Z = self._zeros(self._bsz, self._T+1, self._nv, self._udim) # (b, T+1, nv, ud)
-            _Zx: Tensor = torch.linalg.solve_triangular(-_Ax, _Au, upper=False, unitriangular=True) # (b, xd, ud)
-            _Z[:, :, :self._nx] = _Zx.view(self._bsz, self._T+1, self._nx, self._udim) # (b, T+1, nx, ud)
-            _Z[:, :self._T, self._nx: self._ntau] = self._eye(self._udim).view(self._T, self._nu, self._udim) # (b, T, nu, ud)
-            _Zv = _Z.view(self._bsz, self._vardim, self._udim) # (b, vd, ud)
-            _Zt = _Z[:, :, :self._ntau] # (b, T+1, ntau, ud)
+            with torch.no_grad():
+                w = bmv(self._brwt.detach().permute(0, 1, 3, 2), dvneq[:self._bsz, :self._Tm, :self._nb].permute(0, 2, 1)).permute(0, 2, 1) # (b, T+1, nb)
+                lw = dvneq[:self._bsz, 0, self._nb: 2*self._nb] # (b, nb)
+                w[:, 1] += lw
+                w[:, 0] -= lw * (1 - self._gamma[:, 0, :, 0].detach()) # (b, nb)
+                _Qrm = torch.zeros_like(ct) # (b, T+1, ntau, ntau)
+                _Qrm[:, :self._T] += (dveq[:self._bsz, 1:].view(self._bsz, self._T, self._nx, 1, 1) * dy).sum(2) # (b, T, nx, ntau, ntau)
+                _Qrm[:, :, :self._ntau, :self._ntau] += -(w.view(self._bsz, self._T+1, self._nb, 1, 1) * (self._cx @ br @ self._cx.T)).sum(2) # (b, T+1, nb, ntau, ntau)
+                _Ax = _A[:self._bsz, :, :, :, :self._nx].reshape(self._bsz, self._xdim, self._xdim) # (b, xd, xd)
+                _Au = _A[:self._bsz, :, :, :self._T, self._nx: self._ntau].reshape(self._bsz, self._xdim, self._udim) # (b, xd, ud)
+                _Z = self._zeros(self._bsz, self._T+1, self._nv, self._udim) # (b, T+1, nv, ud)
+                _Zx: Tensor = torch.linalg.solve_triangular(-_Ax, _Au, upper=False, unitriangular=True) # (b, xd, ud)
+                _Z[:, :, :self._nx] = _Zx.view(self._bsz, self._T+1, self._nx, self._udim) # (b, T+1, nx, ud)
+                _Z[:, :self._T, self._nx: self._ntau] = self._eye(self._udim).view(self._T, self._nu, self._udim) # (b, T, nu, ud)
+                _Zv = _Z.view(self._bsz, self._vardim, self._udim) # (b, vd, ud)
+                _Zt = _Z[:, :, :self._ntau] # (b, T+1, ntau, ud)
 
-            if self._corr_type == 'active': self._Z = _Zv
+                if self._ls_type == 'active': self._Z = _Zv
 
-            # reduced Hessian
-            base = _Zv.permute(0, 2, 1) @ _Qv @ _Zv # (b, ud, ud)
-            curv = (_Zt.permute(0, 1, 3, 2) @ _Qrm @ _Zt).sum(1) # (b, ud, ud)
-            H = 0.98 * base + curv # (b, ud, ud)
+                # reduced Hessian
+                base = _Zv.permute(0, 2, 1) @ _Qv @ _Zv # (b, ud, ud)
+                curv = (_Zt.permute(0, 1, 3, 2) @ _Qrm @ _Zt).sum(1) # (b, ud, ud)
+                H = 0.98 * base + curv # (b, ud, ud)
 
-            # regularize Hessian
-            B, finite = self._regularize_hessian(H)
-            _Qr = _Q[:self._bsz].detach().clone() # (b, T+1, ntau, T+1, ntau)
-            _Qr[:, :, :self._ntau, :, :self._ntau] *= 0.02
-            _Qr[:, :self._T, self._nx: self._ntau, :self._T, self._nx: self._ntau] += B.view(self._bsz, self._T, self._nu, self._T, self._nu)
-            _Qrv = torch.where(finite, _Qr.view_as(_Qv), _Qv)
+                # regularize Hessian
+                B, finite = self._regularize_hessian(H)
+                _Qr = _Q[:self._bsz].detach().clone() # (b, T+1, ntau, T+1, ntau)
+                _Qr[:, :, :self._ntau, :, :self._ntau] *= 0.02
+                _Qr[:, :self._T, self._nx: self._ntau, :self._T, self._nx: self._ntau] += B.view(self._bsz, self._T, self._nu, self._T, self._nu)
+                _Qrv = torch.where(finite, _Qr.view_as(_Qv), _Qv)
             _Qv = _Qv + (_Qrv - _Qv.detach())
         return _Qv
 
@@ -600,25 +704,53 @@ class DmcfAdad(nn.Module):
         d, V = torch.linalg.eigh(0.5 * (H + H.permute(0, 2, 1)))
         B = (V * d.clamp_min(0.0).unsqueeze(1)) @ V.permute(0, 2, 1) # (b, ud, ud)
         return B, finite
+
+    @torch.no_grad()
+    def _update_exact_hessian(self, ct: Tensor, dy: Tensor, br: Tensor, dveq: Tensor, mu: Tensor) -> Tensor:
+        '''
+        Arguments:
+            - ct[b, T+1, ntau, ntau]: 2-order cost
+            - dy[b, T, nx, ntau, ntau]: 2-order dynamic
+            - br[b, T+1, nb, nx, nx]: 2-order barrier
+            - dveq[b, T+1, nx]
+            - mu[b, T, ng]
+        Returns:
+            - H[b, T+1, nv, nv]
+        '''
+        rho2 = self._slack_weight[1]
+
+        self._H[:self._bsz, :, :self._ntau, :self._ntau] = ct
+        self._H[:self._bsz, :self._T, :self._ntau, :self._ntau] += (dveq[:, 1:].view(self._bsz, self._T, self._nx, 1, 1) * dy).sum(2)
+        w = bmv(self._brwt.permute(0, 1, 3, 2), mu[:, :self._Tm, :self._nb].permute(0, 2, 1)).permute(0, 2, 1) # (b, T+1, nb)
+        lw = mu[:, 0, self._nb: 2*self._nb] # (b, nb)
+        w[:, 1] += lw
+        w[:, 0] -= lw * (1 - self._gamma[:, 0, :, 0].detach())
+        self._H[:self._bsz, :, :self._nx, :self._nx] += -(w.view(self._bsz, self._T+1, self._nb, 1, 1) * br).sum(2)
+
+        if self._first_update['main'][3]:
+            # slack
+            self._H[:self._bsz, :self._Tm, self._ntau: self._ntau+self._nb, self._ntau: self._ntau+self._nb] = rho2 * self._csI[0, :, 0, :]
+            self._H[:self._bsz, 0, self._ntau+self._nb:, self._ntau+self._nb:] = rho2 * self._csI[0, :, 0, :]
+            self._first_update['main'][3] = False
+        return 0.5 * (self._H + self._H.permute(0, 1, 3, 2))
         
     def _get2Dview(self):
-        _vdim = (self._T+1) * self._nv
         _gdim = self._T * self._ng
-        self._zetav = self._zeta.view(self._mbsz, _vdim)
-        self._Qv = self._Q.view(self._mbsz, _vdim, _vdim)
-        self._pv = self._p.view(self._mbsz, _vdim)
-        self._Av = self._A.view(self._mbsz, self._xdim, _vdim)
+        self._zetav = self._zeta.view(self._mbsz, self._vdim)
+        self._Qv = self._Q.view(self._mbsz, self._vdim, self._vdim)
+        self._pv = self._p.view(self._mbsz, self._vdim)
+        self._Av = self._A.view(self._mbsz, self._xdim, self._vdim)
         self._bv = self._b.view(self._mbsz, self._xdim)
-        self._Gv = self._G.view(self._mbsz, _gdim, _vdim)
+        self._Gv = self._G.view(self._mbsz, _gdim, self._vdim)
         self._qv = self._q.view(self._mbsz, _gdim)
         self._dveqv = self._dveq.view(self._mbsz, self._xdim)
         self._dvneqv = self._dvneq.view(self._mbsz, _gdim)
         # tmp
-        self._Qtmpv = self._Qtmp.view(self._mbsz, _vdim, _vdim)
-        self._ptmpv = self._ptmp.view(self._mbsz, _vdim)
-        self._Atmpv = self._Atmp.view(self._mbsz, self._xdim, _vdim)
+        self._Qtmpv = self._Qtmp.view(self._mbsz, self._vdim, self._vdim)
+        self._ptmpv = self._ptmp.view(self._mbsz, self._vdim)
+        self._Atmpv = self._Atmp.view(self._mbsz, self._xdim, self._vdim)
         self._btmpv = self._btmp.view(self._mbsz, self._xdim)
-        self._Gtmpv = self._Gtmp.view(self._mbsz, _gdim, _vdim)
+        self._Gtmpv = self._Gtmp.view(self._mbsz, _gdim, self._vdim)
         self._qtmpv = self._qtmp.view(self._mbsz, _gdim)
 
     def _process_qp_result(self, *vs: Tensor) -> List[Tensor]:
@@ -650,7 +782,6 @@ class DmcfAdad(nn.Module):
         return self._tcon(params, t)
 
     def _buffer_matrix(self, umin: Tensor, umax: Tensor):
-        _vdim = (self._T+1) * self._nv
         self._zeta: Tensor
         self._zeta_cache: Tensor
         self._dveq: Tensor
@@ -663,6 +794,7 @@ class DmcfAdad(nn.Module):
         self._b: Tensor
         self._G: Tensor
         self._q: Tensor
+        self._H: Tensor
         self._cx: Tensor
         self._cu: Tensor
         self._csO: Tensor
@@ -673,6 +805,7 @@ class DmcfAdad(nn.Module):
         self._tb: Tensor
         self._tf: Tensor
         self._t: Tensor
+        self._vrd: Tensor
 
         # register
         self.register_buffer('_zeta', self._zeros(self._mbsz, self._T+1, self._nv), persistent=False)
@@ -688,6 +821,7 @@ class DmcfAdad(nn.Module):
         self.register_buffer('_b', self._zeros(self._mbsz, self._T+1, self._nx), persistent=False)
         self.register_buffer('_G', self._zeros(self._mbsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
         self.register_buffer('_q', self._zeros(self._mbsz, self._T, self._ng), persistent=False)
+        self.register_buffer('_H', self._zeros(self._mbsz, self._T+1, self._nv, self._nv), persistent=False)
 
         self.register_buffer('_cx', self._eye(self._ntau, self._nx), persistent=False)
         self.register_buffer(
@@ -698,11 +832,12 @@ class DmcfAdad(nn.Module):
         self.register_buffer('_csO', self._ones(self._T, self._nb), persistent=False)
         self.register_buffer('_csI', self._eye((self._T+1) * self._nb).view(self._T+1, self._nb, self._T+1, self._nb), persistent=False)
         self.register_buffer('_cuI', self._eye(self._nu), persistent=False)
-        self.register_buffer('_cQI', self._eye(_vdim), persistent=False)
+        self.register_buffer('_cQI', self._eye(self._vdim), persistent=False)
         self.register_buffer('_tdx', self._arange(0, self._T), persistent=False)
         self.register_buffer('_tb', self._arange(0, self._T+1-self._m), persistent=False)
         self.register_buffer('_tf', self._arange(0, self._T+1), persistent=False)
         self.register_buffer('_t', torch.ones(1, device=self._device, dtype=torch.int), persistent=False)
+        self.register_buffer('_vrd', self._get_var_valid_index(), persistent=False) # (vdv, )
 
         # tmp matrix
         self._Qtmp: Tensor
@@ -719,6 +854,18 @@ class DmcfAdad(nn.Module):
         self.register_buffer('_Gtmp', self._zeros(self._mbsz, self._T, self._ng, self._T+1, self._nv), persistent=False)
         self.register_buffer('_qtmp', self._zeros(self._mbsz, self._T, self._ng), persistent=False)
         self._get2Dview()
+
+    def _get_var_valid_index(self) -> Tensor:
+        valid = self._zeros(self._T+1, self._nv).to(torch.bool)
+        # State variables: x_0,...,x_T
+        valid[:, :self._nx] = True
+        # Control variables: u_0,...,u_{T-1}
+        valid[:self._T, self._nx:self._ntau] = True
+        # High-order CBF slack variables
+        valid[:self._Tm, self._ntau: self._ntau+self._nb] = True
+        # Initial lower-order CBF slack variables
+        valid[0, self._ntau+self._nb:] = True
+        return valid.flatten().nonzero(as_tuple=True)[0]
 
     def to(self, device: Optional[torch.device]=None, dtype: Optional[torch.dtype]=None):
         if device is not None: self._device = device

@@ -4,7 +4,7 @@ from torch import Tensor
 from torch.autograd.function import BackwardCFunction
 from typing import cast
 from qpth.solvers.pdipm.batch import pre_factor_kkt, factor_kkt, solve_kkt
-from ..utils import bmv
+from ..utils import *
 
 
 def boundary_step(value, direction):
@@ -58,7 +58,6 @@ def solve_qp(Q: Tensor, p: Tensor, G: Tensor, h: Tensor, A: Tensor, b: Tensor, e
 
 
 class ImplicitStep(torch.autograd.Function):
-    """Differentiate a previously solved QP using qpth's regularized adjoint."""
     @staticmethod
     def forward(ctx: BackwardCFunction, Q: Tensor, p: Tensor, G: Tensor, h: Tensor, A: Tensor, b: Tensor, x: Tensor, y: Tensor, z: Tensor):
         ctx.save_for_backward(Q, G, h, A, x, y, z)
@@ -75,9 +74,54 @@ class ImplicitStep(torch.autograd.Function):
         zeros = torch.zeros_like(z)
         dx, _, dz, dy = solve_kkt(qlu, d, G, A, slu, grad, zeros, zeros, torch.zeros_like(y))
 
-        def outer(a: Tensor, b: Tensor) -> Tensor:
-            return a.unsqueeze(-1) * b.unsqueeze(-2)
-
         dq = outer(dx, x)
-        return ((dq + dq.mT) * 0.5, dx, outer(dz, x) + outer(z, dx), -dz,
-                outer(dy, x) + outer(y, dx), -dy, None, None, None)
+        return (dq + dq.mT) * 0.5, dx, outer(dz, x) + outer(z, dx), -dz, outer(dy, x) + outer(y, dx), -dy, None, None, None
+
+
+class ExactImplicitStep(torch.autograd.Function):
+    '''
+    solve a QP:
+        - z* = pT z + 1/2 zT nL z
+        - s.t. | A z = -q
+               | G z = -h
+    '''
+    @staticmethod
+    def forward(ctx: BackwardCFunction, zeta: Tensor, residual: Tensor, H: Tensor, G: Tensor, A: Tensor, valid: Tensor) -> Tensor:
+        '''
+        Arguments:
+            - zeta[bk, T+1, vdv]
+            - residual[bk, nz+nc]
+            - H[bk, vdv, vdv]
+            - G[bk, na, vdv]
+            - h[b, gd]
+            - A[bk, xd, vdv]
+            - valid[bk, na]
+        '''
+        ctx.save_for_backward(H, G, A, valid)
+        ctx.bk = H.shape[0]
+        ctx.nz = H.shape[1]
+        ctx.nc = G.shape[1] + A.shape[1]
+        ctx.xd = A.shape[1]
+        return zeta.clone()
+
+    @staticmethod
+    def backward(ctx: BackwardCFunction, grad_z: Tensor) -> Tuple[Tensor, None, None, None, None]:
+        '''
+        Arguments:
+            - ctx: context
+            - grad_z[b, nz]
+        '''
+        bk, nz, nc, xd = ctx.bk, ctx.nz, ctx.nc, ctx.xd
+        H, G, A, valid = ctx.saved_tensors
+        K = H.new_zeros(ctx.bk, nz+nc, nz+nc) # (bk, nz+nc, nz+nc)
+        
+        C = torch.concat([A, G], dim=1) # (bk, nc, nz)
+        K[:, :nz, :nz] = H
+        K[:, :nz, nz:] = C.permute(0, 2, 1)
+        K[:, nz:, :nz] = C
+        K[:, nz+xd:, nz+xd:] = torch.diag_embed((~valid).to(K.dtype))
+
+        rhs = grad_z.new_zeros(K.shape[:2]) # (bk, nz+nc)
+        rhs[:, :nz] = grad_z
+        v = torch.linalg.solve(K.permute(0, 2, 1), rhs.unsqueeze(-1)).squeeze(-1) # (bk, nz+nc)
+        return None, -v, None, None, None, None

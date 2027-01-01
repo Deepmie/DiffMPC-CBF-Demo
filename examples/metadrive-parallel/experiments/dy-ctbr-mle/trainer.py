@@ -44,7 +44,7 @@ class Trainer:
             dtype: torch.dtype,
             device: torch.device,
             exp_name: Optional[str] = None,
-            root_path: str = 'log/ct-br-mle',
+            root_path: str = 'log/dy-ctbr-mle',
             dynamic_ckpt_path: str = 'log/dy-ctbr-mle/predym/ckpt/pretrain_latest.pt',
         ):
         self._env = env
@@ -239,10 +239,14 @@ class Trainer:
             
             optimct.zero_grad()
             optimbr.zero_grad()
-            (w1 * loss_track + loss_safety).backward()
+            
+            (w1 * loss_track).backward(inputs=tuple(self._mpc._cost.parameters()), retain_graph=True)
+            loss_safety.backward(inputs=tuple(self._mpc._barrier.parameters()))
+
             torch.nn.utils.clip_grad_norm_(self._mpc.parameters(), float('inf'), error_if_nonfinite=True)
             optimct.step()
             optimbr.step()
+
             self.save_ckpt(epoch, [optimct, optimbr], path='latest.pt')
             self._write_log(f'Train {epoch}, track: {lstk:4f}, safety: {lssf:4f}', mode='a')
 

@@ -1,6 +1,6 @@
-from . import Cost, Dynamic, Barrier
-from .base import Tau, SQPStatus
-from .utils import *
+from .. import Cost, Dynamic, Barrier
+from ..base import Tau, SQPStatus
+from ..utils import *
 import torch
 import torch.nn.functional as F
 from torch import Tensor

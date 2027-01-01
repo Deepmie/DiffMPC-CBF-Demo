@@ -1,0 +1,16 @@
+results/scale10_active_206.jsonl 70 80 matched True
+results/scale10_dynamics_206.jsonl 72 79 matched True
+results/scale10_active_204.jsonl 62 77 matched True
+results/scale10_active_205.jsonl 80 255 matched True
+results/scale10_active_203.jsonl 70 232 matched True
+results/scale10_active_207.jsonl 76 261 matched True
+results/active_207.jsonl 251 261 matched True
+results/dynamics_205.jsonl 237 255 matched True
+results/active_203.jsonl 207 234 matched True
+results/dynamics_203.jsonl 208 231 matched True
+results/scale10_dynamics_205.jsonl 76 255 matched True
+results/scale10_dynamics_203.jsonl 67 231 matched True
+results/scale10_dynamics_204.jsonl 64 278 matched True
+results/scale10_dynamics_207.jsonl 66 262 matched True
+results/dynamics_207.jsonl 197 263 matched True
+results/dynamics_204.jsonl 194 272 matched True
