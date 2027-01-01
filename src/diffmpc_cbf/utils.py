@@ -44,3 +44,24 @@ def get_lateral_error(xs: Tensor, prefs: Tensor, psirefs: Tensor) -> Tuple[Tenso
     epsi = torch.atan2(torch.sin(psi - psirefs), torch.cos(psi - psirefs)) # (N, T+1, 1)
     return es, en, epsi
 
+
+def bdiag(d):
+    """Create a batch of diagonal matrices from a (batch, n) tensor."""
+    return torch.diag_embed(d)
+
+def get_sizes(G, A=None):
+    if G.dim() == 2:
+        nineq, nz = G.shape
+        nBatch = 1
+    elif G.dim() == 3:
+        nBatch, nineq, nz = G.shape
+    else:
+        raise RuntimeError(f"G must be 2-D or 3-D, got shape {tuple(G.shape)}")
+
+    if A is not None:
+        neq = A.size(1) if A.numel() > 0 and A.dim() == 3 else (
+            A.size(0) if A.numel() > 0 and A.dim() == 2 else 0
+        )
+    else:
+        neq = None
+    return nineq, nz, neq, nBatch

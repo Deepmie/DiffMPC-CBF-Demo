@@ -1,6 +1,6 @@
 {
     "python.analysis.extraPaths": [
         "${workspaceFolder}/thirdparty/qpth",
-        "${workspaceFolder}/thirdparty/metadrive",
+        "${workspaceFolder}/thirdparty/metadrive"
     ]
 }

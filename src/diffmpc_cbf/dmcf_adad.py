@@ -1,5 +1,6 @@
 from . import Cost, Dynamic, Barrier
-from .base import SQPStatus, SystemParams, EMPTYPARAM, solve_qp, ImplicitStep, ExactImplicitStep
+from .base import SQPStatus, SystemParams, EMPTYPARAM, ExactImplicitStep
+from .qpth import QPSolver, ImplicitStep
 from .utils import *
 import torch
 import torch.nn.functional as F
@@ -74,7 +75,8 @@ class DmcfAdad(nn.Module):
         self._qp_config = [{'eps': qc[0], 'maxIter': qc[1]} for qc in qp_config]
         self._qp_objective_scale = qp_objective_scale
         self._only_grad = only_grad
-        if qp_retry_scale is not None: self._qp_config.append(dict(self._qp_config[-1], scale=qp_retry_scale)) 
+        if qp_retry_scale is not None: self._qp_config.append(dict(self._qp_config[-1], scale=qp_retry_scale))
+        self._qp_solver = QPSolver()
 
         self._ntau = nx + nu
         self._ng = 2 * (2*nb + nu)
@@ -348,9 +350,9 @@ class DmcfAdad(nn.Module):
             Q, p, G, q, A, b, Gs, qs, As, bs = (v[ids] for v in (_Qv, _pv, _Gv, _qv, _Av, _bv, _Gs, _qs, _As, _bs))
             scale = qc.get('scale', self._qp_objective_scale)
             if scale == 1.0:
-                zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q, p, Gs, qs, As, bs, eps, maxIter)
+                zeta_delta, dveq_qp, dvneq_qp = self._qp_solver.forward(Q, p, Gs, qs, As, bs, eps, maxIter)
             else:
-                zeta_delta, dveq_qp, dvneq_qp = solve_qp(Q/scale, p/scale, Gs, qs, As, bs, eps/scale, maxIter)
+                zeta_delta, dveq_qp, dvneq_qp = self._qp_solver.forward(Q/scale, p/scale, Gs, qs, As, bs, eps/scale, maxIter)
                 dveq_qp, dvneq_qp = dveq_qp * scale, dvneq_qp * scale
             
             zeta_delta, dveq_qp, dvneq_qp = [cast(Tensor, v) for v in [zeta_delta, dveq_qp, dvneq_qp]]

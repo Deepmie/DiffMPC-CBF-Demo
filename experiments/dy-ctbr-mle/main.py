@@ -4,6 +4,7 @@ frozen dynamic network, only train the cost & barrier.
 '''
 
 import sys
+sys.path.append('.')
 sys.path.append('experiments/dy-ctbr-mle')
 
 from diffmpc_cbf import DmcfAdad
@@ -14,7 +15,6 @@ import torch
 import numpy as np
 from metadrive.component.vehicle.vehicle_type import DefaultVehicle
 from system import *
-from predy.trainer import DyPreTrainer
 import matplotlib.pyplot as plt
 import random
 from math import pi
@@ -59,7 +59,6 @@ def main(seed: int = 42):
     env = ParallelEnv(
         num = num_process,
         config = get_config(num_scens, train_start_seed, False),
-        nx = nx,
         nu = nu,
         T = T,
         delta_t = delta_t,

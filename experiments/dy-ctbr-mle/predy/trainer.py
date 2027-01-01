@@ -7,7 +7,7 @@ from torch import Tensor
 from torch.utils.tensorboard import SummaryWriter
 import numpy as np
 from numpy import ndarray
-from env import ParallelEnv
+from apps.metadrive.env import ParallelEnv
 from metadrive.component.vehicle.vehicle_type import BaseVehicle, DefaultVehicle
 from metadrive.component.navigation_module.node_network_navigation import NodeNetworkNavigation
 from metadrive.component.road_network.node_road_network import NodeRoadNetwork

@@ -1,4 +1,3 @@
-"""Batched Mehrotra iteration for the MPC QPs, using qpth's KKT factors."""
 import torch
 from torch import Tensor
 from torch.autograd.function import BackwardCFunction

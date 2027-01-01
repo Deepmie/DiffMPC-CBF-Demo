@@ -8,7 +8,7 @@
             "name": "MainDebugger",
             "type": "debugpy",
             "request": "launch",
-            "program": "examples/metadrive-parallel/experiments/dy-ctbr-mle/main.py",
+            "program": "experiments/dy-ctbr-mle/main.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"
         },

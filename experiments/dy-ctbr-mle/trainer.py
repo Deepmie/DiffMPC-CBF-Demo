@@ -1,5 +1,5 @@
 # from diffmpc_cbf import ParallelDiffMPCBF
-from diffmpc_cbf import DmcfAdap
+from diffmpc_cbf import DmcfAdad
 from diffmpc_cbf.utils import *
 from diffmpc_cbf.base import SQPStatus, SystemParams
 import torch
@@ -24,7 +24,7 @@ class Trainer:
     def __init__(
             self,
             env: ParallelEnv,
-            mpc: DmcfAdap,
+            mpc: DmcfAdad,
             # basic params
             delta_t: float,
             N: int,
