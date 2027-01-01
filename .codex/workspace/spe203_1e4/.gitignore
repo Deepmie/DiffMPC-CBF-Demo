@@ -1,4 +1,0 @@
-/log/
-*.jsonl
-*.pt
-__pycache__/

@@ -1,3 +1,0 @@
-61 consistent 1000 False FAILED 8 a,steer 2.8 0.0 init eq 0.0 final eq,ineq,stat,cp,step 0 0 1.24e+03 0 0
-61 orignone 1000 False FAILED 8 a,steer 2.8 0.0 init eq 0.027199 final eq,ineq,stat,cp,step 0.0272 0 1.19e+03 0 0
-61 bike 1000 False CONVERGED 65 a,steer 2.8 0.1566 init eq 0.0 final eq,ineq,stat,cp,step 1.99e-10 2.65e-11 0.000324 8.22e-07 5.71e-05

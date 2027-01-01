@@ -1,0 +1,3 @@
+[submodule "thirdparty/metadrive"]
+	path = thirdparty/metadrive
+	url = https://github.com/metadriverse/metadrive.git

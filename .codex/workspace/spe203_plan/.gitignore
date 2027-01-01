@@ -1,4 +1,0 @@
-/log/
-*.jsonl
-__pycache__/
-.mpl/

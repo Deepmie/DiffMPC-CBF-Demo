@@ -1,2 +1,0 @@
-61 embednone 1000 False FAILED 8 a,steer 2.8 0.0 init eq 0.0 final eq,ineq,stat,cp,step 1.78e-15 0 1.19e+03 0 0
-61 embed 1000 False FAILED 8 a,steer 2.8 0.0 init eq 0.0 final eq,ineq,stat,cp,step 1.78e-15 0 1.19e+03 0 0
