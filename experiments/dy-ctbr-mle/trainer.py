@@ -124,6 +124,7 @@ class Trainer:
         for epoch in tqdm(range(self._num_epoch)):
             env_id_ts: Tensor = NOUSEID * self._mpc._ones(self._N, self._bsz).to(torch.long) # (N, b)
             valid_ts: Tensor  = self._mpc._zeros(self._N, self._bsz).to(torch.bool) # (N, b)
+            status_ts: Tensor = -1 * self._mpc._ones(self._N, self._bsz).to(torch.long) # (N, b)
             x_ts: Tensor      = self._mpc._zeros(self._N, self._bsz, self._T+1, self._nx) # (N, b, T+1, nx)
             b_ts: Tensor      = self._mpc._zeros(self._N, self._bsz, self._T+1, self._nb) # (N, b, T+1, nb)
             pref_ts: Tensor   = self._mpc._zeros(self._N, self._bsz, self._T+1, 2) # (N, b, T+1, 2)
@@ -133,7 +134,9 @@ class Trainer:
             steps: List[Dict] = [dict() for _ in range(self._bsz)] # (b, )
             episode_lens      = self._mpc._zeros(self._bsz).to(torch.int32)
             converged_nums    = self._mpc._zeros(self._bsz).to(torch.int32)
-            gamma_ts: Tensor  = self._mpc._zeros(self._N, self._bsz, self._T, self._nb) # (N, b, T, nb)
+            gamma_ts: Tensor  = self._mpc._zeros(self._N, self._bsz, self._T, self._nb, self._mpc._m) # (N, b, T, nb, m)
+            u_ts: Tensor      = self._mpc._zeros(self._N, self._bsz, self._T, self._nu) # (N, b, T, nu)
+            slack_ts: Tensor  = self._mpc._zeros(self._N, self._bsz, self._T+1, 2*self._nb) # (N, b, T+1, 2*nb)
 
             # Collect Data
             self._mpc.reset()
@@ -181,20 +184,28 @@ class Trainer:
                 valid: Tensor = (sqp_status == SQPStatus.CONVERGED.value) # (bud, )
                 idsts: Tensor = self._mpc._tensor(ids).to(torch.long)
                 vids: Tensor = idsts[valid] # (bv, )
+                fids: Tensor = idsts[~valid] # (bnv, )
                 x  = zeta_full[..., :self._nx] # (bud, T+1, nx)
                 br = self._mpc._barrier.forward(x, self._mpc.tcon(params['barrier'], 'full')) # (bud, T+1, nb)
 
-                env_id_ts[k, idsts]    = idsts.clone()
-                valid_ts[k, idsts]     = valid.clone()
-                x_ts[k, vids]          = x[valid].clone()
-                b_ts[k, vids]          = br[valid].clone()
-                gamma_ts[k, vids]      = self._mpc._gamma[valid, :, :, 0]
-                pref_ts[k, vids]       = prefs[valid].clone()
-                psiref_ts[k, vids]     = psirefs[valid].clone()
-                vref_ts[k, vids]       = vrefs[valid].clone()
-                mask_ts[k, vids]       = masks[valid].clone()
+                env_id_ts[k, idsts]    = idsts
+                valid_ts[k, idsts]     = valid
+                status_ts[k, idsts]    = sqp_status.detach()
+
+                x_ts[k, vids]          = x[valid]
+                b_ts[k, vids]          = br[valid]
+                x_ts[k, fids]          = x[~valid].detach()
+                b_ts[k, fids]          = br[~valid].detach()
+
+                pref_ts[k, idsts]       = prefs
+                psiref_ts[k, idsts]     = psirefs
+                vref_ts[k, idsts]       = vrefs
+                mask_ts[k, idsts]       = masks
                 episode_lens[idsts]   += 1
                 converged_nums[idsts] += valid
+                gamma_ts[k, idsts]      = self._mpc._gamma.detach()
+                u_ts[k, idsts]          = zeta_full[:, :self._T, self._nx: self._ntau].detach()
+                slack_ts[k, idsts]      = zeta_full[:, :, self._ntau:].detach()
                 for i, item in zip(ids, info): steps[i] = item
 
                 dones = (terminateds | truncateds).flatten() # (bud, )
@@ -213,8 +224,15 @@ class Trainer:
                 out         += float(bool(step['out_of_road']))
                 completion  += float(step['route_completion'])
 
-                mtst = [bool(step.get(ms)) for ms in MTSTATUS]
-                mti = MTSTATUS[mtst.index(True)] if True in mtst else MTSTATUS[-1]
+                if step['crash']:
+                    mti = 'crash_vehicle' if step['crash_vehicle'] else 'crash_other'
+                elif step['out_of_road']:
+                    mti = 'out_of_road'
+                elif step['arrive_dest']:
+                    mti = 'safe_arrive'
+                else:
+                    mti = 'unfinished'
+                
                 rc = step['route_completion'] * 100
                 specfo.append(f'seed{self._start_seed+i}: ({mti}, {rc:.2f}%)')
 
@@ -265,13 +283,34 @@ class Trainer:
             self._write_log(f'Train {epoch}, track: {lstk:4f}, safety: {lssf:4f}', mode='a')
             self._write_log('{}'.format(', '.join(specfo)), mode='a')
 
-            edata = env_id_ts.cpu().detach().numpy().reshape(-1, 1); elabels = ['env_id']
-            xdata = self._todata(x_ts);      xlabels  = [f'{l}{t}' for t in range(self._T+1) for l in XLABEL+ULABEL]
-            bdata = self._todata(b_ts);      blabels  = [f'b{l}{t}' for t in range(self._T+1) for l in BLABEL]
-            gmdata = self._todata(gamma_ts); gmlabels = [f'g{l}{t}' for t in range(self._T) for l in BLABEL]
-            data = np.concatenate([, xdata, bdata, gmdata], axis=-1)
-            df = pd.DataFrame(data, columns=elabels+xlabels+blabels+gmlabels)
-            df.to_csv(os.path.join(self._data_path, f'epoch{epoch}.xlsx'), index=False)
+            if False:
+                edata = env_id_ts.permute(1, 0).cpu().detach().numpy().reshape(-1, 1); elabels = ['env_id']
+                xdata = self._todata(x_ts);      xlabels  = [f'{l}{t}' for t in range(self._T+1) for l in XLABEL]
+                udata = self._todata(u_ts);      ulabels  = [f'{l}{t}' for t in range(self._T) for l in ULABEL]
+                bdata = self._todata(b_ts);      blabels  = [f'b{l}{t}' for t in range(self._T+1) for l in BLABEL]
+                gmdata = self._todata(gamma_ts); gmlabels = [f'g{l}[{m}]{t}' for t in range(self._T) for l in BLABEL for m in range(self._mpc._m)]
+                skdata = self._todata(slack_ts); sklabels = [f's1{l}{t}' for t in range(self._T) for l in BLABEL] + [f's2{l}{t}' for t in range(self._T) for l in BLABEL]
+                data = np.concatenate([edata, xdata, udata, bdata, gmdata, skdata], axis=-1)
+                df = pd.DataFrame(data, columns=elabels+xlabels+ulabels+blabels+gmlabels+sklabels)
+                df.to_csv(os.path.join(self._data_path, f'epoch{epoch}.csv'), index=False)
+            else:
+                np.savez_compressed(
+                    os.path.join(self._data_path, f'epoch{epoch}.npz'),
+                    env_id        = self._tp(env_id_ts),
+                    status        = self._tp(status_ts),
+                    valid         = self._tp(valid_ts),
+                    x             = self._tp(x_ts),
+                    u             = self._tp(u_ts),
+                    barrier       = self._tp(b_ts),
+                    gamma         = self._tp(gamma_ts),
+                    slack         = self._tp(slack_ts),
+                    pref          = self._tp(pref_ts),
+                    psiref        = self._tp(psiref_ts),
+                    vref          = self._tp(vref_ts),
+                    mask          = self._tp(mask_ts),
+                    episode_lens  = self._tp(episode_lens),
+                    converged_num = self._tp(converged_nums),
+                )
 
             self._writer.add_scalars('train/loss', {'track': lstk, 'safety': lssf}, epoch)
             self._writer.add_scalars('train/risk', {'veh_mean': rkvc_mean, 'rd_mean': rkrd_mean}, epoch)
@@ -295,10 +334,13 @@ class Trainer:
 
     def _todata(self, M: Tensor) -> ndarray:
         '''
-        M[N, b, T+1, n]
+        M[N, b, T+1, *n]
         '''
-        M: ndarray = M.permute(1, 0, 2, 3).cpu().detach().numpy().reshape(self._bsz*self._N, -1) # (b*N, (T+1)*n)
-        return M,
+        M: ndarray = M.permute(1, 0, 2, 3).cpu().detach().numpy().reshape(self._bsz*self._N, -1) # (b*N, (T+1)*(*n))
+        return M
+
+    def _tp(self, x: Tensor) -> ndarray:
+        return x.detach().cpu().numpy()
 
     def _current_hocbf(self, br: Tensor, gamma: Tensor) -> Tuple[ndarray, ndarray]:
         '''

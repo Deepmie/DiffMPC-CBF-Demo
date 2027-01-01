@@ -48,7 +48,7 @@ def main(seed: int = 42):
     slack_weight = [1e3, 1e3]
 
     train_start_seed: int = 203
-    num_scens: int = 4
+    num_scens: int = 35
     batch_size: int = num_scens
     num_process: int = batch_size
     seeds: List[int] = [train_start_seed+i for i in range(num_scens)]
@@ -103,7 +103,7 @@ def main(seed: int = 42):
         env = env,
         mpc = mpc,
         delta_t = delta_t,
-        N = 20,
+        N = 500,
         batch_size = batch_size,
         num_epoch = 500,
         lr = 5e-4,
